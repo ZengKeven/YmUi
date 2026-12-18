@@ -1,6 +1,7 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
 import { computed, defineVaporComponent, inject, onScopeDispose, ref, shallowRef, useId, useTemplateRef, watch, type InputHTMLAttributes } from 'vue'
+import { isPositiveInteger } from '../grid'
 import { YmIcon } from '../icon'
 import { formKey, type FormField } from './context'
 import { provideFieldReset } from './field-reset'
@@ -138,7 +139,11 @@ onScopeDispose(() => { generation++; unregister?.() })
 <template>
   <div ref="root" class="ym-form__item" :data-name="props.name || undefined" :data-align="labelAlign" :data-status="status"
     :data-hide-label="hideLabel || undefined" :data-success-border="props.successBorder || props.status === 'success' || undefined"
-    :style="{ '--ym-form-label-width': typeof labelWidth === 'number' ? labelWidth + 'px' : labelWidth }"
+    :style="{
+      '--ym-form-label-width': typeof labelWidth === 'number' ? labelWidth + 'px' : labelWidth,
+      '--ym-form-col-span': isPositiveInteger(props.colSpan) ? props.colSpan : 1,
+      gridRow: 'span ' + (isPositiveInteger(props.rowSpan) ? props.rowSpan : 1),
+    }"
     :role="labelGroup ? 'group' : undefined" :aria-labelledby="labelGroup ? uid + '-label' : undefined"
     :aria-describedby="labelGroup ? description : undefined" @focusout="blur">
     <div v-if="!hideLabel && (hasLabel || labelAlign !== 'top')" class="ym-form__label">

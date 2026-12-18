@@ -269,7 +269,7 @@ test('the descriptions preview copies the configured columns, label width, spans
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain(' label-width="6rem"')
 })
 
-test('the form preview validates a real submission, resets it and copies the chosen layout', async ({ page, context }) => {
+test('the form preview validates a submission, resets it and copies the configured columns and spans', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/button/')
   await page.locator('#VPSidebarNav').getByRole('link', { name: 'YmForm 表单', exact: true }).click()
@@ -285,12 +285,29 @@ test('the form preview validates a real submission, resets it and copies the cho
   await expect(preview.getByText('已提交', { exact: false }).first()).toBeVisible()
   await preview.getByRole('button', { name: '重置', exact: true }).click()
   await expect(contact).toHaveValue('')
-  await page.getByLabel('表单布局').selectOption('inline')
+  const column = page.getByLabel('每行列数')
+  await column.selectOption('4')
+  await page.getByLabel('联系人占列').selectOption('2')
+  await page.getByLabel('联系人占行').selectOption('2')
+  const form = preview.locator('form')
+  const [contactItem, methodItem] = await form.locator('.ym-form__item').all()
+  await expect(form).toHaveCSS('grid-template-columns', /^\S+px \S+px \S+px \S+px$/)
+  await expect(contactItem).toHaveCSS('grid-column-start', 'span 2')
+  await expect(contactItem).toHaveCSS('grid-row-start', 'span 2')
+  const contactBox = (await contactItem.boundingBox())!
+  const methodBox = (await methodItem.boundingBox())!
+  expect(contactBox.width).toBeGreaterThan(methodBox.width)
+  expect(contactBox.height).toBeGreaterThan(methodBox.height)
   const source = await copyPreview(page)
   expect(source).toContain('<YmForm ')
-  expect(source).toContain('layout="inline"')
+  expect(source).toContain(':column="4"')
   expect(source).toContain('<YmFormItem ')
+  expect(source).toContain(':col-span="2"')
+  expect(source).toContain(':row-span="2"')
   expect(source).toContain('<YmInput ')
+  await column.selectOption('1')
+  await expect(contactItem).toHaveCSS('grid-column-start', 'span 1')
+  await expect(form).toHaveCSS('grid-template-columns', /^\S+px$/)
 })
 
 test('the message preview opens global messages, closes them and copies the inline configuration', async ({ page, context }) => {

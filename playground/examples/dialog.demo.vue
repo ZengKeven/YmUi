@@ -68,7 +68,7 @@ function showSaveError({ error }: { error: unknown }) {
       <YmDialog v-model:visible="formOpen" header="编辑收货信息" confirm-btn="保存" :width="520"
         :attach="attach" :placement="placement" :size="size" :close-btn="closeBtn"
         :on-confirm="saveDelivery" @action-error="showSaveError">
-        <YmForm ref="deliveryForm" :data="draft" :rules="rules" label-align="top" :disabled="saving">
+        <YmForm ref="deliveryForm" :data="draft" :rules="rules" :column="1" label-align="top" :disabled="saving">
           <YmFormItem v-slot="{ controlProps }" name="contact" label="收货人">
             <YmInput v-bind="controlProps" v-model="draft.contact" placeholder="请输入姓名" />
           </YmFormItem>

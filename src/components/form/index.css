@@ -1,29 +1,25 @@
 .ym-form {
+  display: grid;
+  grid-template-columns: repeat(var(--ym-form-columns), minmax(0, 1fr));
+  grid-auto-rows: minmax(var(--ym-control-height), auto);
+  gap: var(--ym-control-padding);
   min-width: 0;
   color: var(--ym-color-text);
   font-size: var(--ym-control-font-size);
   line-height: 1.5;
 }
-.ym-form[data-layout='inline'] {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--ym-control-padding) var(--ym-control-height);
-}
 .ym-form__item {
   --ym-form-label-width: 100px;
   --ym-form-status-color: var(--ym-color-text);
   display: grid;
+  grid-column: span min(var(--ym-form-col-span), var(--ym-form-columns, var(--ym-form-col-span)));
   grid-template-columns: var(--ym-form-label-width) minmax(0, 1fr);
+  align-content: start;
   align-items: start;
   min-width: 0;
   color: var(--ym-color-text);
   font-size: var(--ym-control-font-size);
 }
-.ym-form:not([data-layout='inline']) .ym-form__item:has(~ .ym-form__item) {
-  margin-block-end: var(--ym-control-padding);
-}
-.ym-form[data-layout='inline'] .ym-form__item { max-width: 100%; }
 .ym-form__item:is([data-align='top'], [data-hide-label]) { grid-template-columns: minmax(0, 1fr); }
 .ym-form__item[data-status='error'] { --ym-form-status-color: var(--ym-color-danger); }
 .ym-form__item[data-status='warning'] { --ym-form-status-color: var(--ym-color-warning); }
@@ -63,9 +59,6 @@
 .ym-form__tips, .ym-form__message { color: var(--ym-form-status-color); }
 /* 给反馈留出一行，失焦校验更新文案时，下一项仍留在鼠标按下的位置。 */
 .ym-form__message { min-height: 1.5em; }
-.ym-form:not([data-layout='inline']) .ym-form__item:has(> .ym-form__body > .ym-form__message):has(~ .ym-form__item) {
-  margin-block-end: .25em;
-}
 
 /* 边框跟随当前表单项的状态，并保留无边框控件的外观。 */
 @scope (.ym-form__item:is([data-status='error'], [data-status='warning'], [data-status='success'][data-success-border])) to (.ym-form__item) {

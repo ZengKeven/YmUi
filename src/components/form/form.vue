@@ -1,9 +1,10 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
 import { onScopeDispose, provide, useTemplateRef } from 'vue'
+import { isPositiveInteger } from '../grid'
 import { formKey, type FormField } from './context'
 import { formControlKey } from './control-state'
-import formProps from './props'
+import formProps, { defaultColumn } from './props'
 import type { FormInstance, FormItemMessage, FormResetOptions, FormStatusIconScope, FormSubmitContext, FormValidateContext, FormValidateOptions } from './types'
 
 defineOptions({ name: 'YmForm' })
@@ -120,7 +121,8 @@ defineExpose({ validate, validateOnly, submit, reset, clearValidate, setValidate
 </script>
 
 <template>
-  <form ref="form" class="ym-form" :data-layout="props.layout" :data-size="props.size" novalidate
+  <form ref="form" class="ym-form" :data-size="props.size" novalidate
+    :style="{ '--ym-form-columns': isPositiveInteger(props.column) ? props.column : defaultColumn }"
     @submit="onSubmit" @reset="onReset">
     <slot :disabled="props.disabled" :readonly="props.readonly" />
   </form>

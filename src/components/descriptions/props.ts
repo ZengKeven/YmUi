@@ -1,10 +1,7 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
 import buttonProps from '../button/props'
+import { isPositiveInteger } from '../grid'
 import type { DescriptionsItemProps, DescriptionsProps } from './types'
-
-export function isPositiveInteger(value: number) {
-  return Number.isSafeInteger(value) && value > 0
-}
 
 export default {
   /** 每行的描述列数，默认 2。 */

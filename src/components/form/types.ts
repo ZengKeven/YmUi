@@ -15,8 +15,8 @@ export interface FormProps {
   rules?: FormRules
   /** 各类规则的默认提示模板。 */
   errorMessage?: FormErrorMessage
-  /** 表单项排列方式。 */
-  layout?: 'vertical' | 'inline'
+  /** 每行的网格列数，默认 3。 */
+  column?: number
   /** 标签文字的位置。 */
   labelAlign?: 'left' | 'right' | 'top'
   /** 标签宽度，数值以像素为单位，零隐藏标签。 */
@@ -52,6 +52,10 @@ export interface FormItemProps {
   label?: string
   /** 关联控件的 HTML id。 */
   for?: string
+  /** 占用的网格列数，最多为表单的列数。 */
+  colSpan?: number
+  /** 占用的网格行数。 */
+  rowSpan?: number
   /** 标签的位置，优先于表单设置。 */
   labelAlign?: FormProps['labelAlign']
   /** 标签宽度，优先于表单设置。 */

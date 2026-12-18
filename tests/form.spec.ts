@@ -7,6 +7,8 @@ test.beforeEach(async ({ page }) => {
 test('native submit validates every field and Enter submits the updated models once', async ({ page }) => {
   const order = page.locator('#order')
   const email = order.getByRole('textbox', { name: '通知邮箱' })
+  await expect(order).toHaveCSS('display', 'grid')
+  await expect(order).toHaveCSS('grid-template-columns', /^\S+px \S+px \S+px$/)
   await expect(email).toHaveCount(1)
   await expect(email).toHaveAccessibleDescription('接收出库通知')
   await expect(order.locator('[data-feedback="profile.email"]')).toBeEmpty()

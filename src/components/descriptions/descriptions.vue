@@ -1,7 +1,8 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
 import { computed } from 'vue'
-import descriptionsProps, { isPositiveInteger } from './props'
+import { isPositiveInteger } from '../grid'
+import descriptionsProps from './props'
 
 defineOptions({ name: 'YmDescriptions' })
 const props = defineProps(descriptionsProps)

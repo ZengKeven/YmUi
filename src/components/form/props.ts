@@ -1,6 +1,9 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
 import buttonProps from '../button/props'
+import { isPositiveInteger } from '../grid'
 import type { FormProps } from './types'
+
+export const defaultColumn = 3
 
 export default {
   /** 表单数据。 */
@@ -9,8 +12,8 @@ export default {
   rules: Object as PropType<FormProps['rules']>,
   /** 自定义规则的默认文案。 */
   errorMessage: Object as PropType<FormProps['errorMessage']>,
-  /** 表单布局，默认纵向。 */
-  layout: { type: String as PropType<FormProps['layout']>, default: 'vertical', validator: (v: string) => ['vertical', 'inline'].includes(v) },
+  /** 每行的表单列数，默认 3。 */
+  column: { type: Number, default: defaultColumn, validator: isPositiveInteger },
   /** 标签对齐方式。 */
   labelAlign: { type: String as PropType<FormProps['labelAlign']>, default: 'right', validator: (v: string) => ['left', 'right', 'top'].includes(v) },
   /** 标签宽度。 */
