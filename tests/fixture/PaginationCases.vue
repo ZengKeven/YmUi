@@ -18,7 +18,9 @@ function recordChange(event: { current: number; previous: number; pageSize: numb
 </script>
 
 <template>
-  <div id="pagination-default"><YmPagination :total="61" /></div>
+  <footer id="pagination-default" style="display: flex; flex-wrap: wrap; justify-content: flex-end">
+    <YmPagination :total="61" />
+  </footer>
   <div id="pagination-cases">
     <label>分页数据条数 <input v-model.number="total" type="number" /></label>
     <label><input v-model="disabled" type="checkbox" /> 禁用分页</label>

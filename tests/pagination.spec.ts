@@ -108,3 +108,32 @@ test('buttons and page sizes inherit nested provider settings and respect a loca
   await expect(current).toHaveCSS('height', '20px')
   await expect(sizes).toHaveCSS('height', '20px')
 })
+
+test('a flex footer gives each arrow its own hit area even in a narrow column', async ({ page }) => {
+  await page.goto('/tests/fixture/')
+  const footer = page.locator('#pagination-default')
+  const nav = footer.getByRole('navigation')
+  const button = (name: string) => nav.getByRole('button', { name, exact: true })
+  const current = nav.locator('[aria-current="page"]')
+  for (const width of [1020, 480, 247, 192, 168, 120]) {
+    await footer.evaluate((element, width) => { element.style.width = width + 'px' }, width)
+    await expect(nav).toHaveCSS('width', width + 'px')
+    for (const name of ['首页', '上一页', '下一页', '尾页']) {
+      const control = button(name)
+      await control.scrollIntoViewIfNeeded()
+      expect((await control.boundingBox())!.width).toBeGreaterThanOrEqual(24)
+      expect(await control.evaluate(el => {
+        const rect = el.getBoundingClientRect()
+        return document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)?.closest('button') === el
+      })).toBe(true)
+    }
+    await button('下一页').click()
+    await expect(current).toHaveText('2')
+    await button('尾页').click()
+    await expect(current).toHaveText('7')
+    await button('上一页').click()
+    await expect(current).toHaveText('6')
+    await button('首页').click()
+    await expect(current).toHaveText('1')
+  }
+})
