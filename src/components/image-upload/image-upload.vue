@@ -1,5 +1,5 @@
 <script setup lang="ts" vapor>
-import { computed, onScopeDispose, ref, shallowReactive, useTemplateRef, watchEffect } from 'vue'
+import { computed, nextTick, onScopeDispose, ref, shallowReactive, useId, useTemplateRef, watchEffect } from 'vue'
 import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import { YmLoading } from '../loading'
@@ -21,12 +21,13 @@ const {
   upload, uploadFiles, choose, changeInput, dragEvent, remove,
 } = useUpload(props, emit, input, { acceptsFile: acceptsImage, replaceSingle: false, noun: '图片' })
 
+const feedbackId = useId()
 const activeKey = ref('')
 const urls = shallowReactive(new Map<File, string>())
 const cards = computed(() => entries.value.map(entry => ({
   ...entry, name: entry.file.name, url: entry.file.url || (entry.file.raw && urls.get(entry.file.raw)) || '',
 })))
-const previews = computed(() => cards.value.filter(card => card.url))
+const previews = computed(() => props.preview ? cards.value.filter(card => card.url) : [])
 
 watchEffect(() => {
   if (typeof window === 'undefined') return
@@ -49,6 +50,18 @@ onScopeDispose(() => {
   for (const url of urls.values()) URL.revokeObjectURL(url)
 })
 
+async function retry(event: MouseEvent, file: ImageUploadFile) {
+  const item = (event.currentTarget as HTMLElement).closest<HTMLElement>('.ym-image-upload__item')
+  // 重试按钮即将卸载。只有焦点仍在本卡片时才把它交给后续操作。
+  item?.focus({ preventScroll: true })
+  await upload(file)
+  await nextTick()
+  if (!item?.isConnected || item.ownerDocument.activeElement !== item) return
+  const target = item.querySelector<HTMLButtonElement>('.ym-image-upload__retry:enabled')
+    ?? item.querySelector<HTMLButtonElement>('button:enabled')
+  target?.focus({ preventScroll: true })
+}
+
 function preview(file: ImageUploadFile, index: number) {
   activeKey.value = keyFor(file)
   emit('preview', { file, index })
@@ -61,26 +74,30 @@ defineExpose({ choose, uploadFiles })
     @dragover="dragEvent" @dragenter="dragEvent" @dragleave="dragEvent" @drop="dragEvent">
     <input ref="input" type="file" hidden :multiple="props.multiple" :accept="props.accept" :disabled="disabled" @change="changeInput" />
     <div class="ym-image-upload__list">
-      <div v-for="(card, index) in cards" :key="card.key" class="ym-image-upload__item">
+      <div v-for="(card, index) in cards" :key="card.key" class="ym-image-upload__item"
+        tabindex="-1" role="group" :aria-label="card.name" :aria-describedby="feedbackId + '-' + index">
         <div class="ym-image-upload__tile" :data-status="card.status">
           <img v-if="card.url" :src="card.url" :alt="card.name" />
-          <span v-if="card.status === 'progress'" class="ym-image-upload__status" role="status">
-            <YmLoading /><span>上传中{{ props.showUploadProgress ? ' ' + card.percent + '%' : '' }}</span>
-          </span>
-          <span v-else-if="card.status === 'fail'" class="ym-image-upload__status" role="status" :title="card.file.response?.error">
-            <YmIcon name="error" /><span>{{ card.file.response?.error || '上传失败' }}</span>
+          <span v-if="card.status === 'progress'" class="ym-image-upload__status" aria-hidden="true">
+            <YmLoading />
           </span>
           <span v-else-if="!card.url" class="ym-image-upload__status"><YmIcon name="file-image" /></span>
           <span v-if="card.status === 'waiting' && configured" class="ym-image-upload__waiting">待上传</span>
-          <button v-if="card.url" type="button" class="ym-image-upload__open" :aria-label="'预览 ' + card.name"
+          <button v-if="props.preview && card.url" type="button" class="ym-image-upload__open" :aria-label="'预览 ' + card.name"
             @click="preview(card.file, index)"><YmIcon name="show-password" /></button>
           <span v-if="!disabled" class="ym-image-upload__actions">
             <YmButton v-if="card.status === 'fail' && card.file.raw && configured" variant="text" shape="square"
-              :aria-label="'重试 ' + card.name" @click="upload(card.file)"><YmIcon name="refresh" /></YmButton>
+              class="ym-image-upload__retry" :aria-describedby="feedbackId + '-' + index"
+              :aria-label="'重试 ' + card.name" @click="retry($event, card.file)"><YmIcon name="refresh" /></YmButton>
             <YmButton variant="text" shape="square" :aria-label="'删除 ' + card.name" @click="remove(card.file, index)"><YmIcon name="delete" /></YmButton>
           </span>
         </div>
         <span v-if="props.showImageFileName" class="ym-image-upload__name" :title="card.name">{{ card.name }}</span>
+        <div :id="feedbackId + '-' + index" class="ym-image-upload__feedback" role="status" :data-status="card.status">
+          <template v-if="card.status === 'progress'">上传中{{ props.showUploadProgress ? ' ' + card.percent + '%' : '' }}</template>
+          <template v-else-if="card.status === 'fail'">{{ card.file.response?.error || '上传失败' }}</template>
+          <template v-else-if="card.status === 'success' && card.file.raw">上传成功</template>
+        </div>
       </div>
       <YmButton v-if="canChoose" class="ym-image-upload__add" variant="dashed" theme="default" :disabled="disabled"
         aria-label="上传图片" @click="choose"><slot name="trigger"><YmIcon name="add" /><span>上传图片</span></slot></YmButton>

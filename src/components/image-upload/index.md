@@ -23,6 +23,7 @@ category: 表单组件
 | accept | `string` | `'image/*'` | 允许的图片 MIME 类型或扩展名，可用逗号分隔，例如 `image/png,.jpg`。 |
 | sizeLimit | `number` 或 `{ size, unit }` | — | 单张图片的大小上限。数字的单位为 KB，对象的 `unit` 支持 `B`、`KB`、`MB` 和 `GB`。 |
 | draggable | `boolean` | `false` | 允许将本地图片拖入上传区域，使用与文件选择相同的校验规则。 |
+| preview | `boolean` | `true` | 允许打开图片预览，关闭后仍可删除和重试。 |
 | showImageFileName | `boolean` | `true` | 在缩略图下显示文件名。 |
 | showUploadProgress | `boolean` | `true` | 上传时显示百分比。 |
 | disabled | `boolean` | `false` | 禁用添加、上传和移除，已有图片仍可预览。 |
@@ -59,6 +60,8 @@ category: 表单组件
 | trigger | 自定义添加按钮内的图标或文字，点击仍打开文件选择器。 |
 
 ## 使用指南
+
+失败原因显示在对应缩略图下方，并与重试按钮关联。重试时可继续操作其他图片。若焦点留在当前卡片，成功后会回到预览入口，关闭预览时回到删除按钮。
 
 将 `action` 指向自己的上传接口，接口成功时可返回 `{ "url": "/images/photo.jpg" }`。以下示例最多保存三张图片，每张不超过 5 MB。
 

@@ -88,7 +88,16 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
-.ym-image-upload__tile[data-status='fail'] .ym-image-upload__status,
+.ym-image-upload__item:focus-visible { outline: 2px solid var(--ym-color-primary); outline-offset: 2px; }
+.ym-image-upload__feedback {
+  text-align: center;
+  color: var(--ym-color-text);
+  line-height: 1.5;
+  font-size: max(.75rem, .92em);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.ym-image-upload__feedback[data-status='fail'],
 .ym-image-upload__message { color: var(--ym-color-danger); }
 .ym-image-upload__waiting {
   position: absolute;

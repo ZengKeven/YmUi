@@ -105,7 +105,9 @@ test('manual concurrent uploads retry independently and ignore late successes af
   await page.getByRole('button', { name: '第一张失败' }).click()
   await expect(files).toContainText('one.png|fail|')
   await expect(page.locator('#events')).toContainText('fail one.png')
-  await manual.getByRole('button', { name: '重试 one.png' }).click()
+  const retry = manual.getByRole('button', { name: '重试 one.png' })
+  await expect(retry).toHaveAccessibleDescription('连接中断')
+  await retry.click()
   await expect(page.locator('#started')).toHaveText('one.png,two.png,one.png')
   await manual.getByRole('button', { name: '删除 two.png' }).click()
   await expect(page.locator('#aborted')).toContainText('two.png')
@@ -113,6 +115,7 @@ test('manual concurrent uploads retry independently and ignore late successes af
   await page.getByRole('button', { name: '第一张完成' }).click()
   await expect(files).toHaveText('one.png|success|/uploads/one.png')
   await expect(page.locator('#events')).toHaveText('fail one.png,success one.png')
+  await expect(page.getByRole('button', { name: '第一张完成' })).toBeFocused()
 })
 
 test('simultaneous completions preserve selection order and independent parent updates', async ({ page }) => {

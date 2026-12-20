@@ -12,6 +12,8 @@ const size = ref<ControlSize>()
 const autoUpload = ref(true)
 const draggable = ref(false)
 const showImageFileName = ref(true)
+const preview = ref(true)
+const failNext = ref(false)
 const disabled = ref(false)
 
 watch(multiple, enabled => {
@@ -23,6 +25,10 @@ const readImage: NonNullable<ImageUploadProps['requestMethod']> = (file, { signa
   new Promise((resolve, reject) => {
     if (!file.raw) return resolve({ status: 'fail', error: '请选择本地图片' })
     signal.throwIfAborted()
+    if (failNext.value) {
+      failNext.value = false
+      return resolve({ status: 'fail', error: '连接中断，请检查网络后重试' })
+    }
     const reader = new FileReader()
     const abort = () => reader.abort()
     signal.addEventListener('abort', abort, { once: true })
@@ -42,7 +48,7 @@ const readImage: NonNullable<ImageUploadProps['requestMethod']> = (file, { signa
     <template #preview>
       <YmImageUpload v-model="files" :multiple="multiple" :max="max" :size="size"
         :auto-upload="autoUpload" :request-method="readImage" :draggable="draggable"
-        :show-image-file-name="showImageFileName" :disabled="disabled" />
+        :show-image-file-name="showImageFileName" :preview="preview" :disabled="disabled" />
     </template>
     <template #controls>
       <label>允许多张 <YmSwitch v-model="multiple" /></label>
@@ -57,6 +63,8 @@ const readImage: NonNullable<ImageUploadProps['requestMethod']> = (file, { signa
           <option v-for="[value, label] in sizes" :key="value" :value="value">{{ label }}</option>
         </select>
       </label>
+      <label>允许预览 <YmSwitch v-model="preview" /></label>
+      <label>模拟下次上传失败 <YmSwitch v-model="failNext" /></label>
       <label>显示图片名称 <YmSwitch v-model="showImageFileName" /></label>
       <label>拖放图片 <YmSwitch v-model="draggable" /></label>
       <label>自动上传 <YmSwitch v-model="autoUpload" /></label>
