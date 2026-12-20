@@ -85,16 +85,26 @@ test('the dialog preview confirms receipt and retries the form after a failed sa
   const openTemplate = form.getByRole('button', { name: '套用备注模板' })
   await openTemplate.click()
   const child = page.getByRole('dialog', { name: '套用备注模板' })
+  await expect(child).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(openTemplate).toBeFocused()
+  await expect(form.getByRole('textbox', { name: '收货备注' })).toHaveValue('')
+  await openTemplate.press('Enter')
   await child.getByRole('button', { name: '套用', exact: true }).click()
   await expect(child).toBeHidden()
   await expect(openTemplate).toBeFocused()
   await expect(form.getByRole('textbox', { name: '收货备注' })).toHaveValue('请在到货前联系收货人')
   await save.click()
+  await expect(save).toHaveAttribute('aria-busy', 'true')
+  await page.keyboard.press('Enter')
   await expect(form.getByRole('alert')).toHaveText('保存失败，请重试。')
+  await expect(save).toBeFocused()
+  await expect(form.getByRole('textbox', { name: '收货备注' })).toHaveValue('请在到货前联系收货人')
   await expect(contact).toHaveValue('林悦')
   await contact.press('Enter')
   await expect(form).toBeHidden()
   await expect(preview.getByText('已保存林悦的收货信息')).toBeVisible()
+  await expect(preview.getByRole('button', { name: '编辑收货信息' })).toBeFocused()
 })
 
 test('the swiper preview syncs navigation with its current slide and copies the selected configuration', async ({ page, context }) => {
@@ -271,6 +281,8 @@ test('the descriptions preview copies the configured columns, label width, spans
 })
 
 test('the form preview validates a submission, resets it and copies the configured columns and spans', async ({ page, context }) => {
+  // 四列断言需要至少四个控件的可用宽度，避免在首次测量前读到请求列数。
+  await page.setViewportSize({ width: 1600, height: 920 })
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/button/')
   await page.locator('#VPSidebarNav').getByRole('link', { name: 'YmForm 表单', exact: true }).click()
