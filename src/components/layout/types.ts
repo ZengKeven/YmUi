@@ -3,6 +3,8 @@ export interface LayoutProps {
   logo?: string
   /** 侧栏展开时显示的系统名称。 */
   systemName?: string
+  /** 展开时显示的组织简称，完整名称仍用于提示与水印。 */
+  shortName?: string
   /** 顶栏与侧栏品牌区的高度，单位为像素。 */
   headerHeight?: number
   /** 展开时的侧栏宽度，单位为像素。 */

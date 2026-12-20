@@ -17,6 +17,7 @@ category: 基础组件
 | logo | `string` | — | 系统 Logo 的图片地址，展开和收起时均显示。 |
 | systemName | `string` | — | 展开时显示在 Logo 旁的系统名称。 |
 | headerHeight | `number` | `48` | 顶栏与侧栏顶部品牌区的高度，单位为 px。 |
+| shortName | `string` | — | 展开时显示在侧栏的简称。聚焦或悬停品牌区可查看完整的 `systemName`，收起后仍可用。 |
 | asideWidth | `number` | `232` | 展开时的侧栏宽度，单位为 px。 |
 | collapsedWidth | `number` | `48` | 收起时的侧栏宽度，单位为 px，可独立于顶栏高度设置。 |
 | collapsed | `boolean` | 初始为 `false` | 侧栏是否收起，可通过 `v-model:collapsed` 同步。省略时由组件管理。 |
@@ -38,6 +39,8 @@ category: 基础组件
 | content | 顶栏下方的主内容区，通过 `flex: 1` 占满剩余空间。 |
 
 ## 使用指南
+
+若多个组织名称前缀相同，可设置有区分度的 `shortName`，同时在顶栏保留完整名称。水印默认读取完整系统名，收起侧栏不会重建内容区。
 
 布局默认填满父容器高度。下面的示例用 `100dvh` 填满视口，请将 `/logo.svg` 换成系统的 Logo 地址。
 

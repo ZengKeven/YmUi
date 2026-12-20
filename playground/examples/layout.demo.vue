@@ -1,9 +1,15 @@
 <script setup lang="ts" vapor>
-import { ref } from 'vue'
-import { YmLayout, YmSwitch, YmTextarea } from '../../src'
+import { computed, ref } from 'vue'
+import { YmInput, YmLayout, YmSwitch, YmTextarea } from '../../src'
 import PreviewFrame from './PreviewFrame.vue'
 
-const systemName = ref('云明系统')
+const organizations = [
+  { name: '华东供应链管理中心 · 杭州仓', short: '杭州仓' },
+  { name: '华东供应链管理中心 · 宁波仓', short: '宁波仓' },
+]
+const systemName = ref(organizations[0].name)
+const shortName = computed(() => organizations.find(item => item.name === systemName.value)?.short)
+const filter = ref('')
 const collapsed = ref(false)
 const headerHeight = ref(48)
 const collapsedWidth = ref(48)
@@ -20,14 +26,25 @@ const logo = 'data:image/svg+xml,' + encodeURIComponent(
   <PreviewFrame name="YmLayout">
     <template #preview>
       <YmLayout v-model:collapsed="collapsed" class="layout-demo" :logo="logo"
-        :system-name="systemName" :header-height="headerHeight" :aside-width="128" :collapsed-width="collapsedWidth"
+        :system-name="systemName" :short-name="shortName" :header-height="headerHeight" :aside-width="128" :collapsed-width="collapsedWidth"
         :show-watermark="showWatermark" :watermark-text="watermarkText">
-        <template #header><span class="layout-demo__label">Header</span></template>
-        <template #aside><span class="layout-demo__label">Aside</span></template>
-        <template #content><span class="layout-demo__label">Content</span></template>
+        <template #header><span class="layout-demo__title">当前组织 · {{ systemName }}</span></template>
+        <template #aside="{ collapsed: compact }"><span class="layout-demo__label">{{ compact ? '库存' : '库存管理' }}</span></template>
+        <template #content>
+          <div class="layout-demo__content">
+            <YmInput v-model="filter" aria-label="库存筛选" placeholder="筛选物料编号" size="small" />
+            <p>{{ filter ? '筛选物料 · ' + filter : '库存清单' }}</p>
+          </div>
+        </template>
       </YmLayout>
     </template>
     <template #controls>
+      <label>切换组织
+        <select v-model="systemName">
+          <option v-for="org in organizations" :key="org.name" :value="org.name">{{ org.short }}</option>
+          <option v-if="!shortName" :value="systemName">自定义</option>
+        </select>
+      </label>
       <label>系统名称 <input v-model="systemName" type="text" /></label>
       <label>顶栏高度
         <select v-model="headerHeight">
@@ -52,6 +69,8 @@ const logo = 'data:image/svg+xml,' + encodeURIComponent(
 <style scoped>
 .layout-demo { width: 100%; height: 200px; }
 .layout-demo__watermark-input { width: 6.4rem; }
+.layout-demo__title { padding-inline: .75rem; font-size: .875rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.layout-demo__content { padding: .75rem; min-height: 100%; font-size: .875rem; background: var(--ym-color-surface); color: var(--ym-color-text); overflow-wrap: anywhere; }
 .layout-demo__label {
   display: grid;
   place-items: center;

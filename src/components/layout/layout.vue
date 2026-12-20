@@ -22,7 +22,7 @@ const collapsed = useModel(props, 'collapsed')
     '--ym-layout-aside-width': `${props.asideWidth}px`,
     '--ym-layout-collapsed-width': `${props.collapsedWidth}px`,
   }">
-    <LayoutAside :logo="props.logo" :system-name="props.systemName" :collapsed="collapsed"
+    <LayoutAside :logo="props.logo" :system-name="props.systemName" :short-name="props.shortName" :collapsed="collapsed"
       @toggle="collapsed = !collapsed">
       <slot name="aside" :collapsed="collapsed" />
     </LayoutAside>

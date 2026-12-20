@@ -6,6 +6,8 @@ export default {
   logo: String,
   /** 侧栏展开时显示的系统名称。 */
   systemName: String,
+  /** 侧栏空间有限时使用的组织简称。 */
+  shortName: String,
   /** 顶栏与侧栏品牌区的高度，单位为像素。 */
   headerHeight: { type: Number, default: 48 },
   /** 展开时的侧栏宽度，单位为像素。 */
