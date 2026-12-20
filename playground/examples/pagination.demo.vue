@@ -30,6 +30,7 @@ const lastRecord = computed(() => Math.min(current.value * pageSize.value, total
         <select v-model="total">
           <option :value="137">137</option>
           <option :value="23">23</option>
+          <option :value="1">1</option>
           <option :value="0">0</option>
         </select>
       </label>

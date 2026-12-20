@@ -5,6 +5,7 @@
 }
 
 .ym-pagination {
+  container: ym-pagination / inline-size;
   gap: 0.5em 1em;
   color: var(--ym-color-text);
   font-size: var(--ym-control-font-size);
@@ -17,3 +18,16 @@
 .ym-pagination__ellipsis { min-width: 1.25em; text-align: center; }
 
 .ym-pagination__size { flex: 0 1 8.5em; }
+
+.ym-pagination__count { display: none; }
+@container ym-pagination (width < 30rem) {
+  .ym-pagination__pages { flex: 1 0 100%; flex-wrap: nowrap; min-width: 0; }
+  .ym-pagination__number:not([aria-current]), .ym-pagination__ellipsis { display: none; }
+  .ym-pagination__count { display: inline; min-width: 0; overflow-wrap: anywhere; }
+  .ym-pagination__number[aria-current] { margin-inline-start: auto; }
+  .ym-pagination__count { margin-inline-end: auto; }
+}
+@container ym-pagination (width < 17rem) {
+  .ym-pagination__pages { gap: 2px; }
+  .ym-pagination__pages > .ym-button[data-shape='square'] { width: min(16%, var(--ym-control-height)); }
+}

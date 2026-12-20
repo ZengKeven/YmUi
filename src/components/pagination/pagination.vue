@@ -84,6 +84,7 @@ function changePageSize(size: SelectValue) {
           :disabled="props.disabled" @click="selectPage(page)" />
         <span v-else class="ym-pagination__ellipsis" aria-hidden="true">…</span>
       </template>
+      <span class="ym-pagination__count" aria-live="polite">/ {{ pageCount }}</span>
       <YmButton shape="square" variant="text" aria-label="下一页" title="下一页"
         :disabled="props.disabled || active === pageCount" @click="selectPage(active + 1)">
         <template #icon><YmIcon name="chevron-right" /></template>
