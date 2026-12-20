@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 async function checkTheme(page: Page, panel: Locator) {
   for (const colorScheme of ['light', 'dark', 'light'] as const) {
     await page.emulateMedia({ colorScheme })
-    const expected = colorScheme === 'dark' ? 'rgb(35, 40, 49)' : 'rgb(243, 245, 247)'
+    const expected = colorScheme === 'dark' ? 'rgb(27, 63, 85)' : 'rgb(243, 245, 247)'
     await expect(page.locator('#source')).toHaveCSS('background-color', expected)
     await expect(panel).toHaveCSS('background-color', expected)
   }
@@ -57,7 +57,7 @@ test('existing and new messages and notifications share the current palette unti
   await page.emulateMedia({ colorScheme: 'dark' })
   await add.click()
   await expect(items).toHaveCount(4)
-  for (const item of await items.all()) await expect(item).toHaveCSS('background-color', 'rgb(35, 40, 49)')
+  for (const item of await items.all()) await expect(item).toHaveCSS('background-color', 'rgb(27, 63, 85)')
   await page.emulateMedia({ colorScheme: 'light' })
   for (const item of await items.all()) await expect(item).toHaveCSS('background-color', 'rgb(243, 245, 247)')
   await page.getByRole('button', { name: '清空提醒' }).click()

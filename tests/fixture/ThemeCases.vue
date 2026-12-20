@@ -36,8 +36,8 @@ function notify() {
 </template>
 
 <style>
-/* 模拟应用按系统偏好覆盖局部变量，验证面板重新取值。 */
+/* 覆盖色需要与默认深色不同，才能区分局部变量更新和浏览器自动切色。 */
 @media (prefers-color-scheme: dark) {
-  [data-theme="auto"] #source { --ym-color-surface: #232831; }
+  [data-theme="auto"] #source { --ym-color-surface: #1b3f55; }
 }
 </style>
