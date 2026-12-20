@@ -1,5 +1,5 @@
 <script setup lang="ts" vapor>
-import { computed, ref } from 'vue'
+import { computed, onMounted, onScopeDispose, ref, watch } from 'vue'
 import { YmLayout, YmMenu, YmSwitch, type ControlSize, type MenuItem, type MenuValue } from '../../src'
 import PreviewFrame from './PreviewFrame.vue'
 import { sizes } from './settings'
@@ -19,7 +19,19 @@ const pages = items.flatMap(item => item.children?.length ? item.children : [ite
 const selected = ref<MenuValue>('dashboard')
 const expanded = ref<MenuValue[]>([])
 const currentPage = computed(() => pages.find(page => page.value === selected.value)?.label)
+const parent = computed(() => items.find(item => item.children?.some(page => page.value === selected.value)))
 const collapsed = ref(false)
+onMounted(() => {
+  const narrow = window.matchMedia('(max-width: 680px)')
+  const sync = () => { collapsed.value = narrow.matches }
+  sync()
+  narrow.addEventListener('change', sync)
+  onScopeDispose(() => narrow.removeEventListener('change', sync))
+})
+watch(collapsed, compact => {
+  const group = parent.value
+  if (!compact && group && !expanded.value.includes(group.value)) expanded.value = [...expanded.value, group.value]
+})
 const size = ref<ControlSize>()
 const logo = 'data:image/svg+xml,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
@@ -36,7 +48,9 @@ const logo = 'data:image/svg+xml,' + encodeURIComponent(
         <template #aside="{ collapsed: compact }">
           <YmMenu v-model="selected" v-model:expanded="expanded" :items="items" :collapsed="compact" :size="size" />
         </template>
-        <template #header>当前页面</template>
+        <template #header>
+          <span class="menu-demo__path">{{ parent ? parent.label + ' / ' + currentPage : currentPage }}</span>
+        </template>
         <template #content><output aria-live="polite">{{ currentPage }}</output></template>
       </YmLayout>
     </template>
@@ -77,5 +91,6 @@ const logo = 'data:image/svg+xml,' + encodeURIComponent(
   padding: .75rem;
   background: color-mix(in srgb, var(--ym-color-text) 4%, var(--ym-color-surface));
 }
+.menu-demo__path { overflow-wrap: anywhere; line-height: 1.3; }
 .menu-demo output { font-weight: 600; }
 </style>

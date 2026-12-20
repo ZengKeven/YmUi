@@ -17,6 +17,7 @@ const emit = defineEmits<{ select: [value: MenuValue]; toggle: []; open: []; clo
 const inlineId = useId()
 const group = computed(() => Boolean(props.item.children?.length))
 const open = computed(() => props.collapsed ? props.popupOpen : group.value && props.expanded)
+const selectedChild = computed(() => props.item.children?.find(child => child.value === props.selected))
 const current = computed(() => !group.value && props.selected === props.item.value)
 
 function activate() {
@@ -34,10 +35,11 @@ function activate() {
       overlay-class-name="ym-menu__popup" @update:visible="$event ? emit('open') : emit('close')">
       <template #default="{ panelId }">
         <YmButton class="ym-menu__item" :class="{ 'ym-menu__item--compact': props.collapsed,
-          'ym-menu__item--ancestor': group && props.item.children?.some(child => child.value === props.selected) }"
+          'ym-menu__item--ancestor': Boolean(selectedChild) }"
           :href="group ? undefined : props.item.href" :content="props.collapsed ? undefined : props.item.label"
           :theme="current ? 'primary' : 'default'" :variant="current ? 'base' : 'text'"
           :aria-label="props.item.label" :aria-current="current ? 'page' : undefined"
+          :aria-description="props.collapsed && selectedChild ? '当前页面 · ' + selectedChild.label : undefined"
           :aria-expanded="group ? open : undefined" :aria-controls="group && open ? (props.collapsed ? panelId : inlineId) : undefined"
           @click="activate">
           <template v-if="props.item.icon || props.collapsed" #icon><YmIcon :name="props.item.icon || 'menu'" /></template>
@@ -45,7 +47,10 @@ function activate() {
         </YmButton>
       </template>
       <template #content="{ close }">
-        <div class="ym-menu__title">{{ props.item.label }}</div>
+        <div class="ym-menu__title">
+          <span>{{ props.item.label }}</span>
+          <small v-if="selectedChild">当前 · {{ selectedChild.label }}</small>
+        </div>
         <MenuChildren v-if="props.item.children?.length" :items="props.item.children" :selected="props.selected"
           @select="close(); emit('select', $event)" />
       </template>

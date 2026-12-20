@@ -25,6 +25,20 @@
 .ym-menu__item .ym-button__text:empty { display: none; }
 .ym-menu__item .ym-button__suffix { margin-inline-start: auto; font-size: .8em; }
 .ym-menu__item--ancestor { color: var(--ym-color-primary); }
+.ym-menu__item--compact.ym-menu__item--ancestor {
+  position: relative;
+  background-color: color-mix(in srgb, var(--ym-color-primary) 10%, var(--ym-color-surface));
+}
+.ym-menu__item--compact.ym-menu__item--ancestor::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: 20%;
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.ym-menu__title small { display: block; margin-block-start: .25em; font-weight: 400; }
 .ym-menu__item:focus-visible { outline-offset: -2px; }
 .ym-menu__inline { padding-inline-start: var(--ym-control-padding); margin-block-start: 2px; }
 .ym-menu .ym-menu__popup {
