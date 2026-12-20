@@ -14,12 +14,15 @@ const disabled = ref(false)
 <template>
   <PreviewFrame name="YmRadio">
     <template #preview>
-      <YmRadioGroup v-model="delivery" name="delivery" aria-label="配送方式"
-        :theme="theme" :direction="direction" :size="size" :disabled="disabled">
-        <YmRadio value="courier">快递配送</YmRadio>
-        <YmRadio value="pickup">门店自提</YmRadio>
-        <YmRadio value="express" disabled>当日达</YmRadio>
-      </YmRadioGroup>
+      <div class="delivery-choice">
+        <YmRadioGroup v-model="delivery" name="delivery" aria-label="配送方式"
+          :theme="theme" :direction="direction" :size="size" :disabled="disabled" aria-describedby="delivery-note">
+          <YmRadio value="courier">快递配送</YmRadio>
+          <YmRadio value="pickup">门店自提</YmRadio>
+          <YmRadio value="express" disabled>当日达</YmRadio>
+        </YmRadioGroup>
+        <small id="delivery-note" role="status">{{ disabled ? '订单已锁定，无法修改配送方式' : '当前地址暂不支持当日达' }}</small>
+      </div>
     </template>
     <template #controls>
       <label>单选框主题
@@ -43,3 +46,12 @@ const disabled = ref(false)
     </template>
   </PreviewFrame>
 </template>
+
+<style scoped>
+.delivery-choice { width: 100%; min-width: 0; container: delivery / inline-size; }
+.delivery-choice :deep(.ym-radio-group) { row-gap: .625rem; }
+#delivery-note { display: block; margin-block-start: .75rem; color: var(--demo-muted); }
+@container delivery (width < 19rem) {
+  .delivery-choice :deep(.ym-radio-group) { flex-direction: column; align-items: flex-start; }
+}
+</style>
