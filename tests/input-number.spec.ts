@@ -140,3 +140,32 @@ test('nested providers update negative text color, surface, size and radius', as
   await expect(box).toHaveCSS('border-radius', '0px')
   await expect(local).toHaveCSS('height', '24px')
 })
+
+test('amount corrections explain repeated bounds, invalid input and rounding without extra changes', async ({ page }) => {
+  const field = page.getByRole('textbox', { name: '记账金额' })
+  const save = page.getByRole('button', { name: '保存金额' })
+  await field.fill('5.001')
+  await field.press('Enter')
+  await expect(page.locator('#saved-amount')).toHaveText('5')
+  await field.fill('55')
+  await field.blur()
+  await field.fill('-9')
+  await save.click()
+  await expect(page.locator('#saved-amount')).toHaveText('-5')
+  await field.fill('1.255')
+  await field.press('Enter')
+  await field.fill('2e3')
+  await save.click()
+  await expect(page.locator('#saved-amount')).toHaveText('1.26')
+  await expect(field).toHaveValue('1.26')
+  await field.fill('0.00')
+  await save.click()
+  await expect(field).toHaveValue('-')
+  await expect(page.locator('#saved-amount')).toHaveText('0')
+  await expect(page.locator('#amount-corrections')).toHaveText(JSON.stringify([
+    { input: '5.001', value: 5, reason: 'max' }, { input: '55', value: 5, reason: 'max' },
+    { input: '-9', value: -5, reason: 'min' }, { input: '1.255', value: 1.26, reason: 'precision' },
+    { input: '2e3', value: 1.26, reason: 'invalid' },
+  ]))
+  for (const id of ['updates', 'changes']) await expect(page.locator('#amount-' + id)).toHaveText('[5,-5,1.26,0]')
+})

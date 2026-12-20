@@ -38,6 +38,7 @@ category: 表单组件
 | --- | --- | --- |
 | update:modelValue | `value: number \| null` | 确认后数值发生变化时同步，清空后传出 `null`。 |
 | change | `(value: number \| null, context: { e: Event })` | 确认后数值发生变化时触发，附带此次操作的原生事件。 |
+| correction | `{ input, value, reason }: InputNumberCorrection` | 确认时发出原输入、校正后的数值和原因。低于下限为 `min`，超过上限为 `max`，精度调整为 `precision`，格式无效时为 `invalid` 并返回上次确认值。即使结果与原值相同也会提示校正。 |
 | focus | `event: FocusEvent` | 输入框获得焦点时触发。 |
 | blur | `event: FocusEvent` | 输入框失去焦点时触发。 |
 
@@ -48,6 +49,8 @@ category: 表单组件
 ## 使用指南
 
 以下示例允许输入 −100 到 100 的调整金额，并保留两位小数。输入 `-12.346` 后按 Enter，输入框显示 `-12.35`。输入 `120` 会调整为 `100.00`。范围边界的小数位多于指定精度时，取范围内符合精度的最近数值。若整个区间都无法满足精度，则保留最近的边界值。
+
+需要复核的金额可通过 `@correction` 在输入框旁说明原因。编辑新内容时清除提示，提交时按业务要求复核。格式错误不会触发 `change`，单纯补齐小数位不会触发 `correction`。
 
 零在聚焦时显示为选中的 `0`，可以直接覆盖。仅输入负号或输入无效文本时恢复上次确认的数值。清空后确认会显示占位提示。通过组件引用调用 `focus()` 或 `blur()` 可控制焦点。
 

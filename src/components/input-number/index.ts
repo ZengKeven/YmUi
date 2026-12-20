@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes } from 'vue'
 import InputNumber from './input-number.vue'
 
-export type { InputNumberProps } from './types'
+export type { InputNumberCorrection, InputNumberProps } from './types'
 
 type Props = Parameters<typeof InputNumber>[0]
 type NativeAttrs = Omit<InputHTMLAttributes, keyof Props | 'type' | 'inputmode' | 'step'>

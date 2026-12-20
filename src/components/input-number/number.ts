@@ -42,5 +42,5 @@ export function createNumberFormat(decimalPlaces?: number, min?: number, max?: n
     return (fixed && lower <= upper ? fixed : plain).format(normalized)
   }
 
-  return { normalize, display }
+  return { normalize, display, minimum, maximum }
 }

@@ -5,6 +5,7 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { YmInput } from '../input'
 import { createNumberFormat } from './number'
 import inputNumberProps from './props'
+import type { InputNumberCorrection } from './types'
 
 defineOptions({ name: 'YmInputNumber', inheritAttrs: false })
 const props = defineProps(inputNumberProps)
@@ -12,6 +13,7 @@ const { disabled, readOnly } = useFormControlState(props, 'text')
 const emit = defineEmits<{
   'update:modelValue': [value: number | null]
   change: [value: number | null, context: { e: Event }]
+  correction: [detail: InputNumberCorrection]
   focus: [event: FocusEvent]
   blur: [event: FocusEvent]
 }>()
@@ -53,8 +55,17 @@ function commit(e: Event) {
   let next: number | null = null
   if (input !== '') {
     const number = Number(input)
-    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(input) || !Number.isFinite(number)) return
-    next = format.value.normalize(number)
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(input) || !Number.isFinite(number)) {
+      emit('correction', { input, value: normalized.value, reason: 'invalid' })
+      return
+    }
+    const { normalize, minimum, maximum } = format.value
+    next = normalize(number)
+    // 再次超出同一上限时，数值虽未变化，仍需告知本次校正。
+    if (next !== number) {
+      const reason = number < minimum ? 'min' : number > maximum ? 'max' : 'precision'
+      emit('correction', { input, value: next, reason })
+    }
   }
   if (next === value.value) return
   if (controlled.value === undefined) local.value = next

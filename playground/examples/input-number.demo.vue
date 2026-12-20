@@ -1,6 +1,6 @@
 <script setup lang="ts" vapor>
-import { ref } from 'vue'
-import { YmInputNumber, YmSwitch, type ControlSize, type InputNumberProps } from '../../src'
+import { computed, ref, watch } from 'vue'
+import { YmInputNumber, YmSwitch, type ControlSize, type InputNumberCorrection, type InputNumberProps } from '../../src'
 import PreviewFrame from './PreviewFrame.vue'
 import { sizes } from './settings'
 
@@ -12,13 +12,27 @@ const align = ref<InputNumberProps['align']>('right')
 const size = ref<ControlSize>()
 const borderless = ref(false)
 const autofocus = ref(false)
+const correction = ref<InputNumberCorrection>()
+const reasons = { min: '低于下限', max: '超过上限', precision: '已按精度舍入', invalid: '格式无效' }
+const hint = computed(() => {
+  const detail = correction.value
+  if (!detail) return `范围 ${min.value ?? '无下限'} 至 ${max.value ?? '无上限'}`
+  const { input, reason, value } = detail
+  const result = value === null ? '空值' : decimalPlaces.value === undefined ? String(value) : value.toFixed(decimalPlaces.value)
+  return `输入 ${input} ${reasons[reason]}，${reason === 'invalid' ? '已恢复' : '采用'} ${result}`
+})
+watch([min, max, decimalPlaces], () => { correction.value = undefined })
 </script>
 
 <template>
   <PreviewFrame name="YmInputNumber">
     <template #preview>
-      <YmInputNumber v-model="amount" :decimal-places="decimalPlaces" :min="min" :max="max"
-        :align="align" :size="size" :borderless="borderless" :autofocus="autofocus" aria-label="调整金额" placeholder="请输入调整金额" />
+      <div class="amount-entry" @input="correction = undefined">
+        <YmInputNumber v-model="amount" :decimal-places="decimalPlaces" :min="min" :max="max"
+          :align="align" :size="size" :borderless="borderless" :autofocus="autofocus" aria-label="调整金额" placeholder="请输入调整金额"
+          aria-describedby="amount-hint" @correction="correction = $event" />
+        <small id="amount-hint" role="status" :class="{ corrected: correction }">{{ hint }}</small>
+      </div>
     </template>
     <template #controls>
       <label>小数位数
@@ -55,3 +69,9 @@ const autofocus = ref(false)
     </template>
   </PreviewFrame>
 </template>
+
+<style scoped>
+.amount-entry { display: grid; gap: .5em; width: 100%; min-width: 0; }
+#amount-hint { overflow-wrap: anywhere; text-align: end; color: var(--demo-muted); font-variant-numeric: tabular-nums; }
+#amount-hint.corrected { color: var(--ym-color-text); }
+</style>

@@ -21,7 +21,7 @@ export {
   type ColorPickerChangeContext, type ColorPickerChangeTrigger, type ColorPickerPanelProps, type ColorPickerProps,
 } from './components/color-picker'
 export { YmInput, type InputProps } from './components/input'
-export { YmInputNumber, type InputNumberProps } from './components/input-number'
+export { YmInputNumber, type InputNumberCorrection, type InputNumberProps } from './components/input-number'
 export { YmLayout, type LayoutProps } from './components/layout'
 export { YmLoading, type LoadingProps } from './components/loading'
 export { YmMenu, type MenuItem, type MenuLeaf, type MenuProps, type MenuValue } from './components/menu'

@@ -14,3 +14,10 @@ export interface InputNumberProps extends Pick<InputProps, 'align' | 'autofocus'
   /** 允许的最大值。 */
   max?: number
 }
+
+/** 确认草稿时发生的数值校正。格式无效时 value 为恢复的原值。 */
+export interface InputNumberCorrection {
+  input: string
+  value: number | null
+  reason: 'min' | 'max' | 'precision' | 'invalid'
+}
