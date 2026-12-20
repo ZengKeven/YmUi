@@ -16,8 +16,12 @@ export function useSwiperPlayback(props: Readonly<SwiperProps>, count: Readonly<
   const hidden = ref(false)
   const reducedMotion = ref(false)
   const interval = computed(() => props.interval ?? 5000)
-  const playing = computed(() => active.value && props.autoplay !== false && count.value > 1 &&
-    Number.isFinite(interval.value) && interval.value > 0 && !hidden.value && !reducedMotion.value && !focused.value &&
+  // 用户暂停独立于鼠标、焦点和页面可见性。手动翻页不会清除暂停。
+  const paused = ref(false)
+  const automatic = computed(() => props.autoplay !== false && count.value > 1 &&
+    Number.isFinite(interval.value) && interval.value > 0)
+  const playing = computed(() => active.value && automatic.value && !paused.value &&
+    !hidden.value && !reducedMotion.value && !focused.value &&
     !(props.stopOnHover !== false && hovering.value) && (props.loop !== false || current.value < count.value - 1))
   let timer: number | undefined
   let preference: MediaQueryList | undefined
@@ -84,5 +88,5 @@ export function useSwiperPlayback(props: Readonly<SwiperProps>, count: Readonly<
     }
   })
 
-  return { current, select, step, hovering, focused, playing, reducedMotion }
+  return { current, select, step, hovering, focused, playing, paused, automatic, reducedMotion }
 }

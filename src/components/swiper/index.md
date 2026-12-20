@@ -10,7 +10,7 @@ category: 导航组件
 
 <ComponentDemo name="swiper" />
 
-可通过翻页按钮、指示器、方向键或触摸滑动切换。系统开启「减少动态效果」时，手动切换即时完成，自动播放暂停。
+可通过翻页按钮、指示器、方向键或触摸滑动切换。自动播放时可用右上角的「暂停」（紧凑视口移至轮播下方）停在当前项。手动翻页、离开或切回页面都会保留主动暂停。点击「继续」后，鼠标和焦点离开轮播框且页面可见时，才会重新计满一个间隔。系统开启「减少动态效果」时，手动切换即时完成，自动播放暂停。
 
 ## 属性
 
@@ -25,12 +25,12 @@ category: 导航组件
 | direction | `horizontal / vertical` | `horizontal` | 水平或垂直切换。 |
 | animation | `slide / fade` | `slide` | 普通模式下的滑动或淡入淡出动效。 |
 | duration | `number` | `300` | 切换动效的时长，单位为毫秒。 |
-| type | `default / card` | `default` | 卡片模式可同时看到当前项和相邻项。 |
+| type | `default / card` | `default` | 横向卡片同时显示当前项和相邻项。竖向卡片仅显示相邻项的装饰边，避免截断文字。 |
 | cardScale | `number` | `210 / 332` | 卡片模式下相邻项相对当前项的缩放比例。 |
 | height | `number / string` | 随内容 | 轮播视口的高度。数字按像素计算，字符串支持 CSS 长度。 |
 | size | `extra-small / small / medium / large` | 继承全局尺寸，初始为 `medium` | 设置导航按钮和指示器的尺寸。 |
 | trigger | `hover / click` | `hover` | 鼠标悬浮或点击指示器切换当前项。 |
-| navigation | `SwiperNavigation / false` | 内侧条形导航 | 配置内置导航，传 `false` 可以隐藏。各配置项见下表。 |
+| navigation | `SwiperNavigation / false` | 内侧条形导航 | 配置内置导航，传 `false` 同时隐藏翻页、指示器和播放控制。各配置项见下表。 |
 
 `SwiperNavigation` 支持以下配置。
 
@@ -59,6 +59,8 @@ category: 导航组件
 | YmSwiperItem.default | 当前轮播项的内容，可以放入图片、文字或组件。 |
 
 ## 使用指南
+
+只有当前轮播项可聚焦。长标题可限制为两行，并在当前卡片内提供可通过键盘访问的全文链接。启用示例的「配送长标题」可验证该路径。
 
 每一页内容放入一个 `YmSwiperItem`。下面的示例以固定视口高度展示配送公告，外部可通过 `current` 读取或切换当前页。
 

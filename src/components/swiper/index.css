@@ -47,6 +47,12 @@
   height: 60%;
   transform: translateY(var(--ym-swiper-card-offset)) scale(var(--ym-swiper-scale));
 }
+.ym-swiper[data-type='card'][data-direction='vertical'] > .ym-swiper__viewport > .ym-swiper__item[aria-hidden='true'] {
+  /* 竖向邻卡只保留装饰边，隐藏插槽中的图标、文字及交互内容。 */
+  content-visibility: hidden;
+  background: color-mix(in srgb, var(--ym-color-primary) 7%, var(--ym-color-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ym-color-primary) 20%, transparent);
+}
 .ym-swiper[data-type='card'] > .ym-swiper__viewport > .ym-swiper__item[aria-hidden='false'] { transform: none; }
 .ym-swiper__controls { display: contents; }
 .ym-swiper__controls > .ym-swiper__arrow {
@@ -54,8 +60,38 @@
   align-self: center;
   z-index: 2;
   margin: calc(var(--ym-control-padding) * .5);
-  --ym-button-fill: transparent;
-  --ym-button-state-tint: transparent;
+}
+.ym-swiper > .ym-swiper__playback,
+.ym-swiper__controls > .ym-swiper__arrow {
+  --ym-button-fill: color-mix(in srgb, var(--ym-color-surface) 94%, transparent);
+  --ym-button-ink: var(--ym-color-text);
+  --ym-button-line: color-mix(in srgb, var(--ym-color-text) 24%, transparent);
+  --ym-button-state-tint: var(--ym-color-primary);
+}
+.ym-swiper > .ym-swiper__playback {
+  grid-area: viewport;
+  place-self: start end;
+  z-index: 2;
+  margin: .5em;
+  padding-inline: .5em;
+}
+.ym-swiper[data-compact] > .ym-swiper__playback {
+  grid-area: auto;
+  grid-row: 3;
+  grid-column: 1 / -1;
+  margin: .4em 0 0;
+}
+.ym-swiper__playback > .ym-button__text { gap: .35em; }
+.ym-swiper__playback-icon {
+  box-sizing: border-box;
+  width: .65em;
+  height: .8em;
+  border-inline: .2em solid currentColor;
+}
+.ym-swiper__playback-icon[data-paused] {
+  border: .4em solid transparent;
+  border-inline-start: .65em solid currentColor;
+  border-inline-end: 0;
 }
 .ym-swiper__prev { justify-self: start; }
 .ym-swiper__next { justify-self: end; }
@@ -108,9 +144,12 @@
   width: 1.15em;
   height: .25em;
   border-radius: .25em;
-  background-color: var(--ym-color-border);
+  background-color: color-mix(in srgb, var(--ym-color-text) 46%, var(--ym-color-surface));
 }
 .ym-swiper__indicator[aria-current='true']::after { background-color: var(--ym-color-primary); }
+.ym-swiper[data-placement='inside'] > .ym-swiper__controls > .ym-swiper__navigation {
+  background: color-mix(in srgb, var(--ym-color-surface) 88%, transparent);
+}
 .ym-swiper__navigation:is([data-nav-type='dots'], [data-nav-type='dots-bar']) .ym-swiper__indicator::after {
   width: .5em;
   height: .5em;

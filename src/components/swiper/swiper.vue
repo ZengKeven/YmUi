@@ -21,9 +21,10 @@ defineSlots<{
 
 const viewport = useTemplateRef<HTMLElement>('viewport')
 const items = shallowRef<HTMLElement[]>([])
+const compact = shallowRef(!props.height)
 const count = computed(() => items.value.length)
 let switchDirection = 0
-const { current, step, select, hovering, focused, playing, reducedMotion } = useSwiperPlayback(props, count, (index, source) => {
+const { current, step, select, hovering, focused, playing, paused, automatic, reducedMotion } = useSwiperPlayback(props, count, (index, source) => {
   if (source === 'autoplay') switchDirection = 1
   emit('update:current', index)
   emit('change', index, { source })
@@ -45,7 +46,16 @@ watch(viewport, (element, _, onCleanup) => {
   sync()
   const observer = new MutationObserver(sync)
   observer.observe(element, { childList: true })
-  onCleanup(() => observer.disconnect())
+  // 矮轮播的翻页箭头可能盖住播放开关，按实际视口尺寸把开关移到下方。
+  const resize = new ResizeObserver(([entry]) => {
+    const { width, height } = entry.contentRect
+    compact.value = height < 120 || width < 192
+  })
+  resize.observe(element)
+  onCleanup(() => {
+    observer.disconnect()
+    resize.disconnect()
+  })
 }, { flush: 'post' })
 
 function move(delta: number, source: SwiperChangeSource) {
@@ -113,10 +123,16 @@ function focusOut(event: FocusEvent) {
 
 <template>
   <section class="ym-swiper ym-theme" role="region" aria-roledescription="轮播" aria-label="轮播框" tabindex="0"
-    :data-size="props.size" :data-direction="props.direction" :data-animation="props.animation" :data-type="props.type"
+    :data-compact="compact || undefined" :data-size="props.size" :data-direction="props.direction" :data-animation="props.animation" :data-type="props.type"
     :data-placement="nav.placement ?? 'inside'" :data-arrows="nav.showSlideBtn ?? 'always'"
     :style="{ '--ym-swiper-height': height, '--ym-swiper-duration': duration + 'ms', '--ym-swiper-scale': props.cardScale }"
     @mouseenter="hovering = true" @mouseleave="hovering = false" @focusin="focused = true" @focusout="focusOut" @keydown="keydown">
+    <YmButton v-if="automatic && props.navigation !== false && !reducedMotion" class="ym-swiper__playback"
+      theme="default" size="small" :aria-label="paused ? '继续自动播放' : '暂停自动播放'"
+      @click="paused = !paused">
+      <span aria-hidden="true" class="ym-swiper__playback-icon" :data-paused="paused || undefined" />
+      {{ paused ? '继续' : '暂停' }}
+    </YmButton>
     <div ref="viewport" class="ym-swiper__viewport" :aria-live="playing ? 'off' : 'polite'"
       @touchstart.passive="touchStart" @touchend="touchEnd" @touchcancel="contact = undefined">
       <slot />
