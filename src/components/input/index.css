@@ -46,6 +46,11 @@
   height: 100%;
   border-radius: max(0px, calc(var(--ym-radius) - 1px));
 }
+.ym-input:has(> .ym-input__visibility) { column-gap: max(4px, .3em); }
+.ym-input:has(> .ym-input__visibility) > :is(.ym-input__clear, .ym-input__visibility) {
+  min-width: 24px;
+  height: var(--ym-control-height);
+}
 .ym-input > :is(.ym-input__clear, .ym-input__visibility):focus-visible { outline: 2px solid var(--ym-color-primary); outline-offset: -3px; }
 
 @media (forced-colors: active) {

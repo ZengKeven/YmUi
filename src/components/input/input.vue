@@ -113,6 +113,14 @@ function clear(e: MouseEvent) {
   emit('clear', { e })
 }
 
+async function togglePassword() {
+  const input = field.value
+  const caret = input?.matches(':focus') ? [input.selectionStart, input.selectionEnd] as const : undefined
+  revealed.value = !revealed.value
+  await nextTick()
+  if (input && caret && input.matches(':focus')) input.setSelectionRange(...caret)
+}
+
 function keepInputFocus(e: MouseEvent) {
   if (e.target !== field.value && field.value?.matches(':focus')) e.preventDefault()
 }
@@ -138,7 +146,7 @@ defineExpose({
     </YmButton>
     <YmButton v-if="props.type === 'password'" class="ym-input__visibility" type="button" variant="text"
       theme="default" shape="square" :disabled="disabled" :aria-label="revealed ? '隐藏密码' : '显示密码'"
-      @click="revealed = !revealed">
+      @click="togglePassword">
       <YmIcon :name="revealed ? 'hide-password' : 'show-password'" />
     </YmButton>
   </span>
