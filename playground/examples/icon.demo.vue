@@ -1,6 +1,6 @@
 <script setup lang="ts" vapor>
 import { computed, ref } from 'vue'
-import { YmIcon, type IconName } from '../../src'
+import { YmButton, YmIcon, type IconName } from '../../src'
 import { iconGroups, iconLabels } from './icon-catalog'
 import PreviewFrame from './PreviewFrame.vue'
 import { sizes } from './settings'
@@ -40,7 +40,7 @@ const visibleGroups = computed(() => {
         <select v-model="size">
           <option :value="undefined">继承</option>
           <option v-for="[value] in sizes" :key="value">{{ value }}</option>
-          <option v-for="value in ['16px', '20px', '30px', '32px']" :key="value">{{ value }}</option>
+          <option v-for="value in ['14px', '16px', '20px', '24px', '30px', '32px']" :key="value">{{ value }}</option>
         </select>
       </label>
       <label>color
@@ -51,6 +51,21 @@ const visibleGroups = computed(() => {
         </select>
       </label>
     </template>
+    <section class="example-section" aria-label="图标实际尺寸">
+      <h3>实际尺寸对照</h3>
+      <p>对比文字旁的轮廓和按钮里的加号。点击按钮可将对应尺寸应用到上方预览。</p>
+      <div class="icon-samples">
+        <div v-for="px in [14, 16, 20, 24]" :key="px" class="icon-sample" role="group" :aria-label="px + ' px'">
+          <strong>{{ px }} px</strong>
+          <span><YmIcon name="user" :size="px" />用户</span>
+          <span><YmIcon name="user-add" :size="px" />新建用户</span>
+          <YmButton shape="square" variant="outline" size="medium" :aria-label="'预览 ' + px + ' px 新建用户图标'"
+            :aria-pressed="name === 'user-add' && size === px + 'px'" @click="name = 'user-add'; size = px + 'px'">
+            <YmIcon name="user-add" :size="px" />
+          </YmButton>
+        </div>
+      </div>
+    </section>
     <section class="example-section icon-gallery">
       <div class="icon-gallery-header">
         <h3>内置图标</h3>
@@ -71,3 +86,19 @@ const visibleGroups = computed(() => {
     </section>
   </PreviewFrame>
 </template>
+
+<style scoped>
+.icon-samples { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+.icon-sample {
+  display: grid;
+  gap: .5rem;
+  padding: .75rem;
+  justify-items: start;
+  border: 1px solid var(--demo-rule);
+  border-radius: var(--ym-radius);
+  font-size: .875rem;
+}
+.icon-sample strong { font-variant-numeric: tabular-nums; }
+.icon-sample span { display: inline-flex; gap: .5rem; align-items: center; min-height: 24px; }
+.icon-sample .ym-button[aria-pressed='true'] { color: var(--ym-color-primary); border-color: currentColor; }
+</style>

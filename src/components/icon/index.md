@@ -31,6 +31,8 @@ category: 基础组件
 
 ## 使用指南
 
+简单轮廓可随 14 或 16 px 的正文使用。「新建用户」等复合图标在 14 px 下附加符号较小，建议从 20 px 开始，独立图标按钮可用 24 px。请在实际背景和显示比例下复核。文字旁的装饰图标无需再命名。只有图标的按钮应将动作名称写在按钮的 `aria-label` 上。
+
 ```vue
 <script setup lang="ts" vapor>
 import { YmButton, YmIcon } from 'ym-ui-vapor'
