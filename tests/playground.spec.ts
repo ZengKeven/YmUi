@@ -240,6 +240,7 @@ test('the rate preview switches between half and whole stars and copies the acti
 })
 
 test('the descriptions preview copies the configured columns, label width, spans and size', async ({ page, context }) => {
+  await page.setViewportSize({ width: 1600, height: 900 })
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/button/')
   await page.locator('#VPSidebarNav').getByRole('link', { name: 'YmDescriptions 描述列表' }).click()
@@ -1608,4 +1609,157 @@ test('dot steps distinguish done, current and waiting without color in either or
   await list.getByRole('button', { name: '确认入库' }).press('Enter')
   await expect(page.getByLabel('当前步骤')).toHaveValue('receive')
   await expect(list.getByRole('listitem').first()).toHaveAttribute('aria-current', 'step')
+})
+
+test('space arrows stay inside their row one pixel either side of the line break', async ({ page }) => {
+  await page.goto('/space/')
+  await page.getByLabel('分隔符').selectOption('icon')
+  await page.getByRole('switch', { name: '自动换行' }).check()
+  const space = page.locator('.space-demo')
+  const arrows = space.locator('.ym-space__separator')
+  await expect(arrows).toHaveCount(2)
+  await expect(arrows.first()).toBeVisible()
+  const cutoff = await space.evaluate(el => {
+    const items = [...el.querySelectorAll('.space-demo-step')]
+    return Math.ceil(items.reduce((sum, el) => sum + el.getBoundingClientRect().width, 0)
+      + parseFloat(getComputedStyle(el).columnGap) * 2)
+  })
+  for (const width of [240, cutoff - 1, cutoff, cutoff + 1, cutoff - 1, 240]) {
+    await space.evaluate((el, w) => { el.style.maxWidth = w + 'px' }, width)
+    await expect.poll(() => arrows.evaluateAll(els => els.every(el => {
+      const left = el.previousElementSibling!.getBoundingClientRect()
+      const right = el.nextElementSibling!.getBoundingClientRect()
+      const sameLine = Math.max(left.top, right.top) < Math.min(left.bottom, right.bottom)
+      const rect = el.getBoundingClientRect()
+      if (!sameLine) return getComputedStyle(el).visibility === 'hidden'
+      return getComputedStyle(el).visibility === 'visible' && rect.left >= left.right && rect.right <= right.left
+    }))).toBe(true)
+    await expect(space.locator('.ym-space__separator:visible')).toHaveCount(width < cutoff ? 1 : 2)
+  }
+  await page.getByLabel('排列方向').selectOption('vertical')
+  await expect(space.locator('svg[data-name="chevron-down"]')).toHaveCount(2)
+  await expect(arrows.last()).toBeVisible()
+})
+
+test('order details clamp columns to available space then restore spans without splitting dates', async ({ page }) => {
+  await page.goto('/descriptions/')
+  await page.getByLabel('每行列数').selectOption('3')
+  await page.getByLabel('标签宽度').selectOption('6rem')
+  await page.getByLabel('供应商占列').selectOption('2')
+  await page.getByLabel('供应商占行').selectOption('2')
+  const viewport = page.locator('.order-details')
+  for (const [width, cols] of [[526, 2], [479, 1], [224, 1], [480, 2], [720, 3]]) {
+    await viewport.evaluate((el, w) => { el.style.width = w + 'px'; el.style.flex = 'none' }, width)
+    const info = await viewport.locator('dl').evaluate(el => ({
+      tracks: getComputedStyle(el).gridTemplateColumns.split(' ').length,
+      dates: Array.from(el.querySelectorAll('time'), node => [node.getClientRects().length, node.parentElement!.scrollWidth <= node.parentElement!.clientWidth]),
+      span: el.firstElementChild!.getBoundingClientRect().width / el.getBoundingClientRect().width,
+    }))
+    expect(info.tracks).toBe(cols * 2)
+    expect(info.dates).toEqual([[1, true], [1, true]])
+    expect(info.span).toBeCloseTo(Math.min(2, cols) / cols, 1)
+  }
+})
+
+test('collapsed layout distinguishes similar organizations without losing inventory filters', async ({ page }) => {
+  await page.goto('/layout/')
+  const preview = page.locator('.demo-canvas')
+  const aside = preview.locator('aside')
+  const brand = aside.locator('.ym-layout__brand')
+  const filter = preview.getByRole('textbox', { name: '库存筛选' })
+  await filter.fill('ITEM-01')
+  await page.getByRole('switch', { name: '显示水印' }).check()
+  await page.getByLabel('收起宽度').selectOption('72')
+  for (const name of ['杭州仓', '宁波仓']) {
+    await page.getByLabel('切换组织').selectOption({ label: name })
+    await expect(aside).toHaveCSS('width', '128px')
+    await expect(brand).toHaveText(name)
+    await expect(preview.locator('header')).toContainText('华东供应链管理中心 · ' + name)
+    await aside.getByRole('button', { name: '收起侧栏' }).click()
+    await expect(aside).toHaveCSS('width', '72px')
+    await page.keyboard.press('Shift+Tab')
+    await expect(brand).toBeFocused()
+    await expect(page.getByRole('tooltip')).toHaveText('华东供应链管理中心 · ' + name)
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('tooltip')).toHaveCount(0)
+    await brand.hover()
+    await expect(page.getByRole('tooltip')).toHaveText('华东供应链管理中心 · ' + name)
+    await filter.click()
+    await expect(filter).toHaveValue('ITEM-01')
+    await expect(filter).toBeFocused()
+    await aside.getByRole('button', { name: '展开侧栏' }).click()
+  }
+})
+
+test('narrow delivery choices use a single column and explain locked options and orders', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/radio/')
+  const group = page.getByRole('radiogroup', { name: '配送方式' })
+  await expect(group).toHaveCSS('flex-direction', 'column')
+  await expect(group).toHaveCSS('row-gap', '10px')
+  await expect(group).toHaveAccessibleDescription('当前地址暂不支持当日达')
+  await group.getByRole('radio', { name: '门店自提' }).press('ArrowRight')
+  await expect(group.getByRole('radio', { name: '快递配送' })).toBeChecked()
+  await page.getByLabel('整组禁用').check()
+  await expect(group).toHaveAccessibleDescription('订单已锁定，无法修改配送方式')
+  await expect(group.getByRole('radio', { disabled: true })).toHaveCount(3)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(group).toHaveCSS('flex-direction', 'row')
+})
+
+test('collapsed navigation keeps the selected purchase path visible on small screens', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 820 })
+  await page.goto('/menu/')
+  const area = page.locator('.demo-canvas')
+  const group = area.getByRole('button', { name: '采购管理' })
+  const toggle = area.getByRole('button', { name: '展开侧栏' })
+  await expect(toggle).toBeVisible()
+  await group.focus()
+  await group.press('Tab')
+  await page.keyboard.press('Enter')
+  await expect(area.locator('header')).toHaveText('采购管理 / 采购订单')
+  await expect(group).toHaveAccessibleDescription('当前页面 · 采购订单')
+  await expect(group).toHaveClass(/ancestor/)
+  await group.press('Enter')
+  await expect(area.getByText('当前 · 采购订单', { exact: true })).toBeVisible()
+  await area.getByRole('button', { name: '供应商' }).click()
+  await expect(area.locator('header')).toHaveText('采购管理 / 供应商')
+  await expect(group).toHaveAccessibleDescription('当前页面 · 供应商')
+  await toggle.click()
+  await expect(group).toHaveAttribute('aria-expanded', 'true')
+  await expect(area.getByRole('button', { name: '供应商' })).toHaveAttribute('aria-current', 'page')
+  await area.getByRole('button', { name: '报表中心' }).click()
+  await expect(group).not.toHaveClass(/ancestor/)
+  await expect(area.locator('header')).toHaveText('报表中心')
+})
+
+test('compact pagination keeps both directions and page count in one row as totals shrink', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 820 })
+  await page.goto('/pagination/')
+  const nav = page.getByRole('navigation', { name: '分页' })
+  const button = (name: string) => nav.getByRole('button', { name })
+  const total = page.getByRole('combobox', { name: '总条数' })
+  const count = nav.locator('.ym-pagination__count')
+  await page.getByLabel('分页尺寸').selectOption('large')
+  for (const [value, pages] of [['137', '14'], ['23', '3'], ['1', '1'], ['0', '1'], ['137', '14']]) {
+    await total.selectOption(value)
+    await expect(count).toHaveText('/ ' + pages)
+    if (Number(pages) > 1) await button('尾页').click()
+    await expect(nav.locator('[aria-current="page"]')).toHaveText(pages)
+    await expect(button('下一页')).toBeDisabled()
+    const positions = await nav.locator('.ym-pagination__pages > :visible').evaluateAll(nodes => nodes.map(el => {
+      const rect = el.getBoundingClientRect()
+      return Math.round(rect.top + rect.height / 2)
+    }))
+    expect(positions).toHaveLength(6)
+    expect(Math.max(...positions) - Math.min(...positions)).toBeLessThanOrEqual(1)
+    expect(await nav.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    if (Number(pages) > 1) await button('首页').click()
+    await expect(button('上一页')).toBeDisabled()
+  }
+  await button('下一页').click()
+  await nav.getByRole('combobox').click()
+  await nav.getByRole('option', { name: '50 条/页' }).click()
+  await expect(count).toHaveText('/ 3')
+  await expect(nav.locator('[aria-current="page"]')).toHaveText('2')
 })
