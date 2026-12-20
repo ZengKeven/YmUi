@@ -84,11 +84,14 @@ function pick(side: number, time: string) {
   draft.value[side] = time
 }
 
+const pendingRange = computed(() => {
+  const [start, end] = displayed.value
+  return ordered(start || midnight.value, end || midnight.value)
+})
+
 function confirm(close: () => void) {
   if (disabled.value) return
-  const [first, last] = displayed.value
-  const start = first || midnight.value
-  const next = range.value ? ordered(start, last || midnight.value) : start
+  const next = range.value ? pendingRange.value : displayed.value[0] || midnight.value
   const [oldStart, oldEnd] = committed.value
   if (Array.isArray(next) ? next[0] !== oldStart || next[1] !== oldEnd : next !== oldStart) {
     if (props.modelValue === undefined) local.value = next
@@ -165,7 +168,14 @@ watch([field, () => props.form, range], ([element], _, onCleanup) => {
               :label="range ? names[n - 1] : '时间'" @change="pick(n - 1, $event)" />
           </div>
         </div>
-        <div class="ym-time-picker__footer"><YmButton type="button" @click="confirm(close)">确定</YmButton></div>
+        <div class="ym-time-picker__footer">
+          <span v-if="range" class="ym-time-picker__summary" role="status">
+            {{ displayed[0] > displayed[1] ? '按同日先后排序' : '同日时段' }}
+            <strong>{{ pendingRange.join('–') }}</strong>
+          </span>
+          <YmButton type="button" @click="confirm(close)">确定</YmButton>
+          <YmButton v-if="range" type="button" theme="default" variant="text" @click="close">取消</YmButton>
+        </div>
       </div>
     </template>
   </YmPopup>

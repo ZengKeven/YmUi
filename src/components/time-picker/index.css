@@ -60,7 +60,17 @@
 }
 .ym-time-picker__footer {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5em;
   justify-content: flex-end;
   padding: .5em;
   border-block-start: 1px solid var(--ym-color-border);
 }
+
+.ym-time-picker__summary {
+  margin-inline-end: auto;
+  font-size: .875em;
+  font-variant-numeric: tabular-nums;
+}
+.ym-time-picker__summary strong { display: block; white-space: nowrap; }

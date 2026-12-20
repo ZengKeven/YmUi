@@ -32,6 +32,7 @@ const disabled = ref(false)
     <template #preview>
       <YmTimePicker v-model="selection" :mode="mode" :format="format" :size="size"
         :aria-label="mode === 'range' ? '配送时段' : '配送时间'" :borderless="borderless" :disabled="disabled" />
+      <small v-if="mode === 'range'">配送时段按同一天排序，跨日配送需另选次日日期。</small>
     </template>
     <template #controls>
       <label>选择模式

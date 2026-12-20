@@ -184,3 +184,27 @@ test('nested configuration and local size apply to the trigger and to an externa
   await expect.poll(async () => (await selected.boundingBox())?.height).toBeLessThan(largeRow)
   await expect(override).toHaveCSS('height', '20px')
 })
+
+test('same-day preview explains reversed times before confirmation without committing cancel or Escape', async ({ page }) => {
+  const end = page.getByRole('group', { name: '工作时段' }).getByRole('combobox', { name: '结束时间' })
+  const panel = page.getByRole('dialog', { name: '选择时间范围' })
+  const right = panel.getByRole('group', { name: '结束时间' })
+  const preview = panel.getByRole('status')
+  for (const action of ['取消', 'Escape', '确定']) {
+    await end.click()
+    await expect(preview).toHaveText('同日时段 09:00–17:30')
+    await option(right, '小时', '00').click()
+    await option(right, '分钟', '00').click()
+    await expect(preview).toHaveText('按同日先后排序 00:00–09:00')
+    expect(await formValue(page, 'shift')).toBe('09:00 至 17:30')
+    await expect(page.locator('#range-changes')).toHaveText('[]')
+    if (action === 'Escape') await page.keyboard.press('Escape')
+    else await panel.getByRole('button', { name: action }).click()
+    await expect(panel).toBeHidden()
+  }
+  expect(await formValue(page, 'shift')).toBe('00:00 至 09:00')
+  await expect(page.locator('#range-changes')).toHaveText('[["00:00","09:00"]]')
+  await end.click()
+  await option(right, '小时', '00').click()
+  await expect(preview).toHaveText('同日时段 00:00–00:00')
+})
