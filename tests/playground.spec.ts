@@ -2216,3 +2216,180 @@ test('vertical swiper cards expose only decorative neighbors and one reachable f
   await expect(page).toHaveURL(/#shipping-detail$/)
   await expect(page.getByText(/^仓间配送 · 核对门店/, { exact: false }).last()).toBeInViewport()
 })
+
+test('top-aligned order details preserve spans, adjacent text baselines and slot actions', async ({ page }) => {
+  await page.goto('/descriptions/')
+  const panel = page.locator('.order-details')
+  await page.setViewportSize({ width: 1600, height: 920 })
+  await page.getByLabel('每行列数').selectOption('3')
+  await page.getByLabel('供应商占列').selectOption('2')
+  await page.getByLabel('供应商占行').selectOption('2')
+  await page.getByRole('switch', { name: '地址与送货次数' }).check()
+  const supplier = panel.getByRole('definition').first()
+  await expect(supplier).toHaveCSS('align-content', 'center')
+  await page.getByRole('switch', { name: '顶部对齐' }).check()
+  await expect(supplier).toHaveCSS('align-content', 'start')
+  const result = await panel.locator('dl').evaluate(el => {
+    const rects = Array.from(el.children, cell => cell.getBoundingClientRect())
+    const [left, right, actions] = rects
+    const starts = Array.from(el.querySelectorAll('dt,dd')).slice(0, 4).map(field => {
+      const range = document.createRange()
+      range.selectNodeContents(field)
+      return range.getClientRects()[0].top
+    })
+    return {
+      difference: Math.max(...starts) - Math.min(...starts),
+      seam: right.left - left.right, bottom: left.bottom - actions.bottom,
+      width: left.width / el.clientWidth,
+    }
+  })
+  expect(result.difference).toBeLessThan(1)
+  expect(result.seam).toBeCloseTo(1, 0)
+  expect(result.bottom).toBeCloseTo(0, 0)
+  expect(result.width).toBeCloseTo(2 / 3, 2)
+  await panel.getByRole('button', { name: '记录一次' }).press('Enter')
+  await page.setViewportSize({ width: 360, height: 820 })
+  await expect(panel).toContainText('已送 3 次')
+  expect(await panel.locator('dl').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2)
+  await panel.getByRole('button', { name: '记录一次' }).click()
+  await expect(panel).toContainText('已送 4 次')
+})
+
+test('icon samples render exact pixel sizes and name only the interactive button', async ({ page }) => {
+  await page.goto('/icon/')
+  const samples = page.getByRole('region', { name: '图标实际尺寸' })
+  await expect(samples.getByRole('img')).toHaveCount(0)
+  for (const px of [14, 16, 20, 24]) {
+    const group = samples.getByRole('group', { name: px + ' px' })
+    const icons = group.locator('svg')
+    await expect(icons).toHaveCount(3)
+    for (const icon of await icons.all()) {
+      await expect(icon).toHaveCSS('width', px + 'px')
+      await expect(icon).toHaveCSS('height', px + 'px')
+      await expect(icon).toHaveAttribute('aria-hidden', 'true')
+    }
+    const button = group.getByRole('button', { name: '预览 ' + px + ' px 新建用户图标' })
+    await button.press('Enter')
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.demo-canvas').getByRole('img', { name: '新建用户' })).toHaveCSS('width', px + 'px')
+  }
+})
+
+test('amount cards reserve the same title origin and baseline for negatives, millions and loading', async ({ page }) => {
+  await page.goto('/statistic/')
+  await page.getByRole('switch', { name: '数值动画' }).uncheck()
+  const amount = page.getByLabel('目标金额')
+  const card = page.locator('.demo-canvas .ym-statistic')
+  const title = card.locator('.ym-statistic__title')
+  const value = card.locator('.ym-statistic__value')
+  const region = card.locator('.ym-statistic__content')
+  const loading = page.getByRole('switch', { name: '加载中' })
+  for (const width of [1440, 360]) {
+    await page.setViewportSize({ width, height: 840 })
+    await amount.selectOption('12480.75')
+    const initial = (await title.boundingBox())!
+    const number = (await value.boundingBox())!
+    await loading.check()
+    await expect(card).toHaveAttribute('aria-busy', 'true')
+    expect(await title.boundingBox()).toEqual(initial)
+    expect((await card.locator('.ym-statistic__loading').boundingBox())!.width).toBe((await card.boundingBox())!.width)
+    await loading.uncheck()
+    await page.getByLabel('趋势').selectOption('increase')
+    for (const [option, display] of [['-950.25', '-950.25'], ['8640.5', '8,640.50'], ['1276800', '1,276,800.00']]) {
+      await amount.selectOption(option)
+      await expect(value).toHaveText(display)
+      await expect(region).toHaveCSS('font-variant-numeric', 'tabular-nums')
+      expect(await title.boundingBox()).toEqual(initial)
+      const current = (await value.boundingBox())!
+      expect(current.x).toBe(number.x)
+      expect(current.y).toBe(number.y)
+      expect((await card.locator('.ym-statistic__unit').boundingBox())!.x).toBeGreaterThan(current.x + current.width)
+      expect(await region.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+    }
+    await amount.selectOption('9876543210123.45')
+    await expect(value).toHaveText('9,876,543,210,123.45')
+    expect(await region.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true)
+    await card.locator('.ym-statistic__unit').scrollIntoViewIfNeeded()
+    await expect(card.locator('.ym-statistic__unit')).toBeInViewport({ ratio: 1 })
+  }
+})
+
+test('checkbox select-all counts only editable channels and preserves a locked selection', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 820 })
+  await page.goto('/checkbox/')
+  const demo = page.locator('.demo-canvas')
+  const group = demo.getByRole('group', { name: '通知方式' })
+  const all = demo.getByRole('checkbox', { name: '全选通知方式' })
+  const count = demo.getByRole('status')
+  const locked = group.getByRole('checkbox', { name: '系统安全提醒' })
+  await expect(count).toHaveText('已选 1 / 3 项')
+  await all.press('Space')
+  await expect(count).toHaveText('已选 3 / 3 项')
+  const more = page.getByRole('switch', { name: '更多通知方式' })
+  await more.check()
+  await expect(group.getByRole('checkbox')).toHaveCount(8)
+  await expect(locked).toBeDisabled()
+  await expect(locked).toBeChecked()
+  await expect(count).toHaveText('已选 3 / 7 项')
+  await expect(all).toBeChecked({ indeterminate: true })
+  await all.check()
+  await expect(count).toHaveText('已选 7 / 7 项')
+  await expect(group.getByRole('checkbox', { checked: true })).toHaveCount(8)
+  await all.uncheck()
+  await expect(count).toHaveText('已选 0 / 7 项')
+  await expect(locked).toBeChecked()
+  await expect(all).not.toBeChecked()
+  await group.getByRole('checkbox', { name: '邮件' }).check()
+  await expect(all).toBeChecked({ indeterminate: true })
+  await expect(count).toHaveText('已选 1 / 7 项')
+  expect(await group.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await page.getByRole('switch', { name: '禁用' }).check()
+  await expect(all).toBeDisabled()
+  await expect(group.locator('input:enabled')).toHaveCount(0)
+  await more.uncheck()
+  await expect(count).toHaveText('已选 1 / 3 项')
+  await expect(locked).toHaveCount(0)
+})
+
+test('batch upload reports each indexed result, retries failures only and keeps confirmed rows on abort', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.goto('/upload/')
+  const batch = page.getByRole('region', { name: '批量上传结果' })
+  const start = batch.getByRole('button', { name: '模拟批量上传' })
+  const cancel = batch.getByRole('button', { name: '取消本批' })
+  const retry = batch.getByRole('button', { name: '仅重试失败项' })
+  const empty = batch.getByRole('button', { name: '测试空批次' })
+  const summary = batch.getByRole('status')
+  const rows = batch.getByRole('listitem')
+  await expect(retry).toBeDisabled()
+  await start.press('Enter')
+  await expect(empty).toBeDisabled()
+  await expect(summary).toHaveText('成功 1，失败 2')
+  await expect(rows).toHaveText([
+    '1. 采购单.csv第 1 次成功', '2. 验收单.csv第 1 次失败服务拒绝接收', '3. 入库单.csv第 1 次失败网络中断',
+  ])
+  expect(await batch.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await retry.click()
+  await expect(summary).toHaveText('正在重试 2 个文件')
+  await expect(summary).toHaveText('成功 3，失败 0')
+  await expect(rows).toHaveText([
+    '1. 采购单.csv第 1 次成功', '2. 验收单.csv第 2 次成功', '3. 入库单.csv第 2 次成功',
+  ])
+  await expect(retry).toBeDisabled()
+  await empty.click()
+  await expect(summary).toHaveText('空批次返回 0 条结果，原记录保持不变')
+  await expect(rows).toHaveCount(3)
+  await start.click()
+  await expect(retry).toBeEnabled()
+  await retry.press('Enter')
+  await cancel.press('Enter')
+  await expect(summary).toHaveText('已取消本批，保留 1 个已成功文件，2 个结果待核实')
+  await expect(rows).toHaveText([
+    '1. 采购单.csv第 1 次成功', '2. 验收单.csv第 2 次未确认', '3. 入库单.csv第 2 次未确认',
+  ])
+  await expect(retry).toBeDisabled()
+  await start.click()
+  await cancel.click()
+  await expect(summary).toHaveText('已取消本批，保留 0 个已成功文件，3 个结果待核实')
+  await expect(rows.filter({ hasText: '未确认' })).toHaveCount(3)
+})
