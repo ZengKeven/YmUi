@@ -207,3 +207,34 @@ test('nested providers change rendered dimensions, palette, mode and radius, wit
   await page.getByLabel('直角').check()
   await expect(track).toHaveCSS('border-top-left-radius', '0px')
 })
+
+test('hidden labels retain independent warning and error symbols even on a complete gradient', async ({ page }) => {
+  const bar = page.getByRole('progressbar', { name: '文件传输' })
+  const status = page.getByLabel('状态')
+  const icon = bar.locator('.ym-progress__exception')
+  await page.getByRole('combobox', { name: '标签', exact: true }).selectOption({ label: '隐藏' })
+  for (const theme of ['line', 'plump', 'circle']) {
+    await page.getByLabel('样式').selectOption(theme)
+    for (const value of ['0', '1', '99', '100']) {
+      await page.getByLabel('百分比', { exact: true }).fill(value)
+      await status.selectOption({ label: '自动' })
+      await expect(icon).toHaveCount(0)
+      await expect(bar).toHaveAttribute('data-status', value === '100' ? 'success' : 'default')
+      await status.selectOption('warning')
+      await expect(icon).toHaveAttribute('data-name', 'warning')
+      await status.selectOption('error')
+      await expect(bar).toHaveAttribute('aria-valuetext', value + '%（错误）')
+      await expect(icon).toHaveAttribute('data-name', 'error')
+      await expect(icon).toBeVisible()
+      await expect(bar.locator('.ym-progress__label')).toHaveCount(0)
+    }
+  }
+  await page.getByLabel('颜色').selectOption({ label: '色带' })
+  await expect(bar.locator('stop')).toHaveCount(3)
+  await expect(icon).toBeVisible()
+  const center = (el: Locator) => el.evaluate(node => {
+    const r = node.getBoundingClientRect()
+    return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]
+  })
+  expect(await center(icon)).toEqual(await center(bar))
+})

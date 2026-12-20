@@ -45,6 +45,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.ym-progress__exception,
 .ym-progress__label > .ym-icon { color: var(--ym-progress-accent); }
 
 .ym-progress[data-theme='plump'] .ym-progress__track {
@@ -73,6 +74,7 @@
   vertical-align: middle;
 }
 .ym-progress__ring,
+.ym-progress[data-theme='circle'] .ym-progress__exception,
 .ym-progress[data-theme='circle'] .ym-progress__label { grid-area: 1 / 1; }
 .ym-progress__ring { display: block; width: 100%; height: 100%; }
 .ym-progress__ring circle {

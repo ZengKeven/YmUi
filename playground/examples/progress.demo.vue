@@ -1,6 +1,6 @@
 <script setup lang="ts" vapor>
 import { computed, ref } from 'vue'
-import { YmProgress, YmSwitch, type ProgressProps } from '../../src'
+import { YmButton, YmProgress, YmSwitch, type ProgressProps } from '../../src'
 import PreviewFrame from './PreviewFrame.vue'
 import { sizes } from './settings'
 
@@ -11,6 +11,11 @@ const size = ref<ProgressProps['size']>()
 const label = ref(true)
 const gradient = ref(false)
 const color = computed(() => gradient.value ? ['var(--ym-color-primary)', 'var(--ym-color-success)'] : undefined)
+
+function retry() {
+  percentage.value = 0
+  status.value = 'active'
+}
 </script>
 
 <template>
@@ -18,6 +23,10 @@ const color = computed(() => gradient.value ? ['var(--ym-color-primary)', 'var(-
     <template #preview>
       <YmProgress aria-label="文件上传进度" :percentage="percentage" :theme="theme" :status="status"
         :size="size" :color="color" :label="label" />
+      <div v-if="status === 'error'" class="failure">
+        <span role="status">上传失败，文件尚未保存</span>
+        <YmButton variant="text" theme="primary" @click="retry">重新上传</YmButton>
+      </div>
     </template>
     <template #controls>
       <label>完成进度
@@ -48,3 +57,7 @@ const color = computed(() => gradient.value ? ['var(--ym-color-primary)', 'var(-
     </template>
   </PreviewFrame>
 </template>
+
+<style scoped>
+.failure { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5em; font-size: var(--ym-control-font-size); }
+</style>

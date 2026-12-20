@@ -70,5 +70,7 @@ watch([() => props.theme, fill, label], ([theme, bar, text], _, onCleanup) => {
         <template v-else>{{ percentage }}%</template>
       </slot>
     </span>
+    <YmIcon v-else-if="props.status === 'error' || props.status === 'warning'" :name="props.status"
+      class="ym-progress__exception" :size="props.theme === 'circle' ? 'min(2em, calc(var(--ym-progress-diameter) * .35))' : '1.25em'" />
   </div>
 </template>
