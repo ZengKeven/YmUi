@@ -26,6 +26,7 @@ test('closing a tag emits one mouse event, respects disabled and lets its owner 
   await close.click()
   await expect(events).toHaveText('1/0/0')
   await expect(close).toBeVisible()
+  await expect(close).toBeFocused()
   await page.getByLabel('禁用库存标签').check()
   await expect(close).toBeDisabled()
   await close.click({ force: true })

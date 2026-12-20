@@ -14,8 +14,27 @@ const closable = ref(true)
 const disabled = ref(false)
 const showIcon = ref(true)
 
-function remove(warehouse: string) {
-  warehouses.value = warehouses.value.filter(item => item !== warehouse)
+const warehouseList = useTemplateRef<HTMLElement>('warehouseList')
+const restoreAction = useTemplateRef<HTMLElement>('restoreAction')
+
+async function remove(event: MouseEvent, update: () => void, warehouse = false) {
+  const source = event.currentTarget as HTMLButtonElement
+  const row = source.closest('.ym-tag')?.parentElement
+  const buttons = Array.from(row?.querySelectorAll<HTMLButtonElement>('.ym-tag__close:enabled') ?? [])
+  const index = buttons.indexOf(source)
+  update()
+  await nextTick()
+  if (source.isConnected) return
+  const fallback = warehouse ? restoreAction.value?.querySelector('button') : addButton.value
+  const next = buttons.slice(index + 1).concat(buttons.slice(0, index).reverse()).find(el => el.isConnected && !el.disabled)
+  const target = next ?? fallback
+  target?.focus()
+}
+
+async function restoreWarehouses() {
+  warehouses.value = [...initialWarehouses]
+  await nextTick()
+  warehouseList.value?.querySelector<HTMLButtonElement>('button:enabled')?.focus()
 }
 
 const shapes = [['square', '直角'], ['round', '两端圆角'], ['mark', '右端圆角']] as const
@@ -51,10 +70,10 @@ function onEditorKey(event: KeyboardEvent) {
 <template>
   <PreviewFrame name="YmTag">
     <template #preview>
-      <div class="demo-row">
+      <div ref="warehouseList" class="demo-row">
         <YmTag v-for="warehouse in warehouses" :key="warehouse" :content="warehouse"
           :theme="theme" :variant="variant" :shape="shape" :size="size" :closable="closable" :disabled="disabled"
-          :close-label="`移除 ${warehouse}`" @close="remove(warehouse)">
+          :close-label="`移除 ${warehouse}`" @close="remove($event, () => warehouses.splice(warehouses.indexOf(warehouse), 1), true)">
           <template v-if="showIcon" #icon><YmIcon name="warehouse" /></template>
         </YmTag>
         <span v-if="!warehouses.length" role="status">已移除全部仓库</span>
@@ -87,19 +106,20 @@ function onEditorKey(event: KeyboardEvent) {
       <label>显示图标 <YmSwitch v-model="showIcon" /></label>
       <label>可关闭 <YmSwitch v-model="closable" /></label>
       <label>禁用 <YmSwitch v-model="disabled" /></label>
-      <YmButton v-if="warehouses.length < initialWarehouses.length" variant="outline"
-        @click="warehouses = [...initialWarehouses]">恢复标签</YmButton>
+      <div v-if="warehouses.length < initialWarehouses.length" ref="restoreAction">
+        <YmButton variant="outline" @click="restoreWarehouses">恢复标签</YmButton>
+      </div>
     </template>
     <section class="example-section" aria-labelledby="tag-editable-heading">
       <h3 id="tag-editable-heading">移除与添加</h3>
       <div class="tag-examples">
         <div v-for="row in colorRows" :key="row.variant" class="tag-row">
           <YmTag v-for="([color, label], index) in row.tags" :key="color" :theme="color" :variant="row.variant"
-            closable :content="label" @close="row.tags.splice(index, 1)" />
+            closable :content="label" @close="remove($event, () => row.tags.splice(index, 1))" />
         </div>
         <div class="tag-row">
           <YmTag v-for="(tag, index) in tags" :key="tag.label" :content="tag.label" :max-width="tag.maxWidth"
-            :title="tag.label" closable @close="tags.splice(index, 1)">
+            :title="tag.label" closable @close="remove($event, () => tags.splice(index, 1))">
             <template v-if="tag.icon" #icon><YmIcon name="promotion" /></template>
           </YmTag>
           <YmTag disabled>可删除标签</YmTag>
