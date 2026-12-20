@@ -2405,3 +2405,52 @@ test('batch upload reports each indexed result, retries failures only and keeps 
   await expect(summary).toHaveText('已取消本批，保留 0 个已成功文件，3 个结果待核实')
   await expect(rows.filter({ hasText: '未确认' })).toHaveCount(3)
 })
+
+test('top labels keep delivery controls inside their grid cells through validation and resizing', async ({ page }) => {
+  await page.goto('/form/')
+  const form = page.locator('.demo-canvas form')
+  const contact = form.getByRole('textbox', { name: '联系人' })
+  const checkFields = async () => {
+    await expect.poll(() => form.locator('.ym-form__item').evaluateAll(items =>
+      items.slice(0, 3).map(item => {
+        const cell = item.getBoundingClientRect()
+        const body = item.querySelector('.ym-form__body')!.getBoundingClientRect()
+        const control = item.querySelector('.ym-form__controls')!.firstElementChild!.getBoundingClientRect()
+        return [
+          Math.round(body.width - cell.width),
+          Math.round(control.left - cell.left),
+          Math.round(control.right - cell.right),
+        ]
+      }))).toEqual([[0, 0, 0], [0, 0, 0], [0, 0, 0]])
+  }
+  for (const width of [360, 320, 390, 1440, 1600]) {
+    await page.setViewportSize({ width, height: 820 })
+    await checkFields()
+    await form.getByRole('button', { name: '提交' }).click()
+    await expect(form.getByText('请选择配送方式', { exact: true })).toBeVisible()
+    await checkFields()
+    await contact.fill('王琳')
+  }
+  await expect(contact).toHaveValue('王琳')
+})
+
+test('narrow dropdown examples show all order titles and keep the command in place', async ({ page }) => {
+  await page.goto('/dropdown/')
+  await page.getByLabel('触发方式').selectOption('click')
+  const labels = page.locator('.dropdown-demo__tabs')
+  const action = page.getByRole('button', { name: '页签操作' })
+  for (const width of [320, 360, 390, 1440]) {
+    await page.setViewportSize({ width, height: 820 })
+    await page.getByLabel('菜单尺寸').selectOption(width === 320 ? 'large' : 'medium')
+    await action.scrollIntoViewIfNeeded()
+    const initial = await action.boundingBox()
+    for (const name of ['固定当前页签', '关闭其他页签（2）', '恢复其他页签（2）', '取消固定当前页签']) {
+      expect(await labels.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+      await action.click()
+      await page.getByRole('menuitem', { name, exact: true }).click()
+      await expect(action).toBeFocused()
+      expect(await action.boundingBox()).toEqual(initial)
+    }
+    await expect(labels).toContainText('库存查询')
+  }
+})
