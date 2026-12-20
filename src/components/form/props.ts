@@ -14,6 +14,8 @@ export default {
   errorMessage: Object as PropType<FormProps['errorMessage']>,
   /** 每行的表单列数，默认 3。 */
   column: { type: Number, default: defaultColumn, validator: isPositiveInteger },
+  /** 降列前为控件保留的宽度，设为 0 时固定列数。 */
+  minControlWidth: { type: Number, default: 120, validator: (v: number) => Number.isFinite(v) && v >= 0 },
   /** 标签对齐方式。 */
   labelAlign: { type: String as PropType<FormProps['labelAlign']>, default: 'right', validator: (v: string) => ['left', 'right', 'top'].includes(v) },
   /** 标签宽度。 */

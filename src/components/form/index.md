@@ -17,7 +17,8 @@ category: 表单组件
 | YmForm.data | `object` | `{}` | 响应式业务数据。重置时会写回已注册的字段。 |
 | YmForm.rules | [`FormRules`](#form-rules) | — | 整张表单的校验规则，按 `YmFormItem.name` 查找对应字段的规则数组。 |
 | YmForm.errorMessage | `FormErrorMessage` | 中文内置提示 | 按规则名提供文案模板，例如 `{ required: '请填写${name}' }`。`${validate}` 可插入规则参数。 |
-| YmForm.column | `number` | `3` | Grid 布局每行的列数，接受正整数。设为 `1` 可逐行排列。 |
+| YmForm.column | `number` | `3` | Grid 布局每行最多显示的列数，接受正整数。设为 `1` 可逐行排列。 |
+| YmForm.minControlWidth | `number` | `120` | 每列为控件预留的像素宽度。表单随容器降列，单列仍不足时侧标签与控件分行。设为 `0` 固定列数。 |
 | YmForm.labelAlign / labelWidth | `left / right / top`、`number / string` | `right`、`100px` | 标签的位置和宽度，数值按像素计算。宽度为零时隐藏标签。 |
 | YmForm.colon | `boolean` | `false` | 在标签后显示冒号。 |
 | YmForm.requiredMark / requiredMarkPosition | `boolean`、`left / right` | 按必填规则、`left` | 控制星号的显示和位置。字段是否必填由 `required` 规则决定。 |
@@ -29,7 +30,7 @@ category: 表单组件
 | YmForm.size | `extra-small / small / medium / large` | 继承 | 影响文字、字段间距及内部控件尺寸。 |
 | YmFormItem.name | `string` | — | 数据路径，例如 `contact.email` 或 `items[0].code`。未命名的项可放置操作按钮。 |
 | YmFormItem.label / for | `string` | — | 字段标签、与标签关联的控件 ID。也可用默认插槽提供的属性自动关联。 |
-| YmFormItem.colSpan | `number` | `1` | 该项占用的列数，接受正整数，最多为表单的总列数。 |
+| YmFormItem.colSpan | `number` | `1` | 该项占用的列数，接受正整数，上限为当前实际列数。放宽后恢复原跨度，跨行与字段值不变。 |
 | YmFormItem.rowSpan | `number` | `1` | 该项占用的行数，接受正整数。 |
 | YmFormItem.rules | [`FormRule[]`](#form-rule) | 继承同路径规则 | 传入非空数组时，该字段只使用这组规则。 |
 | YmFormItem.labelAlign / labelWidth / requiredMark | 同表单 | 继承 | 单独覆盖该字段的标签和必填标记。 |

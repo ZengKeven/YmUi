@@ -278,3 +278,22 @@ test('readonly values remain in native FormData while disabled fields are omitte
   await page.getByLabel('禁用控件').check()
   await expect.poll(entries).toEqual([['explicit', 'sh']])
 })
+
+test('container resizing preserves fields, validation and a usable input column', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', e => errors.push(e.message))
+  const order = page.locator('#order')
+  const email = order.getByRole('textbox', { name: '通知邮箱' })
+  await order.getByRole('button', { name: '保存订单' }).click()
+  await email.fill('owner@example.com')
+  for (const [width, columns] of [[325, 1], [370, 1], [527, 2], [707, 3], [1020, 3], [190, 1]]) {
+    await order.evaluate((el, width) => { el.style.width = width + 'px' }, width)
+    await expect.poll(() => order.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(columns)
+    const method = order.locator('[data-name="warehouse"]')
+    await expect(method.getByText('请选择仓库')).toBeVisible()
+    await expect.poll(() => method.locator('.ym-form__body').evaluate(el => el.clientWidth)).toBeGreaterThanOrEqual(120)
+    await expect(email).toBeFocused()
+    await expect(email).toHaveValue('owner@example.com')
+  }
+  expect(errors).toEqual([])
+})

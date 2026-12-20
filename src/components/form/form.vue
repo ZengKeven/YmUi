@@ -1,6 +1,6 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
-import { onScopeDispose, provide, useTemplateRef } from 'vue'
+import { computed, onScopeDispose, provide, ref, useTemplateRef, watch } from 'vue'
 import { isPositiveInteger } from '../grid'
 import { formKey, type FormField } from './context'
 import { formControlKey } from './control-state'
@@ -19,6 +19,30 @@ const slots = defineSlots<{
   statusIcon?: (scope: FormStatusIconScope) => unknown
 }>()
 const form = useTemplateRef<HTMLFormElement>('form')
+const columns = ref(defaultColumn)
+const minWidth = computed(() => Math.max(0, props.minControlWidth))
+// 按表单内容框排版，侧栏、弹窗和页面宽度变化使用同一套规则。
+watch([form, () => props.column, () => props.labelWidth, () => props.labelAlign, minWidth, () => props.size],
+  ([element, requested, labelWidth, align, minimum], _, onCleanup) => {
+    if (!element) return
+    const count = isPositiveInteger(requested) ? requested : defaultColumn
+    columns.value = count
+    if (count === 1 || !minimum) return
+    let frame = 0
+    const observer = new ResizeObserver(([entry]) => {
+      const gap = parseFloat(getComputedStyle(element).columnGap) || 0
+      // 读取实际标签宽度，兼容 rem、百分比和局部覆盖。过宽的单项可自行折到顶部。
+      const label = element.querySelector<HTMLElement>(':scope > .ym-form__item:not([data-align="top"]) > .ym-form__label')
+      const reserved = align === 'top' ? 0 : label?.getBoundingClientRect().width ?? (parseFloat(String(labelWidth)) || 0)
+      const capacity = Math.floor((entry.contentRect.width + gap) / (minimum + reserved + gap))
+      const next = Math.max(1, Math.min(count, capacity))
+      // 降列也会改变高度，避免在同一轮尺寸通知里写回布局。
+      cancelAnimationFrame(frame)
+      if (next !== columns.value) frame = requestAnimationFrame(() => { columns.value = next })
+    })
+    observer.observe(element)
+    onCleanup(() => { observer.disconnect(); cancelAnimationFrame(frame) })
+  }, { flush: 'post' })
 const fields = new Set<FormField>()
 let submitVersion = 0
 function invalidateSubmission() { submitVersion++ }
@@ -122,7 +146,7 @@ defineExpose({ validate, validateOnly, submit, reset, clearValidate, setValidate
 
 <template>
   <form ref="form" class="ym-form" :data-size="props.size" novalidate
-    :style="{ '--ym-form-columns': isPositiveInteger(props.column) ? props.column : defaultColumn }"
+    :style="{ '--ym-form-columns': columns, '--ym-form-min-control-width': minWidth + 'px' }"
     @submit="onSubmit" @reset="onReset">
     <slot :disabled="props.disabled" :readonly="props.readonly" />
   </form>

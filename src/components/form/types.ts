@@ -17,6 +17,8 @@ export interface FormProps {
   errorMessage?: FormErrorMessage
   /** 每行的网格列数，默认 3。 */
   column?: number
+  /** 降列前为控件保留的像素宽度，默认 120，设为 0 时固定列数。 */
+  minControlWidth?: number
   /** 标签文字的位置。 */
   labelAlign?: 'left' | 'right' | 'top'
   /** 标签宽度，数值以像素为单位，零隐藏标签。 */
