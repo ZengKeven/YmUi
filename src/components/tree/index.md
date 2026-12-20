@@ -34,12 +34,15 @@ category: 导航组件
 | --- | --- | --- |
 | update:modelValue | `value: TreeValue` | 用户激活另一节点时同步高亮标识。 |
 | change | `value: TreeValue, node: TreeNode` | 用户切换高亮节点时触发一次。可用第一个参数作分类查询条件，用第二个参数读取分类名称。 |
+| filter-change | `{ query: string, selectedVisible: boolean }` | 过滤词变化或过滤期间高亮节点的可见性变化时触发。可据此说明列表仍属于原分类。 |
 
 ## 插槽
 
 无插槽。
 
 ## 使用指南
+
+通过组件引用调用 `revealSelected()` 可清空过滤词、展开高亮路径并将焦点移到该节点。仅清空输入框时仍保留原展开状态。
 
 父分类和末级分类都可以高亮。商品列表可监听 `@change`，用分类的 `value` 重新查询；过滤、展开、收起或重复点击当前分类时，商品列表会保持当前结果。使用键盘时，方向键用于浏览和展开，Enter 或空格用于激活焦点所在的节点。
 

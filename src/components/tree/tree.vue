@@ -12,6 +12,7 @@ const props = defineProps(treeProps)
 const emit = defineEmits<{
   'update:modelValue': [value: TreeValue]
   change: [value: TreeValue, node: TreeNode]
+  'filter-change': [state: { query: string; selectedVisible: boolean }]
 }>()
 
 const localValue = ref(props.defaultValue)
@@ -30,6 +31,10 @@ const openBranches = computed(() => filtering.value
   : expanded.value)
 const visible = computed(() => visibleTreeRows(matches.value, openBranches.value, ''))
 
+const selectedVisible = computed(() => visible.value.some(row => row.option.value === selected.value))
+watch([query, selectedVisible], ([query, selectedVisible], [previousQuery]) => {
+  if (query || previousQuery) emit('filter-change', { query, selectedVisible })
+})
 watch(query, () => foldedMatches.value.clear(), { flush: 'sync' })
 watch(() => props.filterable, enabled => { if (!enabled) query.value = '' })
 
@@ -58,6 +63,13 @@ function focusRow(row?: TreeRow) {
   const el = list.value?.children[visible.value.indexOf(row)]
   if (el instanceof HTMLElement) el.focus()
 }
+
+function revealSelected() {
+  query.value = ''
+  for (const key of selectedPath.value.slice(1)) expanded.value.add(key)
+  nextTick(() => focusRow(visible.value.find(row => row.option.value === selected.value)))
+}
+defineExpose({ revealSelected })
 
 watch(visible, items => {
   const host = list.value
