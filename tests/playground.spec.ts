@@ -1492,3 +1492,120 @@ test('failed circular upload remains actionable at 99 and 100 percent with its l
   await expect(bar).toHaveAttribute('aria-valuetext', '0%（进行中）')
   await expect(bar.locator('[data-name="error"]')).toHaveCount(0)
 })
+
+test('density examples keep four visible sizes, extend tiny targets and isolate adjacent clicks', async ({ page }) => {
+  await page.goto('/config-provider/')
+  const row = page.locator('.density-row')
+  const buttons = row.getByRole('button')
+  for (const [i, height] of [20, 24, 32, 40].entries()) {
+    const button = buttons.nth(i)
+    await expect(button).toHaveCSS('height', height + 'px')
+    await expect(button).toHaveCSS('font-size', [11, 12, 14, 16][i] + 'px')
+    const box = (await button.boundingBox())!
+    await page.mouse.click(box.x + box.width / 2, box.y + (i === 0 ? -1 : 2))
+    await expect(page.getByText('最近操作 · ' + ['特小', '小', '中', '大'][i], { exact: true })).toBeVisible()
+  }
+  await expect(page.getByRole('button', { name: '局部小尺寸' })).toHaveCSS('border-radius', '0px')
+  await expect(page.getByRole('button', { name: '显式大尺寸' })).toHaveCSS('height', '40px')
+})
+
+function contrastRatio([background, foreground]: string[]) {
+  const luminance = (color: string) => {
+    const [r, g, b] = color.match(/[\d.]+/g)!.map(n => Number(n) / 255)
+      .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+    return .2126 * r + .7152 * g + .0722 * b
+  }
+  const a = luminance(background), b = luminance(foreground)
+  return (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
+}
+
+test('badge ink meets small text contrast for every palette color on both surfaces', async ({ page }) => {
+  await page.goto('/badge/')
+  const mark = page.locator('.demo-canvas .ym-badge__mark')
+  const count = page.getByLabel('徽标内容')
+  await page.getByText('全局设置', { exact: true }).click()
+  for (const mode of ['light', 'dark']) {
+    await page.getByRole('combobox', { name: '显示模式' }).selectOption(mode)
+    for (const name of ['primary', 'danger', 'warning', 'success']) {
+      await page.getByLabel('徽标颜色').selectOption('var(--ym-color-' + name + ')')
+      const colors = await mark.evaluate(el => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color])
+      expect(contrastRatio(colors), mode + ' / ' + name + ' / ' + colors).toBeGreaterThanOrEqual(4.5)
+    }
+    await expect(mark).not.toHaveCSS('box-shadow', 'none')
+    for (const [value, text] of [['8', '8'], ['128', '99+'], ['NEW', 'NEW']]) {
+      await count.selectOption(value)
+      await expect(mark).toHaveText(text)
+      expect(await mark.evaluate(el => {
+        const anchor = el.parentElement!.getBoundingClientRect()
+        const box = el.getBoundingClientRect()
+        return Math.abs(box.left + box.width / 2 - anchor.right) < 1 && Math.abs(box.top + box.height / 2 - anchor.top) < 1
+      })).toBe(true)
+    }
+  }
+})
+
+test('compact mixed and checked glyphs stay distinct through theme and disabled changes', async ({ page }) => {
+  await page.goto('/checkbox/')
+  await page.getByLabel('复选框尺寸').selectOption('extra-small')
+  const all = page.getByRole('checkbox', { name: '全选通知方式' })
+  const checked = page.getByRole('checkbox', { name: '站内信' })
+  const empty = page.getByRole('checkbox', { name: '短信' })
+  const disable = page.getByRole('switch', { name: '禁用', exact: true })
+  for (const theme of ['default', 'success', 'warning']) {
+    await page.getByLabel('复选框主题').selectOption(theme)
+    for (const disabled of [true, false]) {
+      await disable.setChecked(disabled)
+      await expect(all).toHaveJSProperty('indeterminate', true)
+      await expect(checked).toBeChecked()
+      await expect(empty).not.toBeChecked()
+      expect(await all.evaluate(el => getComputedStyle(el, '::before').height)).toBe('2px')
+      expect(await checked.evaluate(el => parseFloat(getComputedStyle(el, '::before').height))).toBeGreaterThanOrEqual(8)
+      const colors = await all.evaluate(el => [getComputedStyle(el).backgroundColor, getComputedStyle(el, '::before').borderBottomColor])
+      expect(contrastRatio(colors), colors.join(' / ')).toBeGreaterThanOrEqual(3)
+    }
+  }
+  await all.press('Space')
+  await expect(empty).toBeChecked()
+  await expect(all).toHaveJSProperty('indeterminate', false)
+  await all.press('Tab')
+  await expect(checked).toBeFocused()
+})
+
+test('radio focus moves independently from the checked dot in compact rows', async ({ page }) => {
+  await page.goto('/radio/')
+  await page.getByLabel('单选框尺寸').selectOption('extra-small')
+  const group = page.getByRole('radiogroup', { name: '配送方式' })
+  const first = group.getByRole('radio', { name: '快递配送' })
+  const second = group.getByRole('radio', { name: '门店自提' })
+  await expect(first).toBeChecked()
+  await first.press('Space')
+  await expect(group.locator('label:focus-within')).toHaveCSS('height', '20px')
+  await second.focus()
+  await expect(first).toBeChecked()
+  await expect(second).not.toBeChecked()
+  await expect(group.locator('label:focus-within')).toHaveCSS('outline-width', '2px')
+  await second.press('ArrowRight')
+  await expect(first).toBeFocused()
+  await first.press('ArrowRight')
+  await expect(second).toBeChecked()
+  await expect(second).toBeFocused()
+  await expect(group.locator('label:focus-within')).toHaveCSS('height', '20px')
+  await expect(group.getByRole('radio', { name: '当日达' })).toBeDisabled()
+})
+
+test('dot steps distinguish done, current and waiting without color in either order', async ({ page }) => {
+  await page.goto('/steps/')
+  await page.getByLabel('步骤标记').selectOption('dot')
+  const list = page.getByRole('list', { name: '步骤条' })
+  const dot = (state: string) => list.locator('[data-status="' + state + '"] .ym-steps__marker--dot')
+  for (const order of ['positive', 'reverse']) {
+    await page.getByLabel('显示顺序').selectOption(order)
+    expect(await dot('finish').evaluate(el => getComputedStyle(el, '::before').transform)).not.toBe('none')
+    await expect(dot('process')).toHaveCSS('outline-style', 'solid')
+    await expect(dot('default')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  }
+  await expect(page.getByText('最新在前', { exact: true })).toBeVisible()
+  await list.getByRole('button', { name: '确认入库' }).press('Enter')
+  await expect(page.getByLabel('当前步骤')).toHaveValue('receive')
+  await expect(list.getByRole('listitem').first()).toHaveAttribute('aria-current', 'step')
+})
