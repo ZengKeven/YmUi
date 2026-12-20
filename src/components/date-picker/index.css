@@ -32,8 +32,38 @@
 .ym-date-picker__trigger[data-open] .ym-date-picker__suffix { color: var(--ym-color-primary); }
 .ym-popup__panel.ym-date-picker__panel { padding: 0; }
 .ym-date-picker__panel .ym-calendar { border: 0; }
+.ym-date-picker__range-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(min(100dvh, var(--ym-popup-available-height, 100dvh)) - 2px);
+}
+.ym-date-picker__summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: none;
+  gap: .5em;
+  padding: .5em;
+  border-block-end: 1px solid var(--ym-color-border);
+  font-size: .9em;
+  font-variant-numeric: tabular-nums;
+}
+.ym-date-picker__summary span {
+  padding: .25em;
+  text-align: center;
+  border-radius: var(--ym-radius);
+  white-space: nowrap;
+}
+.ym-date-picker__summary [data-active] {
+  font-weight: 600;
+  box-shadow: inset 0 -2px var(--ym-color-primary);
+  background: var(--ym-date-picker-range-fill);
+}
 .ym-date-picker__calendars {
   display: grid;
+  grid-auto-rows: max-content;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: 40em;
   max-width: calc(100vw - 2px);
@@ -43,6 +73,9 @@
   display: flex;
   flex-wrap: wrap;
   contain: inline-size;
+  flex: none;
+  max-height: min(8em, 25dvh);
+  overflow-y: auto;
   gap: .25em;
   align-items: center;
   padding: .375em .5em;

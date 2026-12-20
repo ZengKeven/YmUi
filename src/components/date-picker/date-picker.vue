@@ -199,7 +199,12 @@ watch([trigger, () => props.form, isRange], ([element], _, onCleanup) => {
       </span>
     </template>
     <template #content="{ close }">
-      <div ref="dialog" :id="dialogId" role="dialog" :aria-label="isRange ? '选择日期范围' : '选择日期'" @focusout="dismissOnLeave">
+      <div ref="dialog" :id="dialogId" role="dialog" :class="{ 'ym-date-picker__range-panel': isRange }"
+        :aria-label="isRange ? '选择日期范围' : '选择日期'" @focusout="dismissOnLeave">
+        <div v-if="isRange" class="ym-date-picker__summary" aria-hidden="true">
+          <span :data-active="active === 'start' || undefined">开始 {{ fields?.[0] ?? '待选择' }}</span>
+          <span :data-active="active === 'end' || undefined">结束 {{ fields?.[1] ?? '待选择' }}</span>
+        </div>
         <RangePanel v-if="isRange" ref="rangePanel" :value="committedRange" :show-lunar="props.showLunar" :show-holiday="props.showHoliday"
           :first-day-of-week="props.firstDayOfWeek" :disabled-date="props.disabledDate" @select="select($event, close)">
           <template v-if="$slots.cell" #cell="cell"><slot name="cell" v-bind="cell" /></template>

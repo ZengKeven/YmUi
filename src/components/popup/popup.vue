@@ -130,6 +130,10 @@ watch([panel, attachment], ([element], _, onCleanup) => {
       close()
     }
   }
+  // 面板自身的滚动不会移动触发器。重新测量自然高度反而可能重置内部滚动位置。
+  const scroll = (e: Event) => {
+    if (e.target === doc || (e.target instanceof Element && e.target.contains(trigger))) position()
+  }
   let frame = 0
   const observer = new ResizeObserver(() => {
     cancelAnimationFrame(frame)
@@ -142,7 +146,7 @@ watch([panel, attachment], ([element], _, onCleanup) => {
   doc.addEventListener('pointerover', pointerOver, true)
   doc.addEventListener('focusout', focusOut, true)
   doc.addEventListener('keydown', escape)
-  doc.addEventListener('scroll', position, true)
+  doc.addEventListener('scroll', scroll, true)
   doc.defaultView?.addEventListener('resize', position)
   onCleanup(() => {
     stack.splice(stack.indexOf(element), 1)
@@ -153,7 +157,7 @@ watch([panel, attachment], ([element], _, onCleanup) => {
     doc.removeEventListener('pointerover', pointerOver, true)
     doc.removeEventListener('focusout', focusOut, true)
     doc.removeEventListener('keydown', escape)
-    doc.removeEventListener('scroll', position, true)
+    doc.removeEventListener('scroll', scroll, true)
     doc.defaultView?.removeEventListener('resize', position)
     if (element.matches(':popover-open')) element.hidePopover()
     panelOwners.delete(element)

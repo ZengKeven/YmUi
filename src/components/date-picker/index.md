@@ -51,6 +51,8 @@ category: 表单组件
 
 ## 使用指南
 
+范围面板顶部显示正在编辑的开始或结束日期。短屏可在日历区上下滚动，起止摘要和快捷范围仍保留。选择第一天后按 Esc 会放弃草稿，完成第二次选择或使用有效快捷范围才提交。
+
 ```vue
 <script setup lang="ts" vapor>
 import { ref } from 'vue'
