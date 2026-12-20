@@ -72,7 +72,16 @@ function setOpen(next: boolean) {
 }
 watch(disabled, disabled => { if (disabled) setOpen(false) })
 watch(() => props.filterable, filterable => { if (!filterable) query.value = '' })
-watch(query, () => foldedMatches.value.clear(), { flush: 'sync' })
+watch(query, text => {
+  foldedMatches.value.clear()
+  const term = text.trim().toLocaleLowerCase()
+  if (!term) return
+  // 只将直接匹配的行视为候选。祖先保留在树中，但不能替代禁用的搜索结果。
+  const direct = matches.value.filter(row => row.option.label.toLocaleLowerCase().includes(term))
+  const selectable = direct.filter(row => !row.disabled)
+  if (selectable.length === 1) activeKey.value = selectable[0].option.value
+  else if (!selectable.length) activeKey.value = direct[0]?.option.value ?? null
+}, { flush: 'sync' })
 watch([visible, open], ([items, isOpen]) => {
   if (!isOpen) activeKey.value = null
   else if (!items.some(row => row.option.value === activeKey.value)) activeKey.value = items[0]?.option.value ?? null
