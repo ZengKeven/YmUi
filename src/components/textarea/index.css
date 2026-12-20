@@ -72,6 +72,15 @@
   color: var(--ym-textarea-status-color, var(--ym-textarea-muted));
   overflow-wrap: anywhere;
 }
+.ym-textarea[data-over] .ym-textarea__tips { color: var(--ym-textarea-muted); }
+.ym-textarea__excess {
+  min-height: 1.5em;
+  line-height: 1.5;
+  margin-top: .25em;
+  font-size: .875em;
+  color: var(--ym-color-danger);
+  overflow-wrap: anywhere;
+}
 /* 锚点跟随原生编辑区的右下角，包括使用自定义宽度或拖动调整高度的情况。 */
 .ym-textarea__count-anchor { position: relative; flex: 0 0 0; pointer-events: none; }
 .ym-textarea__count {

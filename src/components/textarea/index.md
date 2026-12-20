@@ -22,7 +22,7 @@ category: 表单组件
 | autosize | `boolean` 或 `{ minRows?: number, maxRows?: number }` | `false` | 开启后随文本换行增减高度，默认至少一行。传入对象可限制行数，达到上限后在框内滚动。 |
 | maxlength | `number \| string` | — | 按 UTF-16 编码单元限制长度。常用汉字占 1，许多 emoji 占 2。 |
 | maxcharacter | `number` | — | 按权重计数，每个 ASCII 字符计 1，其他 Unicode 码点计 2。与 `maxlength` 同时设置时优先。 |
-| allowInputOverMax | `boolean` | `false` | 开启后允许继续输入超限内容，并以错误状态提示。 |
+| allowInputOverMax | `boolean` | `false` | 开启后允许继续输入超限内容，额外预留一行。超限时显示需减少的计数单位和规则，原操作提示保留中性色。 |
 | status | `default / success / warning / error` | `default` | 设置边框和提示文字的校验状态。 |
 | tips | `string` | — | 显示在输入区下方的提示文字，可通过 `#tips` 自定义内容。 |
 | align | `left / center / right` | `left` | 输入内容和占位文字的水平对齐方式。 |

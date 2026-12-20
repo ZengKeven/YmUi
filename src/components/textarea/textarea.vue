@@ -33,7 +33,8 @@ const limit = computed(() => {
 const weighted = computed(() => props.maxcharacter !== undefined)
 const length = computed(() => measureText(controlled.value ?? text.value, weighted.value).length)
 const countText = computed(() => limit.value === undefined ? '' : `${length.value}/${limit.value}`)
-const over = computed(() => limit.value !== undefined && length.value > limit.value)
+const excess = computed(() => limit.value === undefined ? 0 : Math.max(0, length.value - limit.value))
+const over = computed(() => excess.value > 0)
 const status = computed(() => over.value ? 'error' : props.status)
 const hasTips = computed(() => Boolean(props.tips || slots.tips))
 const bounds = computed(() => typeof props.autosize === 'object' ? props.autosize : undefined)
@@ -108,7 +109,7 @@ defineExpose({ focus: () => field.value?.focus(), blur: () => field.value?.blur(
 </script>
 
 <template>
-  <div class="ym-textarea" :class="props.class" :data-size="props.size" :data-status="status"
+  <div class="ym-textarea" :class="props.class" :data-size="props.size" :data-status="status" :data-over="over || undefined"
     :data-disabled="disabled || undefined" :data-autosize="bounds ? 'bounded' : props.autosize ? 'auto' : undefined"
     :style="{ '--ym-textarea-min-rows': bounds?.minRows, '--ym-textarea-max-rows': bounds?.maxRows }">
     <div class="ym-textarea__field" :style="countText ? { '--ym-textarea-count-width': countText.length + 'ch' } : undefined">
@@ -117,12 +118,17 @@ defineExpose({ focus: () => field.value?.focus(), blur: () => field.value?.blur(
         :disabled="disabled" :readonly="readOnly" :autofocus="props.autofocus"
         :maxlength="!weighted && !props.allowInputOverMax ? limit : undefined"
         :aria-invalid="status === 'error' ? true : $attrs['aria-invalid'] as AriaAttributes['aria-invalid']"
-        :aria-describedby="[$attrs['aria-describedby'], hasTips && infoId, countText && infoId + '-count'].filter(Boolean).join(' ') || undefined"
+        :aria-describedby="[$attrs['aria-describedby'], hasTips && infoId, countText && infoId + '-count', over && infoId + '-excess'].filter(Boolean).join(' ') || undefined"
         @input="commit" @compositionstart="composing = true" @compositionend="finishComposition" @change="finishComposition" />
       <span v-if="countText" class="ym-textarea__count-anchor">
         <span :id="infoId + '-count'" class="ym-textarea__count">{{ countText }}</span>
       </span>
     </div>
     <div v-if="hasTips" :id="infoId" class="ym-textarea__tips"><slot name="tips">{{ props.tips }}</slot></div>
+    <div v-if="over || (props.allowInputOverMax && countText)" :id="infoId + '-excess'" role="status" class="ym-textarea__excess">
+      <template v-if="over">
+        超出 {{ excess }} 个计数单位，{{ weighted ? '汉字计 2，英文字母和数字计 1' : '按 UTF-16 计数，汉字计 1，部分表情计 2' }}
+      </template>
+    </div>
   </div>
 </template>
