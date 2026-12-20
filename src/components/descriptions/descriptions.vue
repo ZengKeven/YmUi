@@ -18,7 +18,7 @@ const labelWidth = computed(() => {
 
 <template>
   <dl class="ym-descriptions" :data-size="props.size" :style="{
-    '--ym-descriptions-columns': isPositiveInteger(props.column) ? props.column : 2,
+    '--ym-descriptions-requested': isPositiveInteger(props.column) ? props.column : 2,
     '--ym-descriptions-label-width': labelWidth,
   }">
     <slot />

@@ -39,6 +39,23 @@ category: 基础组件
 
 ## 使用指南
 
+给详情区域设置 `container-type: inline-size`，按可用宽度限制列数。示例每个字段预留 15 rem，容器小于 45 rem 时最多两列，小于 30 rem 时改为一列。标签宽度设为 6 rem 时仍能放下完整日期。机构名按内容换行，日期用 `white-space: nowrap` 保持完整。
+
+```css
+.order-details { container: order / inline-size; }
+@container order (width < 45rem) {
+  .order-details .ym-descriptions { --ym-descriptions-limit: 2; }
+}
+@container order (width < 30rem) {
+  .order-details .ym-descriptions { --ym-descriptions-limit: 1; }
+}
+@container order (width < 15rem) {
+  .order-details .ym-descriptions__item { display: block; }
+}
+```
+
+列数上限与 `column` 取较小值，`colSpan` 跟随实际列数。容器变宽时恢复请求的列数与跨度。
+
 下例将标签宽度统一设为 80 像素。收货仓库跨两行显示，右侧排列交货日期和采购员。最后一项用两列展示收货说明。
 
 ```vue

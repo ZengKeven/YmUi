@@ -1,4 +1,5 @@
 .ym-descriptions {
+  --ym-descriptions-columns: min(var(--ym-descriptions-requested), var(--ym-descriptions-limit, var(--ym-descriptions-requested)));
   --ym-descriptions-label-width: 1fr;
   display: grid;
   grid-template-columns: repeat(var(--ym-descriptions-columns), minmax(0, var(--ym-descriptions-label-width)) minmax(0, 2fr));
