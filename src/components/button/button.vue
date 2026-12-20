@@ -16,6 +16,7 @@ defineSlots<{
 
 const element = computed(() => props.tag ?? (props.href ? 'a' : 'button'))
 const buttonRole = computed(() => element.value === 'div' || (element.value === 'a' && !props.href))
+const fixed = computed(() => !props.block && (props.shape === 'square' || props.shape === 'circle'))
 const intent = computed(() => props.theme ?? (props.variant === 'base' ? 'primary' : 'default'))
 
 function blockActivation(event: MouseEvent) {
@@ -62,8 +63,8 @@ function handleKey(event: KeyboardEvent) {
     @keydown="handleKey"
     @keyup="handleKey"
   >
-    <YmLoading v-if="props.loading" v-bind="props.loadingProps" />
-    <span v-else-if="props.icon || $slots.icon" class="ym-button__icon">
+    <YmLoading v-if="props.loading" v-bind="props.loadingProps" :aria-hidden="fixed || undefined" />
+    <span v-if="(!props.loading || (fixed && props.loadingProps?.delay)) && (props.icon || $slots.icon)" class="ym-button__icon">
       <template v-if="props.icon">{{ props.icon }}</template>
       <slot v-else name="icon" />
     </span>

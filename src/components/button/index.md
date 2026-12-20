@@ -21,7 +21,7 @@ category: 基础组件
 | ghost | `boolean` | `false` | 使用透明背景。 |
 | href | `string` | `''` | 链接地址。传入非空地址时默认渲染为链接。 |
 | icon | `string` | — | 正文前的图标文本。可用 `#icon` 插入图标组件。 |
-| loading | `boolean` | `false` | 显示加载指示器，拦截按钮激活，保留键盘焦点。 |
+| loading | `boolean` | `false` | 显示加载指示器，拦截按钮激活，保留键盘焦点。固定宽的圆形和方形按钮在指示器出现后收起正文、后缀和加载文案，保留操作名。需要图文并排时请用自适应宽度。 |
 | loadingProps | `LoadingProps` | — | 传给 YmLoading 的属性，详见 [YmLoading 组件说明](../loading/index.md)。 |
 | shape | `rectangle / square / round / circle` | `rectangle` | 矩形、方形、胶囊形或圆形。 |
 | size | `extra-small / small / medium / large` | 继承，初始为 `medium` | 显式设置时覆盖全局尺寸。 |

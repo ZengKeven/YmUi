@@ -90,3 +90,31 @@ test('partial nested palettes inherit other colors, and nested modes select thei
   await expect(page.locator('#inherited-brand')).toHaveCSS('background-color', 'rgb(34, 85, 136)')
   await expect(page.locator('#local-success')).toHaveCSS('background-color', 'rgb(10, 191, 91)')
 })
+
+test('fixed buttons show the delayed spinner without losing their name or overflowing', async ({ page }) => {
+  await page.goto('/tests/fixture/')
+  const buttons = page.locator('#fixed-buttons .ym-button')
+  await page.clock.install()
+  await page.clock.pauseAt(new Date(Date.now() + 1000))
+  await page.getByLabel('busy', { exact: true }).check()
+  await expect(buttons.first().locator('.ym-loading')).toHaveCount(0)
+  await expect(buttons.first().locator('.ym-button__text')).toBeVisible()
+  await page.clock.fastForward(300)
+  for (const size of ['extra-small', 'small', 'medium', 'large']) {
+    for (const button of await buttons.all()) {
+      await button.evaluate((el, s) => { el.dataset.size = s }, size)
+      await expect(button).toHaveAccessibleName(/保存/)
+      const spinner = button.locator('.ym-loading__spinner')
+      await expect(spinner).toBeVisible()
+      const b = (await button.boundingBox())!
+      const s = (await spinner.boundingBox())!
+      expect(Math.abs(b.width - b.height)).toBeLessThan(1)
+      expect(Math.abs(b.x + b.width / 2 - s.x - s.width / 2)).toBeLessThan(1)
+      expect(s.width).toBeLessThan(b.width)
+      await button.press('Enter')
+      await button.press('Enter')
+      await expect(button).toBeFocused()
+    }
+  }
+  await expect(page.locator('#events')).toHaveText('0/0/0')
+})

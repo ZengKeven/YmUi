@@ -92,7 +92,7 @@ watchPostEffect(onCleanup => {
         <YmIcon v-if="props.indicator === true" class="ym-loading__spinner" name="loading"
           :size="props.size || 'var(--ym-loading-size, var(--ym-icon-size, 1em))'" />
         <template v-else-if="props.indicator">{{ props.indicator }}</template>
-        <template v-if="props.text">{{ props.text }}</template>
+        <span v-if="props.text" class="ym-loading__text">{{ props.text }}</span>
       </span>
     </Teleport>
   </span>

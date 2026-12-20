@@ -58,6 +58,10 @@ function record(event: MouseEvent) {
       :loading="busy" :disabled="disabled" @click="record">Link</YmButton>
   </div>
   <output id="events">{{ clicks }}/{{ submits }}/{{ bubbles }}</output>
+  <div id="fixed-buttons">
+    <YmButton v-for="shape in ['circle', 'square']" :key="shape" :shape="shape" :loading="busy"
+      :loading-props="{ text: '保存中', delay: 200 }" suffix="!" @click="record">保存</YmButton>
+  </div>
   <YmButton id="prop-label" content="保存">
   </YmButton>
   <YmButton id="slot-label">保存</YmButton>

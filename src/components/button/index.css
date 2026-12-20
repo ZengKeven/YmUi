@@ -59,6 +59,20 @@
 .ym-button__text, .ym-button__icon, .ym-button__suffix { display: inline-flex; align-items: center; }
 .ym-button__text:empty, .ym-button__icon:empty, .ym-button__suffix:empty { display: none; }
 .ym-button__icon, .ym-button__suffix { line-height: 1; }
+
+/* 等到延迟指示器真正显示后再收起操作名。保留它供辅助技术读取。 */
+.ym-button:is([data-shape='square'], [data-shape='circle']):not(.ym-button--block)[aria-busy='true'] {
+  & > .ym-button__suffix, &:has(.ym-loading:not(:empty)) > :is(.ym-button__text, .ym-button__icon) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  & .ym-loading { max-width: 100%; max-height: 100%; overflow: hidden; }
+  & .ym-loading__spinner { max-width: 100%; max-height: 100%; }
+  & .ym-loading__spinner + .ym-loading__text { display: none; }
+}
 .ym-button__icon > :where(svg), .ym-button__suffix > :where(svg) { width: 1em; height: 1em; }
 
 @media (hover: hover) {
