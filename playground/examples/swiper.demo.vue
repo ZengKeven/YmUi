@@ -5,6 +5,8 @@ import PreviewFrame from './PreviewFrame.vue'
 import { sizes } from './settings'
 
 const current = ref(0)
+const longTitle = ref(false)
+const shippingTitle = '仓间配送 · 核对门店收货时段、冷链运输温度及异常交接记录'
 const autoplay = ref(true)
 const loop = ref(true)
 const direction = ref<SwiperProps['direction']>('horizontal')
@@ -25,7 +27,11 @@ const navigation = computed(() => ({ type: indicator.value, placement: placement
           <div class="swiper-demo-slide"><YmIcon name="warehouse" size="2rem" /><strong>入库验收</strong></div>
         </YmSwiperItem>
         <YmSwiperItem>
-          <div class="swiper-demo-slide shipping"><YmIcon name="distribution" size="2rem" /><strong>仓间配送</strong></div>
+          <div class="swiper-demo-slide shipping">
+            <YmIcon name="distribution" size="2rem" />
+            <strong>{{ longTitle ? shippingTitle : '仓间配送' }}</strong>
+            <a v-if="longTitle" href="#shipping-detail">查看全文</a>
+          </div>
         </YmSwiperItem>
         <YmSwiperItem>
           <div class="swiper-demo-slide receiving"><YmIcon name="store" size="2rem" /><strong>门店签收</strong></div>
@@ -61,9 +67,14 @@ const navigation = computed(() => ({ type: indicator.value, placement: placement
           <option v-for="[key, name] in sizes" :key="key" :value="key">{{ name }}</option>
         </select>
       </label>
+      <label>配送长标题 <YmSwitch v-model="longTitle" /></label>
       <label>自动播放 <YmSwitch v-model="autoplay" /></label>
       <label>循环播放 <YmSwitch v-model="loop" /></label>
     </template>
+    <section v-if="longTitle" class="example-section">
+      <h3 id="shipping-detail" tabindex="-1">仓间配送说明</h3>
+      <p>{{ shippingTitle }}</p>
+    </section>
   </PreviewFrame>
 </template>
 
@@ -74,12 +85,28 @@ const navigation = computed(() => ({ type: indicator.value, placement: placement
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: .75rem;
+  box-sizing: border-box;
+  gap: .375rem;
   height: 100%;
+  padding-inline: min(12%, 2.25rem);
+  text-align: center;
+  line-height: 1.35;
   background: color-mix(in srgb, var(--slide-color) 12%, var(--ym-color-surface));
   color: var(--ym-color-text);
 }
-.swiper-demo-slide .ym-icon { color: var(--slide-color); }
+.swiper-demo-slide .ym-icon { flex: none; color: var(--slide-color); }
+.swiper-demo-slide strong {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.swiper-demo-slide a {
+  color: color-mix(in srgb, var(--ym-color-primary) 60%, var(--ym-color-text));
+  text-decoration: underline;
+  font-size: .8125rem;
+}
 .swiper-demo-slide.shipping { --slide-color: var(--ym-color-warning); }
 .swiper-demo-slide.receiving { --slide-color: var(--ym-color-success); }
 </style>
