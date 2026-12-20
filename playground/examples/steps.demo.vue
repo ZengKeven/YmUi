@@ -21,6 +21,7 @@ const readOnly = ref(false)
 <template>
   <PreviewFrame name="YmSteps">
     <template #preview>
+      <small v-if="sequence === 'reverse'">最新在前</small>
       <YmSteps v-model:current="current" :options="options" :layout="layout" :size="size"
         :theme="theme" :separator="separator" :sequence="sequence" :readonly="readOnly" />
     </template>

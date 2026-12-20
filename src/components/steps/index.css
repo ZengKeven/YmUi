@@ -64,11 +64,32 @@ ol.ym-steps[role='list'] {
   color: var(--ym-color-on-accent);
   font-variant-numeric: tabular-nums;
 }
-[data-status='default'] > .ym-steps__heading .ym-steps__marker:not(.ym-steps__marker--dot) {
+[data-status='finish'] > .ym-steps__heading .ym-steps__marker {
+  --ym-solid-fill: var(--ym-steps-accent);
+  color: var(--ym-solid-ink);
+}
+[data-status='default'] > .ym-steps__heading .ym-steps__marker {
   background: var(--ym-color-surface);
   color: var(--ym-color-text);
 }
-.ym-steps__marker--dot { width: .7em; height: .7em; border-radius: 50%; }
+.ym-steps__marker--dot { width: .75em; height: .75em; border-radius: 50%; }
+[data-status='process'] > .ym-steps__heading .ym-steps__marker--dot {
+  outline: 2px solid var(--ym-steps-accent);
+  outline-offset: 2px;
+}
+:is([data-status='finish'], [data-status='error']) > .ym-steps__heading .ym-steps__marker--dot {
+  width: 1.15em;
+  height: 1.15em;
+  --ym-icon-size: 1em;
+}
+[data-status='finish'] > .ym-steps__heading .ym-steps__marker--dot::before {
+  content: '';
+  width: .28em;
+  height: .55em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-8%) rotate(45deg);
+}
 .ym-steps__title, .ym-steps__content, .ym-steps__extra { padding-inline-end: .75em; }
 .ym-steps__content, .ym-steps__extra { margin-block-start: .3em; }
 

@@ -56,9 +56,9 @@ function select(value: StepValue, e: MouseEvent) {
             :class="{ 'ym-steps__marker--dot': props.theme === 'dot' && !step.option.icon && !slots.icon }">
             <slot name="icon" :option="step.option" :index="step.index" :status="step.status">
               <YmIcon v-if="step.option.icon" :name="step.option.icon" />
+              <YmIcon v-else-if="step.status === 'error'" name="close" />
               <template v-else-if="props.theme !== 'dot'">
                 <YmIcon v-if="step.status === 'finish'" name="success" />
-                <YmIcon v-else-if="step.status === 'error'" name="close" />
                 <template v-else>{{ step.index + 1 }}</template>
               </template>
             </slot>
