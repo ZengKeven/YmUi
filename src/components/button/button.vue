@@ -63,7 +63,7 @@ function handleKey(event: KeyboardEvent) {
     @keydown="handleKey"
     @keyup="handleKey"
   >
-    <YmLoading v-if="props.loading" v-bind="props.loadingProps" :aria-hidden="fixed || undefined" />
+    <YmLoading v-if="props.loading" v-bind="props.loadingProps" :aria-hidden="fixed || !props.loadingProps?.text || undefined" />
     <span v-if="(!props.loading || (fixed && props.loadingProps?.delay)) && (props.icon || $slots.icon)" class="ym-button__icon">
       <template v-if="props.icon">{{ props.icon }}</template>
       <slot v-else name="icon" />

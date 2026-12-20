@@ -1,5 +1,5 @@
 <script setup lang="ts" vapor>
-import { reactive, ref, useTemplateRef } from 'vue'
+import { nextTick, reactive, ref, useTemplateRef } from 'vue'
 import { YmButton, YmDialog, YmForm, YmFormItem, YmInput, YmSpace, YmSwitch, YmTextarea,
   type ControlSize, type DialogPlacement, type FormInstance, type FormRules } from '../../src'
 import PreviewFrame from './PreviewFrame.vue'
@@ -13,6 +13,8 @@ const attach = ref('body')
 const size = ref<ControlSize>()
 const closeBtn = ref(true)
 const failNextSave = ref(false)
+const detailedError = ref(false)
+const errorLine = useTemplateRef<HTMLElement>('errorLine')
 const saving = ref(false)
 const feedback = ref('')
 const saveError = ref('')
@@ -38,7 +40,9 @@ async function saveDelivery() {
     await new Promise(resolve => setTimeout(resolve, 450))
     if (failNextSave.value) {
       failNextSave.value = false
-      throw new Error('保存失败，请重试。')
+      throw new Error(detailedError.value
+        ? '收货信息未保存。仓库的配送时段刚刚变更，请核对收货人和备注，确认后重新保存。已保留本次填写的内容。'
+        : '保存失败，请重试。')
     }
     Object.assign(saved, draft)
     feedback.value = '已保存' + draft.contact + '的收货信息'
@@ -49,6 +53,7 @@ async function saveDelivery() {
 
 function showSaveError({ error }: { error: unknown }) {
   saveError.value = error instanceof Error ? error.message : '保存失败，请重试。'
+  nextTick(() => errorLine.value?.scrollIntoView({ block: 'nearest' }))
 }
 </script>
 
@@ -77,7 +82,7 @@ function showSaveError({ error }: { error: unknown }) {
           </YmFormItem>
           <YmButton variant="text" @click="templateOpen = true">套用备注模板</YmButton>
         </YmForm>
-        <p v-if="saveError" class="dialog-demo-error" role="alert">{{ saveError }}</p>
+        <div ref="errorLine" class="dialog-demo-error" role="alert">{{ saveError }}</div>
         <YmDialog v-model:visible="templateOpen" header="套用备注模板" body="将收货备注替换为「请在到货前联系收货人」。"
           confirm-btn="套用" :width="360" :close-btn="closeBtn" @confirm="applyTemplate" />
       </YmDialog>
@@ -96,11 +101,12 @@ function showSaveError({ error }: { error: unknown }) {
       </label>
       <label>显示关闭按钮 <YmSwitch v-model="closeBtn" /></label>
       <label>模拟下次保存失败 <YmSwitch v-model="failNextSave" /></label>
+      <label v-if="failNextSave">显示详细错误 <YmSwitch v-model="detailedError" /></label>
     </template>
   </PreviewFrame>
 </template>
 
 <style scoped>
 .dialog-demo-feedback { display: block; margin-top: .75rem; text-align: center; }
-.dialog-demo-error { margin: .5rem 0 0; color: var(--ym-color-danger); }
+.dialog-demo-error { min-height: 1.5em; margin-top: .5rem; line-height: 1.5; color: var(--ym-color-danger); }
 </style>
