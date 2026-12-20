@@ -20,7 +20,7 @@
   color: var(--ym-color-text);
   font-size: var(--ym-control-font-size);
 }
-.ym-form__item[data-align='top'] { flex-direction: column; align-items: stretch; }
+.ym-form__item[data-align='top'] { flex-flow: column nowrap; align-items: stretch; }
 .ym-form__item[data-status='error'] { --ym-form-status-color: var(--ym-color-danger); }
 .ym-form__item[data-status='warning'] { --ym-form-status-color: var(--ym-color-warning); }
 .ym-form__item[data-status='success'] { --ym-form-status-color: var(--ym-color-success); }
