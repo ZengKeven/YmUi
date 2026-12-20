@@ -16,19 +16,34 @@
 }
 
 .ym-tabs__header {
+  container: ym-tabs / inline-size;
   display: flex;
   flex: none;
   border-radius: var(--ym-radius) var(--ym-radius) 0 0;
   background: color-mix(in srgb, var(--ym-color-border) 20%, var(--ym-color-surface));
 }
+.ym-tabs__strip {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: stretch;
+  min-width: 0;
+}
+.ym-tabs__strip > .ym-tabs__arrow { flex: none; width: 1.6em; height: auto; border-radius: 0; }
+.ym-tabs__arrow:focus-visible { outline-offset: -2px; }
 .ym-tabs__list {
   display: flex;
   flex: 1 1 auto;
   min-width: 0;
   overflow-x: auto;
+  scrollbar-width: none;
   border-radius: inherit;
 }
-.ym-tabs__actions { display: flex; align-items: center; min-width: 0; }
+.ym-tabs__actions { display: flex; flex: none; align-items: center; min-width: 0; max-width: 45%; }
+@container ym-tabs (width < 21rem) {
+  .ym-tabs__actions { max-width: 39%; }
+  .ym-tabs__actions .ym-tabs__action { padding-inline: .25em; }
+  .ym-tabs__list .ym-tabs__tab.ym-button { padding-inline: .5em; }
+}
 .ym-tabs__action:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
@@ -41,6 +56,7 @@
 
 .ym-tabs__tab.ym-button {
   flex: none;
+  max-width: 100%;
   height: calc(var(--ym-control-height) + .75rem);
   padding-inline: calc(var(--ym-control-padding) + .375rem);
   font-size: inherit;
@@ -60,7 +76,7 @@
   color: var(--ym-color-primary);
   font-weight: 500;
 }
-.ym-tabs__tab > .ym-button__text { gap: .4em; }
+.ym-tabs__tab > .ym-button__text { gap: .4em; min-width: 0; overflow: hidden; }
 .ym-tabs__tab.ym-button:focus-visible { outline: 2px solid var(--ym-color-primary); outline-offset: -2px; }
 
 .ym-tabs__panel {

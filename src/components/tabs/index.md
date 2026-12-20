@@ -39,25 +39,33 @@ category: 导航组件
 
 ## 使用指南
 
+当前页签变化后会自动滚入可视区域。溢出时可使用前后按钮，也可在页签上按左右键、Home 和 End。外部操作按钮在切换后消失时，可在 `nextTick` 后调用 `YmTabs` 实例的 `focusActive()`，把键盘焦点送到当前页签。编辑操作由面板宿主决定将焦点送回哪个输入框。
+
 选项卡默认填满父容器。父容器有固定高度或可计算的 `height: 100%` 时，当前面板占满标签栏下方的空间，内容过长时在面板内滚动。在纵向 Flex 布局中，可将 `YmTabs` 与工具栏并列放置，它会占用剩余高度。如果中间还有一层 `flex: 1` 容器，可以为这一层设置 `min-height: 0`，让它随页面缩小。父容器高度由内容决定时，选项卡随当前面板自然展开。
 
 为每个面板设置唯一的 `value`，将该页的内容直接写在开始和结束标签之间。下面将 `YmTabPanel` 导入为 `TTabPanel`，模板中即可使用 `<t-tab-panel>`。
 
 ```vue
 <script setup lang="ts" vapor>
-import { ref } from 'vue'
+import { nextTick, ref, useTemplateRef } from 'vue'
 import { YmButton, YmIcon, YmTabPanel as TTabPanel, YmTabs } from 'ym-ui-vapor'
 import 'ym-ui-vapor/style.css'
 
 const active = ref('home')
+const tabs = useTemplateRef<{ focusActive(): void }>('tabs')
+
+function openSchedule() {
+  active.value = 'schedule'
+  nextTick(() => tabs.value?.focusActive())
+}
 </script>
 
 <template>
-  <YmTabs v-model="active">
+  <YmTabs v-model="active" ref="tabs">
     <t-tab-panel value="home">
       <template #label><YmIcon name="home" />首页</template>
       <template #action>
-        <YmButton variant="text" @click="active = 'schedule'">查看日程</YmButton>
+        <YmButton variant="text" @click="openSchedule">查看日程</YmButton>
       </template>
       今天有 2 项日程。
     </t-tab-panel>
