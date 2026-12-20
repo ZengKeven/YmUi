@@ -130,7 +130,11 @@ watch([panel, attachment], ([element], _, onCleanup) => {
       close()
     }
   }
-  const observer = new ResizeObserver(position)
+  let frame = 0
+  const observer = new ResizeObserver(() => {
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(position)
+  })
   observer.observe(trigger)
   observer.observe(element)
   doc.addEventListener('pointerdown', outside, true)
@@ -143,6 +147,7 @@ watch([panel, attachment], ([element], _, onCleanup) => {
   onCleanup(() => {
     stack.splice(stack.indexOf(element), 1)
     observer.disconnect()
+    cancelAnimationFrame(frame)
     doc.removeEventListener('pointerdown', outside, true)
     doc.removeEventListener('pointerout', pointerOut, true)
     doc.removeEventListener('pointerover', pointerOver, true)

@@ -43,7 +43,7 @@
 .ym-select__arrow { display: inline-flex; align-items: center; align-self: stretch; }
 .ym-popup__panel.ym-select__panel {
   min-width: min(var(--ym-popup-trigger-width), 100vw);
-  max-height: min(18rem, 100dvh);
+  max-height: min(18rem, 100dvh, var(--ym-popup-available-height, 100dvh));
   padding: .2em;
 }
 .ym-select__option {

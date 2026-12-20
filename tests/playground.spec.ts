@@ -1382,3 +1382,51 @@ test('the mobile component menu opens, follows a link and closes', async ({ page
   await expect(page.locator('.demo-canvas').getByRole('status')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
+
+test('a narrow delivery form clamps the requested spans without losing a read-only draft', async ({ page }) => {
+  await page.goto('/form/')
+  const form = page.locator('.demo-canvas form')
+  const contact = form.getByRole('textbox', { name: '联系人' })
+  await contact.fill('王琳')
+  await page.getByLabel('每行列数').selectOption('4')
+  await page.getByLabel('联系人占列').selectOption('2')
+  await page.getByLabel('联系人占行').selectOption('2')
+  await page.getByLabel('标签对齐').selectOption('right')
+  await page.getByRole('switch', { name: '只读表单' }).check()
+  await contact.focus()
+  for (const width of [370, 527, 1020]) {
+    await form.evaluate((el, w) => { el.style.width = w + 'px' }, width)
+    const item = form.locator('.ym-form__item').first()
+    await expect(item).toHaveCSS('grid-column-start', width === 370 ? 'span 1' : 'span 2')
+    await expect(item).toHaveCSS('grid-row-start', 'span 2')
+    await expect(contact).toBeFocused()
+    await expect(contact).not.toBeEditable()
+    await expect(contact).toHaveValue('王琳')
+  }
+})
+
+for (const [path, label, trigger] of [['popup', '浮层位置', '配送说明'], ['tooltip', '提示位置', '配送时效']]) {
+  test(path + ' keeps its trigger usable when neither side fits', async ({ page }) => {
+    await page.goto('/' + path + '/')
+    const button = page.getByRole('button', { name: trigger, exact: true })
+    const panel = page.locator('.ym-popup__panel:popover-open')
+    await page.getByLabel('触发方式').selectOption('click')
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 640 })
+      for (const side of ['left', 'right']) {
+        await page.getByLabel(label).selectOption(side)
+        await button.click()
+        await expect(panel).toHaveAttribute('data-placement', /^(top|bottom)$/)
+        const rect = (await button.boundingBox())!
+        const box = (await panel.boundingBox())!
+        expect(box.y + box.height <= rect.y + 1 || box.y >= rect.y + rect.height - 1).toBe(true)
+        if (path === 'tooltip') {
+          const arrow = await panel.evaluate(el => parseFloat(getComputedStyle(el).getPropertyValue('--ym-popup-arrow-x')))
+          expect(Math.abs(box.x + arrow - rect.x - rect.width / 2)).toBeLessThan(2)
+        }
+        await button.click()
+        await expect(panel).toHaveCount(0)
+      }
+    }
+  })
+}

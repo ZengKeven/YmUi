@@ -11,7 +11,7 @@
   box-sizing: border-box;
   width: max-content;
   max-width: 100vw;
-  max-height: 100dvh;
+  max-height: min(100dvh, var(--ym-popup-available-height, 100dvh));
   overflow: auto;
   margin: 0;
   padding: calc(var(--ym-control-height) / 4) var(--ym-control-padding);
@@ -24,7 +24,7 @@
   overflow-wrap: anywhere;
   box-shadow: 0 .25rem 1rem color-mix(in srgb, var(--ym-color-text) 15%, transparent);
 }
-.ym-popup__panel[data-arrow] { overflow: visible; }
+.ym-popup__panel[data-arrow]:popover-open { display: flex; flex-direction: column; overflow: visible; }
 .ym-popup__scroll { max-height: inherit; max-width: inherit; overflow: auto; }
 .ym-popup__panel[data-arrow]::before {
   content: '';

@@ -15,7 +15,7 @@ category: 反馈组件
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | content | `string` | — | 提示文字。`#content` 插槽优先。两者均未提供或文字为空时隐藏提示。 |
-| placement | `PopupPlacement` | `top` | `top / bottom / left / right` 对准触发元素的中心。也可沿边缘对齐，如 `top-left`、`right-bottom`。靠近视口边缘时会调整位置。 |
+| placement | `PopupPlacement` | `top` | `top / bottom / left / right` 对准触发元素的中心。也可沿边缘对齐，如 `top-left`、`right-bottom`。空间不足时优先尝试反方向。左右都放不下时移到上方或下方，给触发器留出操作空间。 |
 | trigger | `hover / focus / click / mousedown / context-menu / manual` | `hover` | `hover` 同时支持键盘聚焦。其余方式分别通过聚焦、点击、按下鼠标、右键或业务代码控制。 |
 | theme | `default / light / primary / success / warning / danger` | `default` | 选择面板配色。`light` 使用表面色，语义色从当前调色板读取。 |
 | showArrow | `boolean` | `true` | 显示指向触发元素的箭头。 |
