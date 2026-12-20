@@ -53,6 +53,20 @@ for (const width of [1440, 360]) {
     await expect(contact).toHaveValue('林予')
     await expect(note).toHaveValue('复核入库回执')
     await expect(remove).toBeVisible()
+    const filename = dialog.locator('.ym-upload__name')
+    await expect(filename).toHaveText(name)
+    // 弹窗允许长文本任意断行，文件名省略后仍应能在同一行看到完整后缀。
+    const suffix = await filename.evaluate(el => {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      range.setStartAfter(el.firstElementChild!)
+      return {
+        text: range.toString(),
+        lines: range.getClientRects().length,
+        visible: range.getBoundingClientRect().right <= el.getBoundingClientRect().right + 1,
+      }
+    })
+    expect(suffix).toEqual({ text: '.csv', lines: 1, visible: true })
     await dialog.getByRole('button', { name: '取消' }).click()
     await expect(edit).toBeFocused()
 

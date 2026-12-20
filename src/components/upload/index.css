@@ -36,12 +36,13 @@
   flex: 1 1 5em;
   min-width: 0;
   overflow: hidden;
+  /* 弹窗正文允许任意断行，后缀也要和省略后的文件名保持在同一行。 */
+  white-space: nowrap;
 }
 .ym-upload__name > span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .ym-upload a.ym-upload__name { color: var(--ym-color-primary); }
 .ym-upload__placeholder, .ym-upload__status {
