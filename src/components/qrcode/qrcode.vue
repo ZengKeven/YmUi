@@ -104,7 +104,7 @@ function refresh() { emit('refresh') }
         <YmLoading v-if="props.status === 'loading'" text="加载中" />
         <template v-else-if="props.status === 'expired'">
           <span role="status">二维码已过期</span>
-          <YmButton v-if="props.onRefresh" variant="text" theme="primary" @click="refresh">
+          <YmButton v-if="props.onRefresh" class="ym-qrcode__refresh" variant="text" theme="primary" @click="refresh">
             <template #icon><YmIcon name="refresh" /></template>点击刷新
           </YmButton>
         </template>

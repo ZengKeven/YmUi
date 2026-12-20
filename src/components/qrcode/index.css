@@ -1,4 +1,5 @@
 .ym-qrcode {
+  container: ym-qrcode / inline-size;
   position: relative;
   display: inline-grid;
   place-items: center;
@@ -40,3 +41,14 @@ canvas.ym-qrcode__code { image-rendering: pixelated; }
 }
 .ym-qrcode__scanned { display: inline-flex; align-items: center; gap: .4em; }
 .ym-qrcode__scanned .ym-icon { color: var(--ym-color-success); }
+
+.ym-qrcode[data-status='expired'] .ym-qrcode__mask { background: var(--ym-color-surface); }
+@container ym-qrcode (width <= 120px) {
+  .ym-qrcode__mask, .ym-qrcode__message { font-size: max(.75rem, var(--ym-control-font-size)); }
+  .ym-qrcode__mask .ym-qrcode__refresh {
+    min-height: 28px;
+    max-width: 100%;
+    padding-inline: .35em;
+    font-size: .8125rem;
+  }
+}

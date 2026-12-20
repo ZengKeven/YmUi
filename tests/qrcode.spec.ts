@@ -106,6 +106,13 @@ test('a native scanner reads updated text and Chinese from both renderers', asyn
       await page.getByRole('textbox', { name: '内容' }).fill(value)
       await expect.poll(() => scanCode(page.locator('#code').getByRole('img'))).toEqual([value])
     }
+    const symbol = page.locator('#code').getByRole('img')
+    await page.getByRole('combobox', { name: '纠错级别' }).selectOption('H')
+    await page.getByRole('combobox', { name: '中心图标' }).selectOption({ label: '正常' })
+    await expect.poll(async () => (await sampleCode(symbol)).logoWidth).toBeGreaterThan(0)
+    await expect.poll(() => scanCode(symbol)).toEqual(['采购单-二〇二六'])
+    await page.getByRole('combobox', { name: '中心图标' }).selectOption({ label: '无' })
+    await page.getByRole('combobox', { name: '纠错级别' }).selectOption('M')
   }
 })
 
