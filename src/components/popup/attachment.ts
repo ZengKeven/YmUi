@@ -18,10 +18,16 @@ export function inheritPopupTheme(anchor: HTMLElement, apply: (style: CSSPropert
     }
     apply(style)
   }
+  // 系统切换明暗时祖先属性不会变化。嵌入页应跟随触发器所在窗口的偏好。
+  const scheme = anchor.ownerDocument.defaultView?.matchMedia('(prefers-color-scheme: dark)')
+  scheme?.addEventListener('change', update)
   const observer = new MutationObserver(update)
   for (let parent: Element | null = anchor; parent; parent = parent.parentElement) {
     observer.observe(parent, { attributes: true })
   }
   update()
-  return () => observer.disconnect()
+  return () => {
+    observer.disconnect()
+    scheme?.removeEventListener('change', update)
+  }
 }
