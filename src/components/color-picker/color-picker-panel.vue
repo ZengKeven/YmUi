@@ -140,6 +140,11 @@ const readoutId = useId()
 const hovered = ref<string>()
 const focused = ref<string>()
 const inspected = computed(() => hovered.value ?? focused.value ?? color.css)
+function focusSwatch(value: string) {
+  // 键盘切换时忽略原地指针，直到指针再次主动移入或移动。
+  hovered.value = undefined
+  focused.value = value
+}
 function swatchText(value: string) {
   if (!Color.isValid(value) || Color.isGradientColor(value)) return value
   const sample = new Color(value)
@@ -196,10 +201,10 @@ function chooseSwatch(value: string, trigger: 'recent' | 'preset') {
       </div>
       <div class="ym-color-picker__swatch-list">
         <button v-for="(swatch, i) in recentSwatches" :key="i" type="button" class="ym-color-picker__swatch ym-color-picker__checker"
-          :aria-label="swatch" :title="swatchText(swatch)" :aria-describedby="focused === swatch ? readoutId : undefined"
+          :aria-label="swatch" :title="swatchText(swatch)" :aria-describedby="focused === swatch && inspected === swatch ? readoutId : undefined"
           :aria-pressed="Color.compare(swatch, color.css)" :disabled="disabled"
-          @pointerenter="hovered = swatch" @pointerleave="hovered = undefined"
-          @focus="focused = swatch" @blur="focused = undefined"
+          @pointermove="hovered = swatch" @pointerleave="hovered = undefined"
+          @focus="focusSwatch(swatch)" @blur="focused = undefined"
           @click="chooseSwatch(swatch, 'recent')"><span :style="{ background: swatch }" /></button>
       </div>
     </section>
@@ -207,10 +212,10 @@ function chooseSwatch(value: string, trigger: 'recent' | 'preset') {
       <div class="ym-color-picker__swatch-heading">系统预设颜色</div>
       <div class="ym-color-picker__swatch-list">
         <button v-for="(swatch, i) in presets" :key="i" type="button" class="ym-color-picker__swatch ym-color-picker__checker"
-          :aria-label="swatch" :title="swatchText(swatch)" :aria-describedby="focused === swatch ? readoutId : undefined"
+          :aria-label="swatch" :title="swatchText(swatch)" :aria-describedby="focused === swatch && inspected === swatch ? readoutId : undefined"
           :aria-pressed="Color.compare(swatch, color.css)" :data-saved="saved(swatch) || undefined" :disabled="disabled"
-          @pointerenter="hovered = swatch" @pointerleave="hovered = undefined"
-          @focus="focused = swatch" @blur="focused = undefined" @click="chooseSwatch(swatch, 'preset')">
+          @pointermove="hovered = swatch" @pointerleave="hovered = undefined"
+          @focus="focusSwatch(swatch)" @blur="focused = undefined" @click="chooseSwatch(swatch, 'preset')">
           <span :style="{ background: swatch }" />
         </button>
       </div>
