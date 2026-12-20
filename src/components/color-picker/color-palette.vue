@@ -1,5 +1,7 @@
 <script setup lang="ts" vapor>
 import { computed, nextTick, useTemplateRef } from 'vue'
+import { YmButton } from '../button'
+import { YmIcon } from '../icon'
 import { Color, genGradientPoint } from './color'
 import ChannelInput from './channel-input.vue'
 
@@ -20,6 +22,8 @@ const emit = defineEmits<{
 }>()
 const track = useTemplateRef<HTMLElement>('track')
 const sortedStops = computed(() => props.color.gradientColors.slice().sort((a, b) => a.left - b.left))
+const activeStop = computed(() => props.color.gradientSelectedPoint)
+const activeIndex = computed(() => sortedStops.value.findIndex(point => point.id === props.color.gradientSelectedId))
 const trackColor = computed(() => `linear-gradient(90deg, ${sortedStops.value.map(p => `${p.color} ${p.left}%`).join(', ')})`)
 let dragStop: { id: string; pointer: number; startX: number } | null = null
 
@@ -82,8 +86,14 @@ function startStop(event: PointerEvent) {
 }
 
 function moveStop(id: string, left: number) {
-  const stops = props.color.gradientColors.map(stop => stop.id === id ? { ...stop, left } : stop)
+  const stops = props.color.gradientColors.map(stop => stop.id === id ? { ...stop, left: Math.round(left * 100) / 100 } : stop)
   emit('stops', stops, id)
+}
+
+function focusAdjacent(delta: number) {
+  const stops = sortedStops.value
+  const next = stops[(activeIndex.value + delta + stops.length) % stops.length]
+  if (next) focusStop(next.id)
 }
 
 function drag(event: PointerEvent) {
@@ -108,6 +118,8 @@ function keyStop(event: KeyboardEvent, id: string) {
     event.preventDefault()
     const step = event.shiftKey ? 10 : 1
     moveStop(id, clamp(stops[index].left + (event.key === 'ArrowLeft' ? -step : step), 100))
+    // 色标跨越相邻色标后，焦点仍跟随原来的 id。
+    focusStop(id)
   } else if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault()
     if (props.color.gradientSelectedId !== id) emit('selectStop', id)
@@ -121,8 +133,9 @@ function keyStop(event: KeyboardEvent, id: string) {
       @pointerdown="startStop" @pointermove="drag" @lostpointercapture="dragStop = null">
       <button v-for="(stop, i) in sortedStops" :key="stop.id" type="button" class="ym-color-picker__stop" role="slider"
         :data-stop="stop.id" :data-selected="stop.id === props.color.gradientSelectedId || undefined"
-        :aria-label="`渐变色标 ${i + 1}`" :aria-valuenow="Math.round(stop.left)" :aria-valuemin="0" :aria-valuemax="100"
+        :aria-label="`渐变色标 ${i + 1}`" :aria-valuenow="stop.left" :aria-valuetext="stop.left + '%'" :aria-valuemin="0" :aria-valuemax="100"
         :title="`${stop.color} ${stop.left}%`" :disabled="props.disabled" :style="{ left: stop.left + '%', background: stop.color }"
+        @focus="stop.id !== props.color.gradientSelectedId && emit('selectStop', stop.id)"
         @keydown="keyStop($event, stop.id)" />
     </div>
     <ChannelInput class="ym-color-picker__degree" label="渐变角度" :value="props.color.gradientDegree" :min="0" :max="360"
@@ -130,6 +143,14 @@ function keyStop(event: KeyboardEvent, id: string) {
     <span class="ym-color-picker__gradient-preview ym-color-picker__checker" aria-hidden="true">
       <span :style="{ background: props.color.linearGradient }" />
     </span>
+  </div>
+  <div v-if="props.color.isGradient && activeStop" class="ym-color-picker__position">
+    <YmButton shape="square" variant="text" type="button" aria-label="上一个色标" :disabled="props.disabled" @click="focusAdjacent(-1)"><YmIcon name="chevron-left" /></YmButton>
+    <span>色标 {{ activeIndex + 1 }}/{{ sortedStops.length }}</span>
+    <YmButton shape="square" variant="text" type="button" aria-label="下一个色标" :disabled="props.disabled" @click="focusAdjacent(1)"><YmIcon name="chevron-right" /></YmButton>
+    <ChannelInput label="色标位置" :value="activeStop.left" :min="0" :max="100" unit="%"
+      :disabled="props.disabled" @commit="moveStop(props.color.gradientSelectedId, Number($event))" />
+    <small>← → 1% · Shift 10%</small>
   </div>
   <div class="ym-color-picker__saturation" role="slider" aria-label="饱和度与亮度" :aria-disabled="props.disabled || undefined"
     :aria-valuemin="0" :aria-valuemax="100" :aria-valuenow="Math.round(props.color.saturation * 100)"

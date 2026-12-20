@@ -5,7 +5,7 @@ import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import { YmInput } from '../input'
 import { YmPopup } from '../popup'
-import { Color, getColorObject, isValidColor } from './color'
+import { Color, getColorObject, initColorFormat, isValidColor } from './color'
 import YmColorPickerPanel from './color-picker-panel.vue'
 import pickerProps from './props'
 import type { ColorObject, ColorPickerChangeContext } from './types'
@@ -76,7 +76,8 @@ function openFromKeyboard(e: KeyboardEvent, visible: boolean) {
           <span class="ym-color-picker__sample" :data-alpha="props.enableAlpha || undefined" aria-hidden="true">
             <span :style="{ background: preview }" />
           </span>
-          <YmInput aria-label="颜色值" v-bind="props.inputProps" :model-value="value" type="text"
+          <YmInput aria-label="颜色值" :placeholder="'输入 ' + initColorFormat(props.format, props.enableAlpha) + ' 颜色值'"
+            v-bind="props.inputProps" :model-value="value" type="text"
             :disabled="nativeDisabled || props.inputProps?.disabled || props.popupProps?.disabled"
             :readonly="readOnly || props.inputProps?.readonly" :aria-expanded="visible" aria-haspopup="dialog"
             :aria-controls="visible ? panelId : undefined" @keydown="openFromKeyboard($event, visible)" @update:model-value="edit" />

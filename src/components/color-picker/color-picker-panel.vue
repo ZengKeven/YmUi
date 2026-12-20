@@ -1,7 +1,7 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
 import { useFormControlState } from '../form/control-state'
-import { computed, nextTick, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
 import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import { YmRadioGroup } from '../radio'
@@ -92,11 +92,11 @@ function setDegree(degree: number) {
 }
 function selectStop(id: string) {
   color.gradientSelectedId = id
-  publish('palette-saturation-brightness')
 }
 function setStops(points: Color['gradientColors'], id: string) {
   color.gradientColors = points
   selectStop(id)
+  publish('palette-saturation-brightness')
 }
 
 const editFormat = ref<ColorFormat>('RGB')
@@ -136,15 +136,29 @@ function visibleSwatches(colors: readonly string[]) {
 }
 const recentSwatches = computed(() => visibleSwatches(recent.value || []))
 const presets = computed(() => visibleSwatches(props.swatchColors === undefined ? DEFAULT_SYSTEM_SWATCH_COLORS : props.swatchColors ?? []))
+const readoutId = useId()
+const hovered = ref<string>()
+const focused = ref<string>()
+const inspected = computed(() => hovered.value ?? focused.value ?? color.css)
+function swatchText(value: string) {
+  if (!Color.isValid(value) || Color.isGradientColor(value)) return value
+  const sample = new Color(value)
+  return sample.getFormattedColor(editFormat.value, props.enableAlpha || sample.alpha < 1)
+}
+function saved(value: string) {
+  return recentSwatches.value.some(item => Color.compare(value, item))
+}
 const activeRecent = computed(() => recent.value ? recent.value.findIndex(value => Color.compare(value, color.css)) : -1)
 function addRecent() {
   if (disabled.value || !recent.value) return
   const next = [color.css, ...recent.value.filter(value => !Color.compare(value, color.css))]
   changeRecent(next.slice(0, 100))
 }
-function removeRecent() {
+function removeRecent(event: MouseEvent) {
   if (disabled.value || !recent.value || activeRecent.value < 0) return
+  const add = (event.currentTarget as HTMLElement).previousElementSibling
   changeRecent(recent.value.filter((_, index) => index !== activeRecent.value))
+  if (add instanceof HTMLElement) add.focus({ preventScroll: true })
 }
 function chooseSwatch(value: string, trigger: 'recent' | 'preset') {
   if (disabled.value || !Color.isValid(value)) return
@@ -168,6 +182,10 @@ function chooseSwatch(value: string, trigger: 'recent' | 'preset') {
         :value="channelValues[field.key]" :min="field.min" :max="field.max" :unit="field.key === 'a' ? '%' : undefined"
         :maxlength="editFormat === 'HEX' ? 9 : undefined" :disabled="disabled" @commit="editChannel(field.key, $event)" />
     </div>
+    <div v-if="recent !== false || presets.length" :id="readoutId" class="ym-color-picker__readout" role="status">
+      <span>{{ swatchText(inspected) }}</span>
+      <small v-if="saved(inspected)">已收藏</small>
+    </div>
     <section v-if="recent !== false" class="ym-color-picker__swatches" aria-label="最近使用">
       <div class="ym-color-picker__swatch-heading">
         <span>最近使用颜色</span>
@@ -178,7 +196,10 @@ function chooseSwatch(value: string, trigger: 'recent' | 'preset') {
       </div>
       <div class="ym-color-picker__swatch-list">
         <button v-for="(swatch, i) in recentSwatches" :key="i" type="button" class="ym-color-picker__swatch ym-color-picker__checker"
-          :aria-label="swatch" :title="swatch" :aria-pressed="Color.compare(swatch, color.css)" :disabled="disabled"
+          :aria-label="swatch" :title="swatchText(swatch)" :aria-describedby="focused === swatch ? readoutId : undefined"
+          :aria-pressed="Color.compare(swatch, color.css)" :disabled="disabled"
+          @pointerenter="hovered = swatch" @pointerleave="hovered = undefined"
+          @focus="focused = swatch" @blur="focused = undefined"
           @click="chooseSwatch(swatch, 'recent')"><span :style="{ background: swatch }" /></button>
       </div>
     </section>
@@ -186,7 +207,10 @@ function chooseSwatch(value: string, trigger: 'recent' | 'preset') {
       <div class="ym-color-picker__swatch-heading">系统预设颜色</div>
       <div class="ym-color-picker__swatch-list">
         <button v-for="(swatch, i) in presets" :key="i" type="button" class="ym-color-picker__swatch ym-color-picker__checker"
-          :aria-label="swatch" :title="swatch" :disabled="disabled" @click="chooseSwatch(swatch, 'preset')">
+          :aria-label="swatch" :title="swatchText(swatch)" :aria-describedby="focused === swatch ? readoutId : undefined"
+          :aria-pressed="Color.compare(swatch, color.css)" :data-saved="saved(swatch) || undefined" :disabled="disabled"
+          @pointerenter="hovered = swatch" @pointerleave="hovered = undefined"
+          @focus="focused = swatch" @blur="focused = undefined" @click="chooseSwatch(swatch, 'preset')">
           <span :style="{ background: swatch }" />
         </button>
       </div>

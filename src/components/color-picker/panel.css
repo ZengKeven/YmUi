@@ -189,3 +189,38 @@
 .ym-color-picker__panel[aria-disabled='true'] :is(.ym-color-picker__saturation, .ym-color-picker__gradient-track, button, input[type='range']) {
   cursor: not-allowed;
 }
+
+.ym-color-picker__position {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35em;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.ym-color-picker__position .ym-button { width: 1.75em; height: 1.75em; }
+.ym-color-picker__position .ym-input { flex: 1; min-width: 5em; }
+.ym-color-picker__position .ym-input__control { padding-inline: .25em; }
+.ym-color-picker__position small { width: 100%; text-align: end; }
+.ym-color-picker__readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5em;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: .9em;
+}
+.ym-color-picker__readout span { min-width: 0; overflow-wrap: anywhere; }
+.ym-color-picker__readout small { flex: none; }
+.ym-color-picker__swatch[data-saved] { position: relative; }
+.ym-color-picker__swatch[data-saved]::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  width: .28em;
+  height: .28em;
+  background: white;
+  border: 1px solid black;
+  border-radius: 50%;
+}
