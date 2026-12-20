@@ -39,6 +39,7 @@ const open = ref(false)
 const query = ref('')
 const searchable = computed(() => Boolean(props.filterable || props.filter || props.remoteMethod))
 const { options, status, remoteOptions } = useSelectOptions(props, open, query)
+const canResetSearch = computed(() => query.value && status.value === 'ready' && !options.value.length)
 const initial = props.defaultValue ?? null
 const local = shallowRef<SelectValue>(initial)
 const selection = computed(() => {
@@ -116,6 +117,12 @@ function search(text: string) {
   emit('search', text)
 }
 
+function resetSearch() {
+  if (!canResetSearch.value) return
+  search('')
+  editor.value?.focus()
+}
+
 function beforeInput(e: Event) {
   if (open.value || !searchable.value || disabled.value) return
   // 确认单选后输入框可能仍有焦点。键入、粘贴或输入法输入均从新查询开始。
@@ -188,6 +195,7 @@ function keydown(e: KeyboardEvent) {
     e.preventDefault()
     if (!open.value) setOpen(true)
     else if (activeIndex.value >= 0) choose(options.value[activeIndex.value])
+    else if (canResetSearch.value) resetSearch()
   }
 }
 </script>
@@ -223,11 +231,15 @@ function keydown(e: KeyboardEvent) {
         :name="props.name" :value="value" :form="props.form" :disabled="nativeDisabled" />
     </template>
     <template #content>
+      <div v-if="atLimit" class="ym-select__limit" role="status">
+        已选 {{ selected.size }}/{{ props.max }}，{{ hasRemovableValue ? '请先移除一项' : '已选项已锁定' }}
+      </div>
       <div :id="listId" ref="list" role="listbox" :aria-multiselectable="props.multiple || undefined"
         :aria-busy="status === 'loading' || undefined" :aria-label="props.placeholder">
         <div v-for="(item, index) in options" :id="`${listId}-${index}`" :key="item.value" role="option"
           class="ym-select__option" :data-active="active === item.value || undefined"
           :aria-labelledby="`${listId}-${index}-label`"
+          :aria-describedby="blocked(item) ? `${listId}-${index}-reason` : undefined"
           :aria-selected="selected.has(item.value)" :aria-disabled="blocked(item) || undefined"
           @pointermove="!blocked(item) && (active = item.value)" @mousedown.prevent @click="choose(item)">
           <span v-if="props.multiple" class="ym-select__option-check" @click.stop>
@@ -237,11 +249,16 @@ function keydown(e: KeyboardEvent) {
           <span :id="`${listId}-${index}-label`" class="ym-select__option-label">
             <slot name="option" :option="item as Option" :index="index" :selected="selected.has(item.value)" :disabled="blocked(item)">{{ item.label }}</slot>
           </span>
+          <span v-if="blocked(item)" :id="`${listId}-${index}-reason`" class="ym-select__reason">
+            {{ item.disabled ? item.disabledReason || '不可用' : '已达上限' }}
+          </span>
         </div>
       </div>
-      <div v-if="!options.length" class="ym-select__status" role="status">
+      <div v-if="!options.length" class="ym-select__status" role="status" @mousedown.prevent>
         <YmLoading v-if="status === 'loading'" text="加载中" />
-        <template v-else>{{ status === 'error' ? '加载失败' : '暂无选项' }}</template>
+        <span v-else>{{ status === 'error' ? '加载失败' : '暂无选项' }}</span>
+        <YmButton v-if="canResetSearch" type="button" variant="text" theme="primary" :tabindex="-1"
+          @click="resetSearch">重置搜索（Enter）</YmButton>
       </div>
     </template>
   </YmPopup>

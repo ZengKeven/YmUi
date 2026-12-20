@@ -46,7 +46,7 @@ async function remoteSearch(query: string): Promise<SelectOption[]> {
     <button @click="borderless = !borderless">切换单选仓库边框</button>
     <YmSelect aria-label="锁定仓库" clearable :model-value="0" :options="options" />
     <YmSelect aria-label="禁用仓库" clearable disabled multiple :options="options" :default-value="[3]" />
-    <YmSelect aria-label="保留停用仓库" clearable multiple :default-value="[0,'paused']" :options="options" />
+    <YmSelect aria-label="保留停用仓库" filterable clearable multiple :default-value="[0,'paused']" :options="options" />
 
     <YmCheckboxGroup name="notification-settings" :model-value="[3]">
       <YmSelect v-model="many" aria-label="多选仓库" multiple :max="2" :options="options"

@@ -8,7 +8,7 @@ const warehouses = [
   { value: 'sh', label: '上海仓', code: 'SHA' },
   { value: 'hz', label: '杭州仓', code: 'HGH' },
   { value: 'cd', label: '成都仓', code: 'CTU' },
-  { value: 'wh', label: '武汉仓', code: 'WUH', disabled: true },
+  { value: 'wh', label: '武汉仓', code: 'WUH', disabled: true, disabledReason: '暂停配送' },
 ]
 const warehouse = ref<SelectValue>(null)
 const multiple = ref(false)

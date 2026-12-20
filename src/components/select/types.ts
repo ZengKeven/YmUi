@@ -11,6 +11,8 @@ export interface SelectOption {
   label: string
   /** 禁用该选项。 */
   disabled?: boolean
+  /** 业务禁用时在选项后显示的原因。 */
+  disabledReason?: string
   /** 可在自定义选项插槽中读取的业务字段。 */
   [field: string]: any
 }
