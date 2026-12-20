@@ -6,7 +6,7 @@ import GlobalControls from './GlobalControls.vue'
 import { renderPreviewSource, wrapConfigProvider, type PreviewPart } from './preview-source'
 
 // 构建时从 #preview 提取组件模板，复制时读取当前配置。
-const props = defineProps<{ name: string; globalOnly?: boolean; source?: PreviewPart[]; values?: unknown[] }>()
+const props = defineProps<{ name: string; globalOnly?: boolean; wide?: boolean; source?: PreviewPart[]; values?: unknown[] }>()
 const globalConfig = computed(() => ({
   mode: settings.mode, size: settings.size, radius: settings.radius,
   theme: { light: { primary: settings.lightPrimary }, dark: { primary: settings.darkPrimary } },
@@ -52,7 +52,7 @@ async function copyCode() {
 
 <template>
   <ConfigProvider class="playground" v-bind="globalConfig">
-    <div class="demo-board">
+    <div class="demo-board" :class="{ 'demo-board--wide': props.wide }">
       <div class="demo-stage">
         <div class="demo-caption demo-name">
           <span>{{ name }}</span>

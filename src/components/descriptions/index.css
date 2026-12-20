@@ -28,7 +28,7 @@
 }
 
 .ym-descriptions__label, .ym-descriptions__content {
-  align-content: center;
+  align-content: var(--ym-descriptions-align, center);
   min-width: 0;
   margin: 0;
   padding: calc(var(--ym-control-padding) / 2) var(--ym-control-padding);

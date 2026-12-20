@@ -39,6 +39,8 @@ category: 基础组件
 
 ## 使用指南
 
+多行单元格默认居中。明细页并排展示供应商、长地址和送货记录时，可以在列表或单个 `YmDescriptionsItem` 上设置 `style="--ym-descriptions-align: start"`，让标签与内容从顶部对齐。示例中选择三列、供应商占两列两行，再打开「地址与送货次数」和「顶部对齐」即可对照。
+
 给详情区域设置 `container-type: inline-size`，按可用宽度限制列数。示例每个字段预留 15 rem，容器小于 45 rem 时最多两列，小于 30 rem 时改为一列。标签宽度设为 6 rem 时仍能放下完整日期。机构名按内容换行，日期用 `white-space: nowrap` 保持完整。
 
 ```css

@@ -13,6 +13,9 @@ html:not(.dark) .playground[data-theme='auto'] { color-scheme: light; }
   border-radius: .45rem;
   overflow: hidden;
 }
+.demo-board--wide { grid-template-columns: minmax(0, 1fr); }
+.demo-board--wide .demo-panel { border-inline-start: 0; border-top: 1px solid var(--demo-rule); }
+.demo-board--wide .demo-fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
 .demo-stage { min-width: 0; display: flex; flex-direction: column; }
 .demo-panel { min-width: 0; border-inline-start: 1px solid var(--demo-rule); }
 .demo-caption {
