@@ -1,13 +1,17 @@
 <script setup lang="ts" vapor>
-import { onScopeDispose, ref } from 'vue'
+import { computed, onScopeDispose, reactive, ref, useTemplateRef } from 'vue'
 import { Notification, YmButton, YmNotification, YmSwitch, type ControlSize, type NotificationHandle,
   type NotificationPlacement, type NotificationTheme } from '../../src'
 import PreviewFrame from './PreviewFrame.vue'
 import { sizes } from './settings'
 
-const title = ref('收货预约已确认')
-const content = ref('杭州一号仓已确认预约，请在 14:00 前送达。')
-const footer = ref('采购单 PO-1024')
+const order = reactive({
+  number: 'PO-260016', result: '收货预约已确认', detail: '请在 14:00 前送达收货区。', warehouse: '杭州一号仓',
+})
+const numberField = useTemplateRef<HTMLInputElement>('numberField')
+const title = computed(() => [order.number.trim(), order.result.trim()].filter(Boolean).join(' · '))
+const content = computed(() => order.detail.trim())
+const footer = computed(() => order.warehouse.trim() ? '来源 · ' + order.warehouse.trim() : '')
 const theme = ref<NotificationTheme>('info')
 const size = ref<ControlSize>()
 const duration = ref(0)
@@ -40,13 +44,15 @@ onScopeDispose(closeNotifications)
     <template #preview>
       <div :key="previewKey" style="max-width: 100%">
         <YmNotification :title="title" :content="content" :footer="footer" :theme="theme"
-          :size="size" :icon="icon" :close-btn="closeBtn" :duration="duration" />
+          :size="size" :icon="icon" :close-btn="closeBtn" :duration="duration"
+          @close="$event.trigger === 'close-click' && numberField?.focus()" />
       </div>
     </template>
     <template #controls>
-      <label>通知标题 <input v-model="title" type="text" /></label>
-      <label>通知正文 <input v-model="content" type="text" /></label>
-      <label>底部文字 <input v-model="footer" type="text" /></label>
+      <label>采购单号 <input ref="numberField" v-model="order.number" type="text" /></label>
+      <label>通知标题 <input v-model="order.result" type="text" /></label>
+      <label>通知正文 <input v-model="order.detail" type="text" /></label>
+      <label>来源仓库 <input v-model="order.warehouse" type="text" /></label>
       <label>通知类型
         <select v-model="theme"><option v-for="[value, label] in themes" :key="value" :value="value">{{ label }}</option></select>
       </label>

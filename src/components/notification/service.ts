@@ -1,5 +1,6 @@
 import { createVaporApp, shallowReactive, shallowRef, type CSSProperties, type ShallowRef } from 'vue'
 import { inheritPopupTheme } from '../popup/attachment'
+import { restoreStackFocus } from '../popup/stack-focus'
 import NotificationStack from './notification-stack.vue'
 import type { NotificationCloseContext, NotificationHandle, NotificationOptions, NotificationPlacement, NotificationProps, NotificationTheme } from './types'
 
@@ -48,6 +49,7 @@ function open(options: NotificationOptions): NotificationHandle {
   const doc = options.source?.ownerDocument ?? (typeof document === 'undefined' ? undefined : document)
   if (!doc?.body) return { close() {} }
   const { source = currentProvider(doc), placement = 'top-right', onClose, onCloseBtnClick, onDurationEnd, ...props } = options
+  const origin = options.source ?? (doc.activeElement instanceof HTMLElement ? doc.activeElement : undefined)
   const stack = getStack(doc, placement)
   const style = shallowRef<CSSProperties>()
   const stopTheme = source && inheritPopupTheme(source, next => { style.value = next })
@@ -58,6 +60,7 @@ function open(options: NotificationOptions): NotificationHandle {
     const index = stack.entries.indexOf(entry)
     if (index < 0) return
     stack.entries.splice(index, 1)
+    if (context.trigger === 'close-click') restoreStackFocus(stack.host, index, '.ym-notification__close', origin)
     stopTheme?.()
     if (!stack.entries.length) {
       stacks.delete(stack)

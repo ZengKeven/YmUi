@@ -30,7 +30,11 @@
 .ym-notification__title { font-size: 1.125em; font-weight: 600; line-height: 1.35; }
 .ym-notification__title + .ym-notification__content { margin-top: .4em; }
 .ym-notification__content { white-space: pre-line; }
-.ym-notification__footer { text-align: end; }
+.ym-notification__footer {
+  font-size: max(.75rem, .92em);
+  color: color-mix(in srgb, var(--ym-color-text) 78%, var(--ym-color-surface));
+  text-align: end;
+}
 .ym-notification__footer:not(:first-child) { margin-top: .85em; }
 .ym-notification .ym-notification__close {
   flex: none;
