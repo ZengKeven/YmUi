@@ -75,6 +75,7 @@ function handleAction(option: DropdownOption) {
 
 <style scoped>
 .dropdown-demo {
+  container: dropdown-example / inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -83,11 +84,20 @@ function handleAction(option: DropdownOption) {
 }
 .dropdown-demo__tabs {
   display: flex;
-  gap: .75rem;
-  overflow-x: auto;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: .25rem .75rem;
   white-space: nowrap;
   color: var(--ym-color-text);
 }
 .dropdown-demo__feedback { grid-column: 1 / -1; min-height: 1.5em; font-size: .8125rem; }
 .dropdown-demo__tabs strong { color: var(--ym-color-primary); }
+@container dropdown-example (width < 26rem) {
+  .dropdown-demo__tabs { grid-column: 1 / -1; gap: .25rem .5rem; font-size: .875rem; }
+  .dropdown-demo__feedback { grid-area: 2 / 1; }
+}
+@container dropdown-example (width < 16rem) {
+  .dropdown-demo__tabs { min-height: calc(2lh + .25rem); }
+  .dropdown-demo__feedback { min-height: 2lh; display: flex; align-items: center; text-wrap: balance; }
+}
 </style>
