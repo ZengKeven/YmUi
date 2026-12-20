@@ -11,6 +11,8 @@ const variables = computed(() => {
     for (const [name, color] of Object.entries(props.theme?.[mode] ?? {})) {
       const token = name === 'onAccent' ? 'on-accent' : name
       style[`--ym-${mode}-${token}`] = color
+      // 明确配置的前景色优先于实心标记的自动对比色。
+      if (name === 'onAccent') style[`--ym-${mode}-on-solid`] = color
     }
   }
   if (props.radius != null) {

@@ -48,6 +48,7 @@ const color = ref<string>()
         <select v-model="color">
           <option :value="undefined">默认</option>
           <option value="var(--ym-color-primary)">主要</option><option value="var(--ym-color-success)">成功</option>
+          <option value="var(--ym-color-warning)">警告</option><option value="var(--ym-color-danger)">危险</option>
         </select>
       </label>
       <label>圆点模式 <YmSwitch v-model="dot" /></label>

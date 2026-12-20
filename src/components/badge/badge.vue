@@ -24,7 +24,7 @@ function offsetLength(value: number | string | undefined) {
     <slot><slot name="content">{{ props.content }}</slot></slot>
     <sup v-if="$slots.count || props.showZero || displayCount !== 0" class="ym-badge__mark"
       :data-size="props.size" :data-shape="props.shape" :data-dot="props.dot || undefined"
-      :style="{ backgroundColor: props.color, right: offsetLength(props.offset?.[0]), top: offsetLength(props.offset?.[1]) }"
+      :style="{ '--ym-solid-fill': props.color, right: offsetLength(props.offset?.[0]), top: offsetLength(props.offset?.[1]) }"
       :aria-hidden="props.dot || undefined">
       <slot v-if="!props.dot" name="count">{{ displayCount }}</slot>
     </sup>

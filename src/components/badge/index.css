@@ -14,8 +14,10 @@
   height: var(--ym-badge-height);
   padding-inline: .35em;
   border-radius: 9999px;
-  background-color: var(--ym-color-danger);
-  color: var(--ym-color-on-accent);
+  --ym-solid-fill: var(--ym-color-danger);
+  --ym-solid-fallback: #000;
+  background-color: var(--ym-solid-fill);
+  color: var(--ym-solid-ink);
   font-size: max(.625rem, calc(var(--ym-control-font-size) - .125rem));
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -29,6 +31,7 @@
   top: 0;
   right: 0;
   transform: translate(50%, -50%);
+  box-shadow: 0 0 0 1px var(--ym-color-surface);
   pointer-events: none;
 }
 .ym-badge__mark[data-shape='round'] { border-radius: var(--ym-radius); }

@@ -87,7 +87,22 @@
 :where(.ym-theme[data-theme='dark']) { color-scheme: dark; }
 :where(.ym-theme[data-theme='auto']) { color-scheme: light dark; }
 
+/* 实心小标记在亮色底上需要独立的前景色。 */
+:where(.ym-badge__mark, .ym-checkbox, .ym-radio, .ym-steps__marker) {
+  --ym-solid-auto: var(--ym-solid-fallback, #232831);
+  --ym-solid-ink: var(--ym-light-on-solid, var(--ym-solid-auto));
+}
+:where(.ym-theme[data-theme]) :where(.ym-badge__mark, .ym-checkbox, .ym-radio, .ym-steps__marker) {
+  --ym-solid-ink: light-dark(var(--ym-light-on-solid, var(--ym-solid-auto)), var(--ym-dark-on-solid, var(--ym-solid-auto)));
+}
+@supports (color: contrast-color(red)) {
+  :where(.ym-badge__mark, .ym-checkbox, .ym-radio, .ym-steps__marker) {
+    --ym-solid-auto: contrast-color(var(--ym-solid-fill));
+  }
+}
+
 :where(.ym-checkbox, .ym-radio) {
+  --ym-solid-fill: var(--ym-choice-accent);
   --ym-choice-accent: var(--ym-color-primary);
   --ym-choice-on-accent: var(--ym-color-on-accent);
 }
@@ -97,6 +112,7 @@
 }
 :where(.ym-checkbox, .ym-radio)[data-theme='success'] { --ym-choice-accent: var(--ym-color-success); }
 :where(.ym-checkbox, .ym-radio)[data-theme='warning'] { --ym-choice-accent: var(--ym-color-warning); }
+:where(.ym-checkbox, .ym-radio):is([data-theme='warning'], [data-theme='success']) { --ym-choice-on-accent: var(--ym-solid-ink); }
 :where(.ym-checkbox, .ym-radio)[data-theme='danger'] { --ym-choice-accent: var(--ym-color-danger); }
 
 :where(:root, :is(.ym-theme, .ym-badge__mark, .ym-button, .ym-calendar, .ym-checkbox, .ym-checkbox-group, .ym-color-picker__panel, .ym-descriptions, .ym-form, .ym-input, .ym-menu, .ym-pagination, .ym-popup, .ym-progress, .ym-radio, .ym-radio-group, .ym-rate, .ym-steps, .ym-switch, .ym-tabs, .ym-tag, .ym-textarea)[data-size='medium']) {

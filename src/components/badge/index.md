@@ -24,7 +24,7 @@ category: 基础组件
 | offset | `[number \| string, number \| string]` | `[0, 0]` | 相对主体右上角的偏移量。第一项为正时向左移动，第二项为正时向下移动。数字按像素计算，也可传入 CSS 长度。 |
 | size | `extra-small / small / medium / large` | 继承全局尺寸，初始为 `medium` | 控制徽标的大小和字号。 |
 
-徽标继承最近的 `ConfigProvider`，嵌套配置逐项覆盖。组件显式传入的 `size` 优先。全局 `mode` 切换浅色、深色或跟随系统的配色，`theme` 提供默认背景色 `danger` 和文字颜色 `onAccent`。全局 `radius` 控制 `round` 形状的四个角，设为 `0` 时显示直角。
+徽标继承最近的 `ConfigProvider`，嵌套配置逐项覆盖。组件显式传入的 `size` 优先。全局 `mode` 切换浅色、深色或跟随系统的配色，`theme` 提供默认背景色 `danger`。支持 `contrast-color()` 的浏览器按底色选取黑字或白字，其他浏览器默认使用黑字。自定义深色底时可显式设置 `onAccent` 指定文字颜色。带主体的徽标使用 1 px 表面色分隔边。全局 `radius` 控制 `round` 形状的四个角，设为 `0` 时显示直角。
 
 ## 事件
 
