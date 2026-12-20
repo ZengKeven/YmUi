@@ -95,3 +95,36 @@ function sendAttachments(files: FileList, signal: AbortSignal) {
 ```
 
 有文件时需提供 `action` 或 `requestMethod`。方法返回 `Promise<UploadFile[]>`，结果按输入顺序排列，空数组返回空结果。单个请求失败时，在对应项的 `status` 和 `response.error` 中查看结果。可通过 `options.onProgress(file, percent)` 接收逐文件进度，传入 `AbortSignal` 可取消整次调用并使 Promise 拒绝。
+
+### 处理部分失败和取消
+
+上方「批量上传与重试」示例用三个本地文件分别模拟慢成功、服务拒绝和网络异常。首次汇总为「成功 1，失败 2」。按输入位置关联原记录，可以区分同名文件。重试时只提交失败项，把新结果写回原来的位置。
+
+```ts
+import { uploadFiles, type UploadFile } from 'ym-ui-vapor'
+
+type Attachment = { file: File; result?: UploadFile; unconfirmed?: boolean }
+
+async function submit(rows: Attachment[], signal: AbortSignal, retry = false) {
+  const batch = retry ? rows.filter(row => row.result?.status === 'fail' && !row.unconfirmed) : rows
+  try {
+    const results = await uploadFiles(batch.map(row => row.file), { action: '/api/attachments', signal })
+    results.forEach((result, index) => {
+      batch[index].result = result
+      batch[index].unconfirmed = false
+    })
+  } catch (error) {
+    for (const row of batch) row.unconfirmed = true
+    if (!signal.aborted) throw error
+    return '已取消，请核实本批文件'
+  }
+  const success = rows.filter(row => !row.unconfirmed && row.result?.status === 'success')
+  const failed = rows.filter(row => !row.unconfirmed && row.result?.status === 'fail')
+  return {
+    summary: `成功 ${success.length}，失败 ${failed.length}`,
+    errors: failed.map(row => ({ name: row.file.name, error: row.result?.response?.error })),
+  }
+}
+```
+
+每次提交使用新的 `AbortController`。调用 `controller.abort()` 后，本批没有可供合并的结果数组。保留此前已确认成功的记录，先向服务端核实本批文件，再决定是否重新提交。空数组会返回 `[]`，不会发起请求。

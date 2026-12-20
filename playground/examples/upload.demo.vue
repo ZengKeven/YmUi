@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import { YmSwitch, YmUpload, type ControlSize, type UploadFile, type UploadProps } from '../../src'
 import PreviewFrame from './PreviewFrame.vue'
+import UploadBatch from './UploadBatch.vue'
 import { sizes } from './settings'
 
 const files = ref<UploadFile[]>([])
@@ -70,5 +71,6 @@ const simulateUpload: NonNullable<UploadProps['requestMethod']> = (_file, { sign
       <label>拖放文件 <YmSwitch v-model="draggable" /></label>
       <label>禁用 <YmSwitch v-model="disabled" /></label>
     </template>
+    <UploadBatch />
   </PreviewFrame>
 </template>
