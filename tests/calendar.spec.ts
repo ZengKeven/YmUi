@@ -246,3 +246,21 @@ test('a card inherits live size, mode, palette and radius with a local size over
   await expect(next).toHaveCSS('height', '24px')
   await expect(localNext).toHaveCSS('height', '20px')
 })
+
+test('full calendar reserves complete year and two-digit month labels in all sizes', async ({ page }) => {
+  const calendar = page.locator('#empty .ym-calendar')
+  await calendar.evaluate(el => { el.style.width = '325px' })
+  for (const size of ['extra-small', 'small', 'medium', 'large']) {
+    await calendar.evaluate((el, value) => { el.dataset.size = value }, size)
+    for (const month of [1, 10, 12]) {
+      await calendar.getByRole('combobox', { name: '月份' }).click()
+      await page.getByRole('option', { name: month + '月', exact: true }).click()
+      for (const name of ['年份', '月份']) {
+        const field = calendar.getByRole('combobox', { name })
+        await expect(field).toHaveValue(name === '年份' ? '2024年' : month + '月')
+        expect(await field.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+      }
+      expect(await calendar.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    }
+  }
+})
