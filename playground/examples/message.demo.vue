@@ -1,5 +1,5 @@
 <script setup lang="ts" vapor>
-import { onScopeDispose, ref } from 'vue'
+import { onScopeDispose, ref, useTemplateRef } from 'vue'
 import { Message, YmButton, YmMessage, YmSwitch, type MessageHandle, type MessagePlacement, type MessageTheme, type ControlSize } from '../../src'
 import PreviewFrame from './PreviewFrame.vue'
 import { sizes } from './settings'
@@ -23,6 +23,30 @@ const placements = [
   ['bottom', '底部'], ['bottom-left', '左下'], ['bottom-right', '右下'],
 ] as const
 
+const contentField = useTemplateRef<HTMLInputElement>('contentField')
+const order = 'PO-260016'
+const status = ref<'ready' | 'failed' | 'sent'>('ready')
+let failure: MessageHandle | undefined
+
+function submitOrder(event: MouseEvent) {
+  const source = event.currentTarget as HTMLElement
+  if (status.value !== 'failed') {
+    status.value = 'failed'
+    failure = Message.error({
+      source, content: order + ' 提交失败，请在订单处重试', duration: 0, closeBtn: true,
+      onClose: () => { if (failure) messages.delete(failure); failure = undefined },
+    })
+    messages.add(failure)
+    return
+  }
+  status.value = 'sent'
+  failure?.close()
+  const success = Message.success({
+    source, content: order + ' 已提交', duration: 3000, onClose: () => messages.delete(success),
+  })
+  messages.add(success)
+}
+
 function showMessage(event: MouseEvent) {
   const handle = Message[theme.value]({
     source: event.currentTarget as HTMLElement, content: content.value, icon: icon.value, closeBtn: closeBtn.value,
@@ -37,12 +61,13 @@ onScopeDispose(() => { for (const handle of messages) handle.close() })
 <template>
   <PreviewFrame name="YmMessage">
     <template #preview>
-      <div :key="previewKey">
-        <YmMessage :content="content" :theme="theme" :size="size" :icon="icon" :close-btn="closeBtn" :duration="duration" />
+      <div :key="previewKey" style="max-width: 100%">
+        <YmMessage :content="content" :theme="theme" :size="size" :icon="icon" :close-btn="closeBtn" :duration="duration"
+          @close="$event.trigger === 'close-click' && contentField?.focus()" />
       </div>
     </template>
     <template #controls>
-      <label>提示内容 <input v-model="content" type="text" /></label>
+      <label>提示内容 <input ref="contentField" v-model="content" type="text" /></label>
       <label>提示类型
         <select v-model="theme"><option v-for="[value, label] in themes" :key="value" :value="value">{{ label }}</option></select>
       </label>
@@ -66,5 +91,13 @@ onScopeDispose(() => { for (const handle of messages) handle.close() })
       <YmButton size="small" variant="text" @click="previewKey++">重新显示组件</YmButton>
       <YmButton size="small" variant="text" @click="Message.closeAll()">关闭全部全局提示</YmButton>
     </template>
+    <section class="example-section">
+      <h3>采购单提交</h3>
+      <div class="demo-row">
+        <strong>{{ order }}</strong>
+        <span role="status">{{ status === 'failed' ? '网络中断，草稿已暂存' : status === 'sent' ? '已提交' : '订单内容已就绪' }}</span>
+        <YmButton size="small" @click="submitOrder">{{ status === 'failed' ? '重试提交' : '模拟提交失败' }}</YmButton>
+      </div>
+    </section>
   </PreviewFrame>
 </template>

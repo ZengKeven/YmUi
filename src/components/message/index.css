@@ -2,7 +2,7 @@
   --ym-message-accent: var(--ym-color-primary);
   box-sizing: border-box;
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: .6em;
   max-width: 100%;
   min-width: 0;
@@ -23,16 +23,19 @@
   --ym-icon-size: 1.25em;
   display: inline-flex;
   flex: none;
+  align-items: center;
+  min-height: 1.5em;
   color: var(--ym-message-accent);
 }
 .ym-message__content { min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .ym-message .ym-message__close {
   flex: none;
-  height: 1.6em;
+  height: max(20px, 1.6em);
+  margin-block: min(-.05em, .75em - 10px);
   padding-inline: .25em;
   color: inherit;
 }
-.ym-message .ym-message__close[data-shape='square'] { width: 1.6em; }
+.ym-message .ym-message__close[data-shape='square'] { width: max(20px, 1.6em); }
 
 .ym-message__stack {
   --ym-message-inset: min(32px, 4vw, 4dvh);

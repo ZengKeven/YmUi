@@ -55,6 +55,8 @@ category: 反馈组件
 
 ## 使用指南
 
+先写业务对象和结果，再给出一步可以执行的操作。例子中，常驻提示说明哪一单提交失败，原因、暂存状态和重试按钮保留在对应的订单旁。用户可以单独关闭提示再重试，成功后通过短时提示确认结果。
+
 六个快捷方法 `Message.info`、`Message.success`、`Message.warning`、`Message.error`、`Message.question` 和 `Message.loading` 均接受消息文字或选项对象。第二个参数可指定显示时长，例如 `Message.success('采购单已保存', 2000)`。
 
 ```vue
