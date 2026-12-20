@@ -26,16 +26,24 @@ watch([form, () => props.column, () => props.labelWidth, () => props.labelAlign,
   ([element, requested, labelWidth, align, minimum], _, onCleanup) => {
     if (!element) return
     const count = isPositiveInteger(requested) ? requested : defaultColumn
-    columns.value = count
-    if (count === 1 || !minimum) return
-    let frame = 0
-    const observer = new ResizeObserver(([entry]) => {
-      const gap = parseFloat(getComputedStyle(element).columnGap) || 0
+    if (count === 1 || !minimum) {
+      columns.value = count
+      return
+    }
+    const fit = (width: number, style: CSSStyleDeclaration) => {
+      const gap = parseFloat(style.columnGap) || 0
       // 读取实际标签宽度，兼容 rem、百分比和局部覆盖。过宽的单项可自行折到顶部。
       const label = element.querySelector<HTMLElement>(':scope > .ym-form__item:not([data-align="top"]) > .ym-form__label')
       const reserved = align === 'top' ? 0 : label?.getBoundingClientRect().width ?? (parseFloat(String(labelWidth)) || 0)
-      const capacity = Math.floor((entry.contentRect.width + gap) / (minimum + reserved + gap))
-      const next = Math.max(1, Math.min(count, capacity))
+      const capacity = Math.floor((width + gap) / (minimum + reserved + gap))
+      return Math.max(1, Math.min(count, capacity))
+    }
+    // 配置变化时当帧按内容宽度排版，避免先按要求列数挤压控件再恢复。
+    const style = getComputedStyle(element)
+    columns.value = fit(element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), style)
+    let frame = 0
+    const observer = new ResizeObserver(([entry]) => {
+      const next = fit(entry.contentRect.width, getComputedStyle(element))
       // 降列也会改变高度，避免在同一轮尺寸通知里写回布局。
       cancelAnimationFrame(frame)
       if (next !== columns.value) frame = requestAnimationFrame(() => { columns.value = next })
