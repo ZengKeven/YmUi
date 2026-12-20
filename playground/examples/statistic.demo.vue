@@ -19,7 +19,8 @@ const loading = ref(false)
 <template>
   <PreviewFrame name="YmStatistic">
     <template #preview>
-      <YmStatistic ref="statistic" title="本月成交额" unit="元" :value="value" :decimal-places="decimalPlaces"
+      <YmStatistic ref="statistic" title="本月成交额" unit="元" trend-placement="right"
+        style="--ym-statistic-width: 17em" :value="value" :decimal-places="decimalPlaces"
         :animation="animation" :animation-start="animated" :size="size" :color="color" :trend="trend" :loading="loading" />
     </template>
     <template #controls>
@@ -27,6 +28,9 @@ const loading = ref(false)
         <select v-model="value">
           <option :value="8640.5">8,640.50</option><option :value="12480.75">12,480.75</option>
           <option :value="18600">18,600.00</option>
+          <option :value="-950.25">-950.25</option>
+          <option :value="1276800">1,276,800.00</option>
+          <option :value="9876543210123.45">9,876,543,210,123.45</option>
         </select>
       </label>
       <label>数值动画 <YmSwitch v-model="animated" /></label>

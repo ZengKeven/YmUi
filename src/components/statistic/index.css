@@ -3,6 +3,8 @@
   flex-direction: column;
   align-items: flex-start;
   gap: .375em;
+  width: var(--ym-statistic-width, auto);
+  min-width: 0;
   max-width: 100%;
   color: var(--ym-color-text);
   font-size: var(--ym-control-font-size);
@@ -17,6 +19,9 @@
 .ym-statistic__content {
   display: inline-flex;
   align-items: baseline;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
   gap: .3em;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
@@ -28,7 +33,8 @@
 .ym-statistic__loading {
   display: inline-grid;
   place-items: center;
-  width: 6em;
+  width: var(--ym-statistic-width, 6em);
+  max-width: 100%;
   height: 2.4em;
   border-radius: var(--ym-radius);
   background-color: color-mix(in srgb, var(--ym-color-border) 22%, var(--ym-color-surface));
