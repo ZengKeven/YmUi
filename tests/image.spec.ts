@@ -169,3 +169,26 @@ test('nested configuration reaches image states and an open viewer while local s
   await page.getByLabel('图片形状').selectOption('circle')
   await expect(main).toHaveCSS('border-radius', '50%')
 })
+
+test('round and square image previews keep a clickable center and visible return focus', async ({ page }) => {
+  await page.getByLabel('允许预览').check()
+  const main = page.locator('#main-image')
+  const open = main.getByRole('button', { name: '预览 送货凭证' })
+  const dialog = page.getByRole('dialog', { name: '图片预览' })
+  for (const shape of ['circle', 'square']) {
+    await page.getByLabel('图片形状').selectOption(shape)
+    for (const size of [80, 120, 200, 240]) {
+      await main.evaluate((el, d) => { el.style.width = el.style.height = d + 'px' }, size)
+      await main.hover()
+      expect(await open.evaluate(el => {
+        const box = el.getBoundingClientRect()
+        return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
+      })).toBe(true)
+      await open.click()
+      await expect(dialog).toHaveCount(1)
+      await page.keyboard.press('Escape')
+      await expect(open).toBeFocused()
+      await expect(open).toHaveCSS('opacity', '1')
+    }
+  }
+})
