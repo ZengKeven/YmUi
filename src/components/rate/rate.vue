@@ -30,7 +30,7 @@ const defaultTexts = ['极差', '失望', '一般', '满意', '惊喜']
 const text = computed(() => {
   if (!displayed.value) return ''
   const texts = props.texts?.length ? props.texts : defaultTexts
-  return texts[Math.ceil(displayed.value) - 1] ?? `${displayed.value}分`
+  return texts[Math.ceil(displayed.value) - 1] ?? ''
 })
 const iconSize = computed(() => {
   const size = props.size
@@ -87,7 +87,7 @@ function keydown(event: KeyboardEvent) {
 
 <template>
   <span class="ym-rate" role="slider" aria-label="评分" :aria-valuemin="0" :aria-valuemax="count"
-    :aria-valuenow="selected" :aria-valuetext="`${selected}分`" :aria-disabled="disabled || undefined"
+    :aria-valuenow="selected" :aria-valuetext="selected ? `${selected}分` : '未评分'" :aria-disabled="disabled || undefined"
     :tabindex="disabled ? -1 : 0" :data-size="props.size"
     :style="{ '--ym-rate-size': iconSize, '--ym-rate-active': typeof props.color === 'string' ? props.color : props.color?.[0],
       '--ym-rate-inactive': typeof props.color === 'string' ? undefined : props.color?.[1] }"
@@ -105,6 +105,10 @@ function keydown(event: KeyboardEvent) {
         </span>
       </span>
     </span>
-    <span v-if="props.showText && text" class="ym-rate__text">{{ text }}</span>
+    <span v-if="props.showText" class="ym-rate__text">
+      <span>{{ selected ? '已选 ' + selected + ' 分' : '未评分' }}</span>
+      <span v-if="preview !== undefined" class="ym-rate__preview">预览 {{ preview }} 分</span>
+      <span class="ym-rate__comment">{{ text }}</span>
+    </span>
   </span>
 </template>

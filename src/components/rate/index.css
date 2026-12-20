@@ -31,6 +31,17 @@
 .ym-rate__item[data-fill='half'] > .ym-rate__fill { clip-path: inset(0 50% 0 0); }
 .ym-rate__item[data-fill='empty'] > .ym-rate__fill { visibility: hidden; }
 .ym-rate__star { fill: currentColor; }
-.ym-rate__text { line-height: 1.4; }
+.ym-rate:has(.ym-rate__text) { flex-wrap: wrap; max-width: 100%; }
+.ym-rate__text {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 12em;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.ym-rate__preview { font-weight: 600; }
+.ym-rate__comment { grid-column: 1 / -1; min-height: 1.45em; }
 .ym-rate[aria-disabled='true'] { opacity: .55; }
 .ym-rate[aria-disabled='true'] .ym-rate__item { cursor: not-allowed; }

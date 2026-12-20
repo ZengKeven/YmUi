@@ -21,8 +21,8 @@ category: 表单组件
 | allowHalf | `boolean` | `false` | 允许以半星为单位评分。每颗星的中点计入右半侧。 |
 | clearable | `boolean` | `false` | 再次点击当前分数时清零，也适用于半星。 |
 | disabled | `boolean` | `false` | 禁用鼠标预览、选择和键盘操作。 |
-| showText | `boolean` | `false` | 在星星旁显示预览或选中分数的评语，零分时留空。 |
-| texts | `readonly string[]` | 极差、失望、一般、满意、惊喜 | 每颗星对应一条评语。半星向上取整匹配评语，例如 3.5 分显示第四条。缺少对应评语时显示分数。 |
+| showText | `boolean` | `false` | 在星星旁显示已选分值和评语，悬停时同时显示预览分值。零分显示“未评分”。 |
+| texts | `readonly string[]` | 极差、失望、一般、满意、惊喜 | 每颗星对应一条评语。半星向上取整匹配评语，例如 3.5 分显示第四条。缺少对应评语时仍保留分值。 |
 | color | `string / [string, string]` | 调色板的 `warning` 和 `border` | 单个颜色设置选中部分的颜色。传入一对颜色可依次设置选中和未选中部分。 |
 | size | `string / number` | 继承全局尺寸，初始为 `medium` | 支持四档预设尺寸、CSS 长度和像素数值。默认中号的星星为 24px。 |
 | gap | `number` | `4` | 相邻星星之间的距离，单位为 px。 |

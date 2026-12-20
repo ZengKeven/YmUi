@@ -19,6 +19,7 @@ const color = ref<string>()
     <template #preview>
       <YmRate v-model="score" aria-label="服务评分" :count="count" :size="size" :color="color"
         :allow-half="allowHalf" :show-text="showText" :clearable="clearable" :disabled="disabled" />
+      <small v-if="clearable && !disabled" class="clear-tip">再次点击相同分值可清除评分</small>
     </template>
     <template #controls>
       <label>星星数量
@@ -45,3 +46,7 @@ const color = ref<string>()
     </template>
   </PreviewFrame>
 </template>
+
+<style scoped>
+.clear-tip { width: 100%; text-align: center; color: var(--demo-muted); }
+</style>
