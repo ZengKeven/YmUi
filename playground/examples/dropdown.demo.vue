@@ -12,16 +12,22 @@ const hideAfterItemClick = ref(true)
 
 const pinned = ref(false)
 const othersOpen = ref(true)
+const otherTabs = ['入库单', '库存查询']
+const feedback = ref('')
 const options = computed<DropdownOption[]>(() => [
   { value: 'pin', content: pinned.value ? '取消固定当前页签' : '固定当前页签', active: pinned.value, divider: true },
-  { value: 'close', content: '关闭其他页签', prefixIcon: 'close', theme: 'error', disabled: !othersOpen.value },
-  { value: 'restore', content: '恢复其他页签', prefixIcon: 'undo', disabled: othersOpen.value },
+  { value: 'close', content: othersOpen.value ? `关闭其他页签（${otherTabs.length}）` : '关闭其他页签（仅剩当前页）', prefixIcon: 'close', theme: 'error', disabled: !othersOpen.value },
+  { value: 'restore', content: othersOpen.value ? '恢复其他页签（无已关闭页签）' : `恢复其他页签（${otherTabs.length}）`, prefixIcon: 'undo', disabled: othersOpen.value },
 ])
 
 function handleAction(option: DropdownOption) {
-  if (option.value === 'pin') pinned.value = !pinned.value
-  if (option.value === 'close') othersOpen.value = false
-  if (option.value === 'restore') othersOpen.value = true
+  if (option.value === 'pin') {
+    pinned.value = !pinned.value
+    feedback.value = pinned.value ? '已固定采购订单' : '已取消固定采购订单'
+  } else {
+    othersOpen.value = option.value === 'restore'
+    feedback.value = `已${othersOpen.value ? '恢复' : '关闭'} ${otherTabs.length} 个页签`
+  }
 }
 </script>
 
@@ -29,9 +35,9 @@ function handleAction(option: DropdownOption) {
   <PreviewFrame name="YmDropdown">
     <template #preview>
       <div class="dropdown-demo">
-        <div class="dropdown-demo__tabs" aria-live="polite">
+        <div class="dropdown-demo__tabs">
           <strong>采购订单{{ pinned ? '（已固定）' : '' }}</strong>
-          <template v-if="othersOpen"><span>入库单</span><span>库存查询</span></template>
+          <span v-for="tab in (othersOpen ? otherTabs : [])" :key="tab">{{ tab }}</span>
         </div>
         <YmDropdown :options="options" :trigger="trigger" :placement="placement" :size="size"
           :hide-after-item-click="hideAfterItemClick" :disabled="disabled" @click="handleAction">
@@ -39,6 +45,7 @@ function handleAction(option: DropdownOption) {
             页签操作 <YmIcon name="chevron-down" />
           </YmButton>
         </YmDropdown>
+        <span class="dropdown-demo__feedback" role="status">{{ feedback }}</span>
       </div>
     </template>
     <template #controls>
@@ -67,9 +74,20 @@ function handleAction(option: DropdownOption) {
 </template>
 
 <style scoped>
-.dropdown-demo,
-.dropdown-demo__tabs { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
-.dropdown-demo { width: 100%; justify-content: space-between; }
-.dropdown-demo__tabs { color: var(--ym-color-text); }
+.dropdown-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .375rem .75rem;
+  width: 100%;
+}
+.dropdown-demo__tabs {
+  display: flex;
+  gap: .75rem;
+  overflow-x: auto;
+  white-space: nowrap;
+  color: var(--ym-color-text);
+}
+.dropdown-demo__feedback { grid-column: 1 / -1; min-height: 1.5em; font-size: .8125rem; }
 .dropdown-demo__tabs strong { color: var(--ym-color-primary); }
 </style>
