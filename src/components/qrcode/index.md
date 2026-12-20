@@ -24,7 +24,7 @@ category: 基础组件
 | bgColor | `string` | 当前主题表面色 | 设置码面背景色及四周的留白颜色。 |
 | borderless | `boolean` | `false` | 隐藏外边框，保留扫码所需的留白。 |
 | icon | `string` | — | 中心标志的图片地址。跨域图片需允许匿名跨域访问，加载失败时显示完整二维码。 |
-| iconSize | `number` 或 `{ width: number, height: number }` | `40` | 标志的像素尺寸。传数字设置正方形，传对象分别设置宽高。 |
+| iconSize | `number` 或 `{ width: number, height: number }` | 码面边长的 15%，向下取整，最大 40px | 默认随可绘制区域缩放，特小尺寸下为 14px。传数字设置正方形，传对象分别设置宽高。显式尺寸不会自动缩小。 |
 | status | `active / loading / expired / scanned` | `active` | 分别表示可扫描、加载中、已过期和已扫描。业务侧负责更新状态。 |
 
 二维码继承最近的 `ConfigProvider`，嵌套配置逐项覆盖。`size` 控制边长，局部尺寸优先。`mode` 和 `theme` 控制码面、外框、状态提示与刷新按钮的配色，局部 `color` 和 `bgColor` 可覆盖码面的前景色和背景色。`radius` 控制外框和状态遮罩的圆角。
@@ -43,7 +43,7 @@ category: 基础组件
 
 ## 使用指南
 
-传入 `value` 即可生成二维码。添加中心标志时，建议选用较小的图片和较高的纠错等级，并用实际展示尺寸试扫。
+传入 `value` 即可生成二维码。添加中心标志时，建议先使用自适应的默认尺寸和较高的纠错等级。标志过大会遮住码点，影响识别。调整标志、内容或配色后，请用目标设备按实际展示尺寸试扫。
 
 ```vue
 <script setup lang="ts" vapor>

@@ -22,7 +22,7 @@ const borderless = ref(false)
   <PreviewFrame name="YmQRCode">
     <template #preview>
       <YmQRCode :value="value" :type="type" :size="size" :level="level" :status="status" :color="color"
-        :bg-color="bgColor" :icon="icon" :icon-size="showIcon ? 24 : undefined" :borderless="borderless"
+        :bg-color="bgColor" :icon="icon" :borderless="borderless"
         @refresh="status = 'active'" />
     </template>
     <template #controls>

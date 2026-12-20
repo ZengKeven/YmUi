@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { expect, test, type Locator } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 // 从屏幕截图取样，Canvas 和 SVG 共用相同的验证方式。
 async function sampleCode(image: Locator, modules?: number) {
@@ -95,10 +95,7 @@ test('canvas and SVG render the same known symbol with a four-module quiet zone'
 })
 
 test('a native scanner reads updated text and Chinese from both renderers', async ({ page }) => {
-  const supportsQR = await page.evaluate(async () => {
-    const Detector = (window as Window & { BarcodeDetector?: NativeBarcodeDetector }).BarcodeDetector
-    return Detector && (await Detector.getSupportedFormats()).includes('qr_code')
-  })
+  const supportsQR = await supportsNativeQR(page)
   test.skip(!supportsQR, '当前浏览器未提供原生二维码解码器')
   for (const type of ['canvas', 'svg']) {
     await page.getByRole('combobox', { name: '渲染方式' }).selectOption(type)
@@ -209,3 +206,30 @@ test('global size, mode, palette and radius update both renderers while local co
   })
   expect(border).toBe(true)
 })
+
+test('default logos scale with the inherited size and leave compact order codes scannable', async ({ page }) => {
+  const symbol = page.locator('#inherited').getByRole('img')
+  const supportsQR = await supportsNativeQR(page)
+  const order = 'PO-260016'
+  await page.getByRole('textbox', { name: '内容' }).fill(order)
+  await page.getByRole('combobox', { name: '纠错级别' }).selectOption('H')
+  await page.getByRole('combobox', { name: '中心图标' }).selectOption({ label: '正常' })
+  for (const type of ['svg', 'canvas']) {
+    await page.getByRole('combobox', { name: '渲染方式' }).selectOption(type)
+    for (const [size, expected] of [['medium', 23], ['extra-small', 14]] as const) {
+      await page.getByRole('combobox', { name: '全局尺寸' }).selectOption(size)
+      await expect.poll(async () => {
+        const { logoWidth, logoHeight } = await sampleCode(symbol)
+        return Math.max(Math.abs(logoWidth - expected), Math.abs(logoHeight - expected))
+      }).toBeLessThanOrEqual(2)
+      if (supportsQR) await expect.poll(() => scanCode(symbol)).toEqual([order])
+    }
+  }
+})
+
+async function supportsNativeQR(page: Page) {
+  return page.evaluate(async () => {
+    const Detector = (window as Window & { BarcodeDetector?: NativeBarcodeDetector }).BarcodeDetector
+    return Detector && (await Detector.getSupportedFormats()).includes('qr_code')
+  })
+}

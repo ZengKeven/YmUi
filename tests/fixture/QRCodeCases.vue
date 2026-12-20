@@ -52,7 +52,7 @@ const logo = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.
     <ConfigProvider :size="globalSize" :radius="8" :mode="dark ? 'dark' : 'light'"
       :theme="{ light: { text: ink, surface: '#fffdee' }, dark: { text: '#ffddaa', surface: '#112233' } }">
       <ConfigProvider :radius="square ? 0 : 3">
-        <YmQRCode id="inherited" value="YM" :type="type" />
+        <YmQRCode id="inherited" :value="value" :type="type" :icon="icon" :level="level" />
         <YmQRCode id="local" value="YM" :type="type" :size="144" color="#760052" bg-color="#f4f8fc" />
       </ConfigProvider>
     </ConfigProvider>

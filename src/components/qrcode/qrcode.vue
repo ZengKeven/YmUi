@@ -30,8 +30,10 @@ const cells = computed(() => {
     throw error
   }
 })
+// 固定像素的标志在小码面上会遮住过多码点。只缩放默认尺寸，保留显式指定的宽高。
+const iconSize = computed(() => props.iconSize ?? Math.min(40, Math.floor(displaySize.value * 0.15)))
 const drawing = computed(() => cells.value && createDrawing(cells.value, displaySize.value,
-  image.value ? props.iconSize : undefined))
+  image.value ? iconSize.value : undefined))
 
 watch([root, () => props.icon], ([element, src], _, onCleanup) => {
   image.value = null

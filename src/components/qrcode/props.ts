@@ -22,8 +22,8 @@ export default {
   borderless: Boolean,
   /** 在二维码中心绘制的图片。 */
   icon: String,
-  /** 中心图片的像素边长或宽高。 */
-  iconSize: { type: [Number, Object] as PropType<QRCodeProps['iconSize']>, default: 40 },
+  /** 中心图片的像素边长或宽高。省略时随码面缩放。 */
+  iconSize: [Number, Object] as PropType<QRCodeProps['iconSize']>,
   /** 正常、过期、加载中或已扫描。 */
   status: { type: String as PropType<QRCodeProps['status']>, default: 'active',
     validator: (value: string) => ['active', 'expired', 'loading', 'scanned'].includes(value) },

@@ -97,8 +97,8 @@ Playground 路由 `/qrcode/`，浏览器夹具 `/tests/fixture/qrcode.html`。 [
 
 | 编号 | 前置条件 | 操作 | 预期结果 | 自动化覆盖 |
 | --- | --- | --- | --- | --- |
-| QRCODE-01 | 扫码器可用，示例状态为「可扫描」 | 输入「采购单-二〇二六」，分别切换到 Canvas 和 SVG 并扫描 | 两种渲染均解码为「采购单-二〇二六」，二维码四周保留扫码留白 | 已自动化 · [qrcode 测试](../tests/qrcode.spec.ts#L75)、[qrcode 测试](../tests/qrcode.spec.ts#L97) |
-| QRCODE-02 | 浏览器夹具显示一张有效二维码 | 清空内容，点击「超长内容」填入 4000 个 `a`，再恢复有效短文本 | 依次提示「暂无二维码」「内容超出二维码容量」，两种状态均移除旧码。恢复有效内容后重新显示二维码 | 已自动化 · [qrcode 测试](../tests/qrcode.spec.ts#L119) |
+| QRCODE-01 | 扫码器可用，示例状态为「可扫描」 | 用 Canvas 和 SVG 分别扫描「采购单-二〇二六」。再设置「PO-260016」、H 级纠错和中心标志，切换中号和特小尺寸 | 两种渲染均读出原文，四周保留扫码留白。默认标志随码面缩小，特小尺寸仍能识别单号 | 已自动化 · [qrcode 测试](../tests/qrcode.spec.ts#L75)、[qrcode 测试](../tests/qrcode.spec.ts#L97)、[qrcode 测试](../tests/qrcode.spec.ts#L210) |
+| QRCODE-02 | 浏览器夹具显示一张有效二维码 | 清空内容，点击「超长内容」填入 4000 个 `a`，再恢复有效短文本 | 依次提示「暂无二维码」「内容超出二维码容量」，两种状态均移除旧码。恢复有效内容后重新显示二维码 | 已自动化 · [qrcode 测试](../tests/qrcode.spec.ts#L116) |
 | QRCODE-03 | Playground 的「扫码状态」设为「已过期」 | 点击「刷新」 | 过期提示消失，码面重新进入可扫描状态，保留原扫码内容 | 已自动化 · [Playground 测试](../tests/playground.spec.ts#L159) |
 
 ### YmSpace 间距

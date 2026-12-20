@@ -20,7 +20,7 @@ export interface QRCodeProps {
   borderless?: boolean
   /** 二维码中心图标的图片地址。 */
   icon?: string
-  /** 中心图标的像素尺寸，支持分别指定宽度和高度。 */
+  /** 中心图标的像素尺寸，支持分别指定宽度和高度。默认取码面边长的 15% 向下取整，最大 40px。 */
   iconSize?: number | { width: number; height: number }
   /** 二维码的显示状态。 */
   status?: QRCodeStatus
