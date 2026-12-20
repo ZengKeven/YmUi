@@ -1,6 +1,7 @@
 .ym-upload {
   box-sizing: border-box;
   max-width: 100%;
+  min-width: 0;
   color: var(--ym-color-text);
   font-size: var(--ym-control-font-size);
 }
@@ -8,6 +9,7 @@
 .ym-upload__controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6em; }
 .ym-upload .ym-upload__list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: .25em;
   margin: .5em 0 0;
   padding: 0;
@@ -17,6 +19,8 @@
   display: flex;
   align-items: center;
   gap: .45em;
+  min-width: 0;
+  flex-wrap: wrap;
   min-height: var(--ym-control-height);
   margin: 0;
   padding-inline: .35em;
@@ -28,7 +32,12 @@
 .ym-upload__item > :is(.ym-icon, .ym-button) { flex: none; }
 .ym-upload__item > .ym-button { width: var(--ym-control-height); padding: 0; }
 .ym-upload__name {
-  flex: 1;
+  display: flex;
+  flex: 1 1 5em;
+  min-width: 0;
+  overflow: hidden;
+}
+.ym-upload__name > span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -47,6 +56,14 @@
   max-width: 45%;
   overflow-wrap: anywhere;
 }
+.ym-upload__item:focus-visible { outline: 2px solid var(--ym-color-primary); outline-offset: -2px; }
+.ym-upload__item[data-status='fail'] .ym-upload__status {
+  order: 1;
+  flex-basis: 100%;
+  max-width: 100%;
+  padding-inline-start: 1.6em;
+  box-sizing: border-box;
+}
 .ym-upload__item[data-status='success'] .ym-upload__status { color: var(--ym-color-success); }
 .ym-upload__item[data-status='fail'] .ym-upload__status, .ym-upload__message { color: var(--ym-color-danger); }
-.ym-upload .ym-upload__message { margin: .4em 0 0; }
+.ym-upload .ym-upload__message { margin: .4em 0 0; overflow-wrap: anywhere; }

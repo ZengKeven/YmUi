@@ -75,6 +75,8 @@ const attachments = ref<UploadFile[]>([])
 </template>
 ```
 
+窄列表会优先显示重试和删除，长文件名省略主体并保留常用扩展名，悬停可查看全名。失败原因另起一行，键盘重试后焦点留在该文件行。
+
 组件实例的 `choose()` 打开文件选择器，`uploadFiles()` 上传列表中等待或失败的文件。
 
 如果业务页面已经取得原生文件，可从包入口导入 `uploadFiles(files, options)` 直接上传。第一个参数接受单个 `File` 或只读文件数组，第二个参数可使用与组件相同的 `action`、`name`、`headers`、`withCredentials`、`formatResponse` 和 `requestMethod`。

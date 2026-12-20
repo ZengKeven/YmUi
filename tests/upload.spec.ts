@@ -182,3 +182,33 @@ test('upload controls follow nested size, palette, mode and radius and support a
   await expect(inherited).toHaveCSS('border-radius', '0px')
   await expect(override).toHaveCSS('height', '20px')
 })
+
+test('long names and errors keep retry and remove in view, with focus on the retried row', async ({ page }) => {
+  const list = page.locator('#multiple .ym-upload')
+  for (const name of ['华东采购单签收回执'.repeat(6), 'longfilename'.repeat(8)]) {
+    const fileName = name + '.csv'
+    await list.locator('input[type=file]').setInputFiles([file(fileName, 'text/csv'), file('other.bin', 'text/plain')])
+    await list.getByRole('button', { name: '开始上传' }).click()
+    await list.getByRole('button', { name: '删除 other.bin' }).click()
+    await expect(page.locator('#events')).toContainText('abort other.bin')
+    await page.getByRole('button', { name: '首项失败' }).click()
+    const row = list.getByRole('listitem')
+    const retry = row.getByRole('button', { name: '重试 ' + fileName })
+    await expect(retry).toBeVisible()
+    for (const width of [320, 325, 360, 390]) {
+      await list.evaluate((el, w) => { el.style.width = w + 'px' }, width)
+      expect(await list.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      await expect(row.locator('.ym-upload__name')).toHaveText(fileName)
+      for (const button of await row.getByRole('button').all()) {
+        const bounds = (await button.boundingBox())!
+        expect(bounds.x + bounds.width).toBeLessThanOrEqual((await list.boundingBox())!.x + width)
+      }
+    }
+    await retry.press('Enter')
+    await expect(row).toBeFocused()
+    await page.getByRole('button', { name: '首项成功' }).evaluate(el => el.click())
+    await expect(row.getByRole('link', { name: fileName })).toBeVisible()
+    await expect(row).toBeFocused()
+    await row.getByRole('button', { name: '删除 ' + fileName }).click()
+  }
+})

@@ -4,6 +4,7 @@ import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import { YmLoading } from '../loading'
 import uploadProps from './props'
+import type { UploadFile } from './types'
 import { useUpload, type UploadEvents } from './use-upload'
 
 defineOptions({ name: 'YmUpload' })
@@ -13,6 +14,22 @@ defineSlots<{ trigger?: () => unknown }>()
 const input = useTemplateRef<HTMLInputElement>('input')
 const { disabled, entries, configured, canChoose, canUpload, message, dragDepth, choose, upload, uploadFiles, changeInput, dragEvent, remove } =
   useUpload(props, emit, input)
+
+function extension(name: string) {
+  const dot = name.lastIndexOf('.')
+  return dot > 0 && name.length - dot <= 12 ? name.slice(dot) : ''
+}
+
+function stem(name: string) {
+  return name.slice(0, name.length - extension(name).length)
+}
+
+function retry(event: MouseEvent, file: UploadFile) {
+  // 重试按钮在请求开始时卸载。仅转移当前按钮的焦点，完成时不抢回焦点。
+  const button = event.currentTarget as HTMLElement
+  if (button === button.ownerDocument.activeElement) button.closest('li')?.focus({ preventScroll: true })
+  void upload(file)
+}
 
 function downloadable(url?: string) {
   if (!url) return false
@@ -36,11 +53,11 @@ defineExpose({ choose, uploadFiles })
       <span v-if="!entries.length && props.placeholder" class="ym-upload__placeholder">{{ props.placeholder }}</span>
     </div>
     <ul v-if="entries.length" class="ym-upload__list" aria-label="文件列表">
-      <li v-for="(entry, index) in entries" :key="entry.key" class="ym-upload__item" :data-status="entry.status">
+      <li v-for="(entry, index) in entries" :key="entry.key" class="ym-upload__item" tabindex="-1" :data-status="entry.status">
         <YmIcon name="file" />
         <a v-if="downloadable(entry.file.url)" class="ym-upload__name" :href="entry.file.url" :title="entry.file.name"
-          target="_blank" rel="noopener noreferrer">{{ entry.file.name }}</a>
-        <span v-else class="ym-upload__name" :title="entry.file.name">{{ entry.file.name }}</span>
+          target="_blank" rel="noopener noreferrer" :aria-label="entry.file.name"><span>{{ stem(entry.file.name) }}</span>{{ extension(entry.file.name) }}</a>
+        <span v-else class="ym-upload__name" :title="entry.file.name"><span>{{ stem(entry.file.name) }}</span>{{ extension(entry.file.name) }}</span>
         <span v-if="entry.status" class="ym-upload__status" role="status">
           <template v-if="entry.status === 'progress'"><YmLoading /> 上传中{{ props.showUploadProgress ? ' ' + entry.percent + '%' : '' }}</template>
           <template v-else-if="entry.status === 'fail'">{{ entry.file.response?.error || '上传失败' }}</template>
@@ -49,7 +66,7 @@ defineExpose({ choose, uploadFiles })
         </span>
         <template v-if="!disabled">
           <YmButton v-if="entry.status === 'fail' && entry.file.raw && configured" shape="square" variant="text" theme="primary"
-            :aria-label="'重试 ' + entry.file.name" title="重试" @click="upload(entry.file)"><YmIcon name="refresh" /></YmButton>
+            :aria-label="'重试 ' + entry.file.name" title="重试" @click="retry($event, entry.file)"><YmIcon name="refresh" /></YmButton>
           <YmButton shape="square" variant="text" theme="default" :aria-label="'删除 ' + entry.file.name"
             title="删除" @click="remove(entry.file, index)"><YmIcon name="close" /></YmButton>
         </template>

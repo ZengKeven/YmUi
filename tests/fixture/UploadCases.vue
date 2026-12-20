@@ -18,7 +18,7 @@ const upload: NonNullable<UploadProps['requestMethod']> = (file, { signal, onPro
 function finish(name: string, success = true) {
   requests.get(name)?.(success
     ? { status: 'success', response: { url: '/documents/' + name } }
-    : { status: 'fail', error: '连接中断' })
+    : { status: 'fail', error: name.length > 30 ? '文件上传失败，请检查连接后重新上传。'.repeat(5) : '连接中断' })
   requests.delete(name)
 }
 
@@ -51,6 +51,8 @@ const primary = ref('#264c7c')
     <output>{{ summary(multiple) }}</output>
   </section>
   <label><input type="checkbox" v-model="disabled" />禁用多选</label>
+  <button @click="finish(multiple[0].name, false)">首项失败</button>
+  <button @click="finish(multiple[0].name)">首项成功</button>
   <button @click="finish('note.txt', false)">文本失败</button>
   <button @click="finish('note.txt')">文本成功</button>
   <button @click="finish('brief.pdf')">文档成功</button>
