@@ -25,7 +25,7 @@ const separator = ref('none')
           <span class="space-demo-step space-demo-step--current">质量验收</span>
           <span class="space-demo-step">上架入库</span>
           <template v-if="separator === 'icon'" #separator>
-            <YmIcon name="chevron-right" />
+            <YmIcon :name="direction === 'vertical' ? 'chevron-down' : 'chevron-right'" />
           </template>
         </YmSpace>
       </div>

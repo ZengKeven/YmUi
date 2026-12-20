@@ -37,9 +37,9 @@ const items = ref(['甲', '乙'])
 
   <label><input v-model="optional" type="checkbox" /> 可选间距项</label>
   <label><input v-model="customSeparator" type="checkbox" /> 自定义分隔符</label>
-  <button @click="items.reverse()">反转间距项</button>
+  <button @mousedown.prevent @click="items.reverse()">反转间距项</button>
   <button @click="items = []">清空间距项</button>
-  <YmSpace id="space-dynamic" separator="·">
+  <YmSpace id="space-dynamic" :break-line="wrap" separator="·">
     <template #default>
       首项
       <span v-if="optional">可选</span>

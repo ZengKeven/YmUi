@@ -61,3 +61,27 @@ test('space separates text, conditional and keyed children while preserving thei
   await page.getByRole('button', { name: '清空间距项' }).click()
   await expect(space).toHaveText('首项')
 })
+
+test('wrapping custom separators never steal focus or recreate keyed inputs on resize and reorder', async ({ page }) => {
+  await page.goto('/tests/fixture/')
+  const space = page.locator('#space-dynamic')
+  await page.getByLabel('间距换行').check()
+  await page.getByLabel('自定义分隔符').check()
+  const input = space.getByLabel('甲')
+  await input.fill('保留焦点')
+  const original = await input.elementHandle()
+  for (const width of [720, 265, 246, 265, 720]) {
+    await space.evaluate((el, w) => { el.style.width = w + 'px' }, width)
+    await expect(input).toBeFocused()
+    await expect(input).toHaveValue('保留焦点')
+    await expect.poll(() => space.getByRole('button').count()).toBe(width > 300 ? 3 : 1)
+  }
+  await page.getByRole('button', { name: '反转间距项' }).click()
+  await expect(input).toBeFocused()
+  expect(await input.evaluate((el, previous) => el === previous, original)).toBe(true)
+  await page.getByLabel('可选间距项').uncheck()
+  await expect(space.getByRole('button')).toHaveCount(2)
+  await space.getByRole('button').last().click()
+  await expect(space.getByRole('button')).toHaveText(['分隔 1', '分隔 1'])
+  await expect(input).toHaveValue('保留焦点')
+})

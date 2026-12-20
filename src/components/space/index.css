@@ -1,10 +1,23 @@
 .ym-space {
   display: inline-flex;
-  gap: var(--ym-space-gap, 16px);
+  --ym-space-column: var(--ym-space-gap, 16px);
+  gap: var(--ym-space-gap, 16px) var(--ym-space-column);
 }
 
 .ym-space[data-direction='vertical'] { flex-direction: column; }
 .ym-space--wrap { flex-wrap: wrap; }
+.ym-space--wrap:has(> .ym-space__separator) {
+  position: relative;
+  column-gap: calc(2 * var(--ym-space-column) + var(--ym-separator-width, 0px));
+}
+.ym-space--wrap > .ym-space__separator {
+  position: absolute;
+  visibility: hidden;
+  top: 0;
+  left: 0;
+  width: max-content;
+  translate: -50% -50%;
+}
 .ym-space[data-align='start'] { align-items: flex-start; }
 .ym-space[data-align='end'] { align-items: flex-end; }
 .ym-space[data-align='center'] { align-items: center; }

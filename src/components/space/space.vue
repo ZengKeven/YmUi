@@ -8,7 +8,7 @@ defineOptions({ name: 'YmSpace' })
 const props = defineProps(spaceProps)
 const slots = defineSlots<{ default?: () => unknown; separator?: () => unknown }>()
 const root = useTemplateRef<HTMLDivElement>('root')
-const separators = useSpaceSeparators(root, () => Boolean(slots.separator || props.separator))
+const wrapping = computed(() => props.breakLine && props.direction === 'horizontal')
 
 const presets = new Map([['extra-small', '4px'], ['small', '8px'], ['medium', '16px'], ['large', '24px']])
 function gapValue(size: SpaceSize) {
@@ -17,14 +17,16 @@ function gapValue(size: SpaceSize) {
 const gap = computed(() => {
   const size = props.size
   if (size == null) return undefined
-  if (typeof size === 'object') return size.map(gapValue).join(' ')
-  return gapValue(size)
+  const [row, column] = typeof size === 'object' ? size : [size, size]
+  return { rowGap: gapValue(row), '--ym-space-column': gapValue(column) }
 })
+const separators = useSpaceSeparators(root, () => Boolean(slots.separator || props.separator),
+  () => ({ wrap: wrapping.value, align: props.align, gap: gap.value }))
 </script>
 
 <template>
   <div ref="root" class="ym-space" :data-direction="props.direction" :data-align="props.align"
-    :class="{ 'ym-space--wrap': props.breakLine && props.direction === 'horizontal' }" :style="{ gap }">
+    :class="{ 'ym-space--wrap': wrapping }" :style="gap">
     <slot />
     <Teleport v-for="separator in separators" :key="separator.id" :to="separator.host">
       <slot name="separator">{{ props.separator }}</slot>
