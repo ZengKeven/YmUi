@@ -15,6 +15,7 @@ test('grid spans, page sizes, ratings and length limits have different lower and
   expect(gridSpan(3)).toBe(3)
   expect([0, -1, '5', 10, 1.5, NaN, unsafe, 20].filter(isPositiveSafeInteger)).toEqual([10, 20])
 })
+
 test('precision is bounded and an unrepresentable interval keeps the nearer boundary', () => {
   for (const precision of [-1, 1.5, 21, NaN, Infinity]) {
     expect(isDecimalPlaces(precision)).toBe(false)

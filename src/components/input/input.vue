@@ -2,6 +2,7 @@
 <script setup lang="ts" vapor>
 import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
+import { onNativeReset, useAutofocus } from '../form/native-input'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { YmButton } from '../button'
 import { YmIcon } from '../icon'
@@ -39,32 +40,19 @@ onFormFieldReset(type => {
   })
 })
 
-watch([field, controlled, () => props.autofocus], ([input, value, autofocus], [previousInput, previousValue, wasAutofocus]) => {
+watch([field, controlled], ([input, value], [previousInput, previousValue]) => {
   if (!input) return
   if (compositionStartValue === undefined && (input !== previousInput || value !== previousValue)) {
     setText(input, value ?? initialValue)
   }
-  if (autofocus && !input.disabled && (input !== previousInput || !wasAutofocus)) {
-    input.focus()
-    if (input.matches(':focus')) input.select()
-  }
 }, { flush: 'post' })
+useAutofocus(field, () => props.autofocus)
 
-watch([field, () => props.form], ([input], _, onCleanup) => {
-  const form = input?.form
-  if (!input || !form) return
-  const reset = (e: Event) => {
-    // reset 事件先于浏览器恢复默认值，等原生操作完成再同步受控文本。
-    setTimeout(() => {
-      if (e.defaultPrevented || field.value !== input || input.form !== form) return
-      compositionStartValue = undefined
-      committedComposition = undefined
-      setText(input, controlled.value ?? input.value)
-    }, 0)
-  }
-  form.addEventListener('reset', reset)
-  onCleanup(() => form.removeEventListener('reset', reset))
-}, { flush: 'post' })
+onNativeReset(() => field.value, () => props.form, input => {
+  compositionStartValue = undefined
+  committedComposition = undefined
+  setText(input, controlled.value ?? input.value)
+}, 'afterDefault')
 
 async function publish(input: HTMLInputElement, e: Event) {
   hasText.value = input.value !== ''
@@ -107,7 +95,7 @@ function clear(e: MouseEvent) {
   if (!input || !input.value || disabled.value || readOnly.value) return
   compositionStartValue = undefined
   committedComposition = undefined
-  setText(input, '')
+  input.value = ''
   input.focus()
   publish(input, e)
   emit('clear', { e })

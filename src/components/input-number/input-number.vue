@@ -1,6 +1,7 @@
 <script setup lang="ts" vapor>
 import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
+import { onNativeReset } from '../form/native-input'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { isComposingKey } from '../keyboard'
 import { YmInput } from '../input'
@@ -86,19 +87,10 @@ function onBlur(e: FocusEvent) {
   emit('blur', e)
 }
 
-watch([formField, () => props.form], ([field], _, onCleanup) => {
-  const form = field?.form
-  if (!field || !form) return
-  const reset = (e: Event) => {
-    nextTick(() => {
-      if (e.defaultPrevented || formField.value !== field || field.form !== form) return
-      draft.value = null
-      if (controlled.value === undefined) local.value = initial
-    })
-  }
-  form.addEventListener('reset', reset)
-  onCleanup(() => form.removeEventListener('reset', reset))
-}, { flush: 'post' })
+onNativeReset(() => formField.value, () => props.form, () => {
+  draft.value = null
+  if (controlled.value === undefined) local.value = initial
+})
 
 defineExpose({ focus: () => editor.value?.focus(), blur: () => editor.value?.blur() })
 </script>

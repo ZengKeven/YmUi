@@ -51,11 +51,13 @@ function recordChange(value: string, { e }: { e: Event }) {
     <YmTextarea v-if="edit" aria-label="备注模板" default-value="原有模板" autofocus />
 
     <div id="textarea-limit">
-      <YmTextarea aria-label="限长备注" maxlength="4" :maxcharacter="weighted ? 5 : undefined"
+      <span id="external-hint">外部说明</span>
+      <YmTextarea aria-label="限长备注" aria-describedby="external-hint" maxlength="4" :maxcharacter="weighted ? 5 : undefined"
         :allow-input-over-max="allowOver" tips="默认提示" @validate="validations.push($event.error ?? 'ok')">
         <template #tips>请填写配送要求</template>
       </YmTextarea>
     </div>
+    <YmTextarea aria-label="禁止输入" maxlength="5" :maxcharacter="0" />
     <button @click="weighted = true">启用加权计数</button>
     <button @click="allowOver = true">允许备注超长</button>
     <output id="textarea-validations">{{ validations.join(' ') }}</output>

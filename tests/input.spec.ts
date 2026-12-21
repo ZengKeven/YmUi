@@ -131,6 +131,21 @@ test('IME text is published once when the composition is committed', async ({ pa
   await expect(page.locator('#input-changes')).toHaveText('["拼","","A"]')
 })
 
+test('clear publishes the text left by a synchronous focus listener', async ({ page }) => {
+  const alias = page.getByLabel('账户别名', { exact: true })
+  const clear = page.locator('.alias-field').getByRole('button', { name: '清空内容' })
+  await alias.fill('旧值')
+  await page.getByRole('button', { name: '切换输入框清空按钮' }).click()
+  await alias.evaluate((input: HTMLInputElement) => {
+    input.addEventListener('focus', () => { input.value = '恢复值' }, { once: true })
+  })
+  await clear.click()
+  await expect(alias).toHaveValue('恢复值')
+  await expect(clear).toBeVisible()
+  await expect(page.locator('#input-changes')).toHaveText('["旧值","恢复值"]')
+  await expect(page.locator('#input-clears')).toHaveText('["click"]')
+})
+
 test('clearable text requests one empty value, restores focus and respects readonly and disabled', async ({ page }) => {
   const alias = page.getByLabel('账户别名', { exact: true })
   const clear = page.locator('.alias-field').getByRole('button', { name: '清空内容' })

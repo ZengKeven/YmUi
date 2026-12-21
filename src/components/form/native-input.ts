@@ -1,0 +1,38 @@
+import { nextTick, watch, type Ref, type WatchSource } from 'vue'
+
+type TextField = HTMLInputElement | HTMLTextAreaElement
+
+/** 文本同步完成后聚焦，外部禁用、隐藏或转移焦点时不改变选区。 */
+export function useAutofocus(field: Readonly<Ref<TextField | null>>, enabled: () => boolean) {
+  watch([field, enabled], ([input, autofocus]) => {
+    if (!autofocus || !input || input.disabled) return
+    input.focus()
+    if (input.matches(':focus')) input.select()
+  }, { flush: 'post' })
+}
+
+/** reset 事件先于浏览器恢复默认值。读取原生文本时要等默认操作结束。 */
+export function onNativeReset<T extends TextField>(
+  field: () => T | null | undefined,
+  binding: WatchSource,
+  sync: (input: T) => void,
+  timing: 'nextTick' | 'afterDefault' = 'nextTick',
+) {
+  watch([field, binding], ([input], _, onCleanup) => {
+    const form = input?.form
+    if (!input || !form) return
+    let active = true
+    const reset = (event: Event) => {
+      const apply = () => {
+        if (active && !event.defaultPrevented && field() === input && input.form === form) sync(input)
+      }
+      if (timing === 'afterDefault') setTimeout(apply, 0)
+      else nextTick(apply)
+    }
+    form.addEventListener('reset', reset)
+    onCleanup(() => {
+      active = false
+      form.removeEventListener('reset', reset)
+    })
+  }, { flush: 'post' })
+}

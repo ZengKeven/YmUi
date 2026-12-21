@@ -1,6 +1,7 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
 import inputProps from '../input/props'
 import { isNonNegativeInteger } from '../integer'
+import { parseLimit } from './length'
 import type { TextareaProps } from './types'
 
 const positiveInteger = (n: number) => Number.isInteger(n) && n > 0
@@ -45,7 +46,7 @@ export default {
   /** 原生长度上限。 */
   maxlength: {
     type: [String, Number] as PropType<TextareaProps['maxlength']>,
-    validator: (value: string | number) => String(value).trim() !== '' && Number.isInteger(Number(value)) && Number(value) >= 0,
+    validator: (value: string | number) => parseLimit(value) !== undefined,
   },
   /** 加权字符长度上限。 */
   maxcharacter: { type: Number, validator: isNonNegativeInteger },

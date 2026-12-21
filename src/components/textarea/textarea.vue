@@ -2,9 +2,10 @@
 <script setup lang="ts" vapor>
 import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
+import { onNativeReset, useAutofocus } from '../form/native-input'
 import { computed, nextTick, ref, useId, useTemplateRef, watch, type AriaAttributes } from 'vue'
 import { useTextareaAutosizeFallback } from './autosize'
-import { measureText } from './length'
+import { measureText, parseLimit } from './length'
 import textareaProps from './props'
 
 defineOptions({ name: 'YmTextarea', inheritAttrs: false })
@@ -24,12 +25,7 @@ const controlled = computed(() => (props.modelValue ?? props.value)?.replace(/\r
 const initial = props.defaultValue.replace(/\r\n?/g, '\n')
 const text = ref(controlled.value ?? initial)
 useTextareaAutosizeFallback(field, () => props.autosize, () => text.value)
-const limit = computed(() => {
-  const prop = props.maxcharacter ?? props.maxlength
-  if (prop == null || String(prop).trim() === '') return undefined
-  const n = Number(prop)
-  return Number.isInteger(n) && n >= 0 ? n : undefined
-})
+const limit = computed(() => parseLimit(props.maxcharacter ?? props.maxlength))
 const weighted = computed(() => props.maxcharacter !== undefined)
 const length = computed(() => measureText(controlled.value ?? text.value, weighted.value).length)
 const countText = computed(() => limit.value === undefined ? '' : `${length.value}/${limit.value}`)
@@ -37,6 +33,12 @@ const excess = computed(() => limit.value === undefined ? 0 : Math.max(0, length
 const over = computed(() => excess.value > 0)
 const status = computed(() => over.value ? 'error' : props.status)
 const hasTips = computed(() => Boolean(props.tips || slots.tips))
+const countId = infoId + '-count'
+const excessId = infoId + '-excess'
+function describedBy(external: unknown) {
+  return [external, hasTips.value && infoId, countText.value && countId, over.value && excessId]
+    .filter(Boolean).join(' ') || undefined
+}
 const bounds = computed(() => typeof props.autosize === 'object' ? props.autosize : undefined)
 let composing = false
 
@@ -53,30 +55,17 @@ onFormFieldReset(type => {
   })
 })
 
-watch([field, controlled, () => props.autofocus], ([input, value, autofocus], [previous, oldValue, wasAutofocus]) => {
+watch([field, controlled], ([input, value], [previous, oldValue]) => {
   if (!input) return
   if (input !== previous) input.defaultValue = initial
   if (!composing && (input !== previous || value !== oldValue)) show(input, value ?? initial)
-  if (autofocus && !input.disabled && (input !== previous || !wasAutofocus)) {
-    input.focus()
-    if (input.matches(':focus')) input.select()
-  }
 }, { flush: 'post' })
+useAutofocus(field, () => props.autofocus)
 
-watch([field, () => props.form], ([input], _, onCleanup) => {
-  const form = input?.form
-  if (!input || !form) return
-  const reset = (event: Event) => {
-    // reset 的默认操作先恢复原生值，随后同步计数并恢复受控文本。
-    setTimeout(() => {
-      if (event.defaultPrevented || field.value !== input || input.form !== form) return
-      composing = false
-      show(input, controlled.value ?? input.value)
-    }, 0)
-  }
-  form.addEventListener('reset', reset)
-  onCleanup(() => form.removeEventListener('reset', reset))
-}, { flush: 'post' })
+onNativeReset(() => field.value, () => props.form, input => {
+  composing = false
+  show(input, controlled.value ?? input.value)
+}, 'afterDefault')
 
 watch(over, (exceeded, previous) => {
   if (exceeded || previous) emit('validate', { error: exceeded ? 'exceed-maximum' : undefined })
@@ -118,14 +107,14 @@ defineExpose({ focus: () => field.value?.focus(), blur: () => field.value?.blur(
         :disabled="disabled" :readonly="readOnly" :autofocus="props.autofocus"
         :maxlength="!weighted && !props.allowInputOverMax ? limit : undefined"
         :aria-invalid="status === 'error' ? true : $attrs['aria-invalid'] as AriaAttributes['aria-invalid']"
-        :aria-describedby="[$attrs['aria-describedby'], hasTips && infoId, countText && infoId + '-count', over && infoId + '-excess'].filter(Boolean).join(' ') || undefined"
+        :aria-describedby="describedBy($attrs['aria-describedby'])"
         @input="commit" @compositionstart="composing = true" @compositionend="finishComposition" @change="finishComposition" />
       <span v-if="countText" class="ym-textarea__count-anchor">
-        <span :id="infoId + '-count'" class="ym-textarea__count">{{ countText }}</span>
+        <span :id="countId" class="ym-textarea__count">{{ countText }}</span>
       </span>
     </div>
     <div v-if="hasTips" :id="infoId" class="ym-textarea__tips"><slot name="tips">{{ props.tips }}</slot></div>
-    <div v-if="over || (props.allowInputOverMax && countText)" :id="infoId + '-excess'" role="status" class="ym-textarea__excess">
+    <div v-if="over || (props.allowInputOverMax && countText)" :id="excessId" role="status" class="ym-textarea__excess">
       <template v-if="over">
         超出 {{ excess }} 个计数单位，{{ weighted ? '汉字计 2，英文字母和数字计 1' : '按 UTF-16 计数，汉字计 1，部分表情计 2' }}
       </template>
