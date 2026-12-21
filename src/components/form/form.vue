@@ -128,7 +128,7 @@ function onReset(e: Event) {
   // 原生 reset 总是还原整张表，局部重置或清空字段时由表单接管。
   if (props.preventSubmitDefault || resetOptions?.fields || (type === 'empty' && targets.length > 0)) e.preventDefault()
   if (props.preventSubmitDefault) e.stopPropagation()
-  submitVersion++
+  invalidateSubmission()
   for (const field of targets) field.reset(type)
   // 重置父路径也可能触发子字段或联动规则，再统一清掉本批字段的反馈。
   for (const field of targets) field.clear()
@@ -148,7 +148,7 @@ function setValidateMessage(messages: Record<string, readonly FormItemMessage[]>
   invalidateSubmission()
   for (const field of matching(Object.keys(messages))) field.setMessages(messages[field.name])
 }
-onScopeDispose(() => { submitVersion++ })
+onScopeDispose(invalidateSubmission)
 defineExpose({ validate, validateOnly, submit, reset, clearValidate, setValidateMessage } satisfies FormInstance)
 </script>
 

@@ -15,10 +15,14 @@ export function validDate(value: unknown, options: FormRule['date']) {
   const date: Record<string, string> = {}
   for (const [index, token] of tokens.entries()) {
     const part = digits[index]
-    if (config.strictMode && (token.length === 1 ? part !== String(Number(part)) : token.length !== part.length)) return false
-    if (token.startsWith('Y') && part.length !== token.length) return false
-    if (!token.startsWith('Y') && part.length > 2) return false
-    date[token[0]] = token === 'YY' ? '20' + part : part.padStart(2, '0')
+    if (token.startsWith('Y')) {
+      if (part.length !== token.length) return false
+      date.Y = token === 'YY' ? '20' + part : part
+      continue
+    }
+    if (part.length > 2) return false
+    if (config.strictMode && (token.length === 1 ? part.startsWith('0') : part.length !== 2)) return false
+    date[token[0]] = part.padStart(2, '0')
   }
   return !!parseDate(`${date.Y}-${date.M}-${date.D}`)
 }

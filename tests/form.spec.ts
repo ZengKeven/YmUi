@@ -327,3 +327,25 @@ test('container resizing preserves fields, validation and a usable input column'
   }
   expect(errors).toEqual([])
 })
+
+test('a thrown requestSubmit or reset cannot leak options into the next native action', async ({ page }) => {
+  const order = page.locator('#order')
+  for (const method of ['requestSubmit', 'reset'] as const) {
+    await page.evaluate(name => {
+      const prototype = HTMLFormElement.prototype
+      const original = prototype[name]
+      prototype[name] = () => {
+        prototype[name] = original
+        throw new Error('failed ' + name)
+      }
+    }, method)
+    const failure = page.waitForEvent('pageerror', error => error.message.includes('failed ' + method))
+    await page.getByRole('button', { name: method === 'reset' ? '还原分类备注' : '静默提交' }).click()
+    await failure
+  }
+  await order.getByRole('button', { name: '保存订单' }).click()
+  await expect(order.getByText('请填写邮箱')).toBeVisible()
+  await order.getByRole('button', { name: '清空表单' }).click()
+  await expect(order.locator('#order-note')).toHaveValue('')
+  await expect(order.getByText('请填写邮箱')).toHaveCount(0)
+})

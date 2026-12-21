@@ -6,7 +6,7 @@ import { YmIcon } from '../icon'
 import { formKey, type FormField } from './context'
 import { provideFieldReset } from './field-reset'
 import itemProps from './item-props'
-import type { FormItemMessage, FormStatusIconScope } from './types'
+import type { FormItemMessage, FormResetType, FormStatusIconScope } from './types'
 import type { FormRule, FormRuleResult, FormValidateTrigger } from './rule-types'
 import { activeRuleKey, cloneField, emptyField, getField, matchesTrigger, setField, validateRules } from './validation'
 
@@ -82,15 +82,18 @@ async function validate(trigger: FormValidateTrigger, options: { silent?: boolea
   const results = await validateRules(value.value, matched, { formData: data, name: props.name, label: props.label, errorMessage: form?.props.errorMessage })
   const failure = results.find(result => !result.result)
   if (!options.silent && run === generation) {
-    const success = results.find(result => result.result && result.type === 'success' && result.message)
-    feedback.value = failure ? { type: failure.type === 'warning' ? 'warning' : 'error', message: failure.message ?? '' }
-      : { type: 'success', message: success?.message ?? '' }
+    if (failure) {
+      feedback.value = { type: failure.type === 'warning' ? 'warning' : 'error', message: failure.message ?? '' }
+    } else {
+      const success = results.find(result => result.type === 'success' && result.message)
+      feedback.value = { type: 'success', message: success?.message ?? '' }
+    }
     showMessageOverride.value = options.showErrorMessage
   }
   return failure ? results : true
 }
 
-function reset(type: 'empty' | 'initial') {
+function reset(type: FormResetType) {
   clear()
   if (!props.name || !form?.props.data) return
   resetting = true
