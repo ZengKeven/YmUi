@@ -9,7 +9,7 @@ import { YmSelect, type SelectOption, type SelectValue } from '../select'
 import ChannelInput from './channel-input.vue'
 import ColorPalette from './color-palette.vue'
 import { Color, DEFAULT_COLOR, DEFAULT_LINEAR_GRADIENT, DEFAULT_SYSTEM_SWATCH_COLORS, getColorFormatInputs,
-  getColorFormatMap, getColorFormatOptions, getColorObject, initColorFormat } from './color'
+  getColorChannels, getColorFormatOptions, getColorObject, initColorFormat } from './color'
 import { panelProps } from './props'
 import type { ColorFormat, ColorMode, ColorObject, ColorPickerChangeContext, ColorPickerChangeTrigger } from './types'
 import { useColorValue, useRecentColors } from './use-color-picker'
@@ -105,9 +105,8 @@ watch([() => props.format, () => props.enableAlpha], () => {
   editFormat.value = initColorFormat(props.format, props.enableAlpha)
 }, { immediate: true })
 const channels = computed(() => getColorFormatInputs(editFormat.value, props.enableAlpha))
-const channelValues = computed<Record<string, number | string>>(() => ({
-  ...getColorFormatMap(color, 'encode')[editFormat.value], a: Math.round(color.alpha * 100),
-}))
+const channelValues = computed(() => getColorChannels(color, editFormat.value))
+const alphaPercent = computed(() => Math.round(color.alpha * 100))
 function changeFormat(value: SelectValue) {
   const format = getColorFormatOptions(props.enableAlpha).find(option => option === value)
   if (format) editFormat.value = format
@@ -120,8 +119,10 @@ function editChannel(key: string, value: string | number) {
     if (Color.isGradientColor(value) && !modes.value.includes('linear-gradient')) return
     color.update(value)
   } else {
+    const { numericFormat, values } = channelValues.value
+    if (!numericFormat) return
     const alpha = color.alpha
-    color.update(Color.object2color({ ...channelValues.value, [key]: value, a: alpha }, editFormat.value))
+    color.update(Color.object2color({ ...values, [key]: value, a: alpha }, numericFormat))
     color.alpha = alpha
   }
   publish('input')
@@ -184,7 +185,7 @@ function chooseSwatch(value: string, trigger: 'recent' | 'preset') {
         :model-value="editFormat" :options="formats" :multiple="false" :disabled="disabled || props.selectInputProps?.disabled"
         @update:model-value="changeFormat" />
       <ChannelInput v-for="field in channels" :key="field.key" :input-props="props.inputProps" :label="field.key.toUpperCase()"
-        :value="channelValues[field.key]" :min="field.min" :max="field.max" :unit="field.key === 'a' ? '%' : undefined"
+        :value="field.key === 'a' ? alphaPercent : channelValues.values[field.key]" :min="field.min" :max="field.max" :unit="field.key === 'a' ? '%' : undefined"
         :maxlength="editFormat === 'HEX' ? 9 : undefined" :disabled="disabled" @commit="editChannel(field.key, $event)" />
     </div>
     <div v-if="recent !== false || presets.length" :id="readoutId" class="ym-color-picker__readout" role="status">

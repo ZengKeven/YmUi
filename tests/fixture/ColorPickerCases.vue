@@ -1,7 +1,9 @@
 <script setup lang="ts" vapor>
 import { ref } from 'vue'
-import { ConfigProvider, YmColorPicker, YmColorPickerPanel, type ColorObject, type ColorPickerChangeTrigger } from 'ym-ui-vapor'
+import { ConfigProvider, YmColorPicker, YmColorPickerPanel, type ColorFormat, type ColorObject, type ColorPickerChangeTrigger } from 'ym-ui-vapor'
 
+const formats: ColorFormat[] = ['HEX', 'HEX8', 'RGB', 'RGBA', 'HSL', 'HSLA', 'HSV', 'HSVA', 'CMYK', 'CSS']
+const showFormats = ref(false)
 const value = ref('#ff0000')
 const optional = ref<string>()
 const gradient = ref('linear-gradient(45deg, #ff0000 0%, #0000ff 100%)')
@@ -56,6 +58,9 @@ function cleared({ e }: { e: MouseEvent }) {
   </section>
   <section id="mono">
     <label><input v-model="alpha" type="checkbox" />启用透明通道</label>
+    <button @click="recent.push('blue')">追加最近色</button>
+    <button @click="recent[0] = 'orange'">替换首个最近色</button>
+    <button @click="recent = ['red']">替换最近色数组</button>
     <button @click="recent.splice(0)">清空最近色数组</button>
     <YmColorPickerPanel default-value="red" :color-modes="['monochrome']" :enable-alpha="alpha" :disabled="disabled"
       :show-primary-color-preview="false" :recent-colors="recent" :swatch-colors="['#0000ff']"
@@ -93,4 +98,11 @@ function cleared({ e }: { e: MouseEvent }) {
   <output id="updates">{{ updates.join(',') }}</output>
   <output id="palette">{{ JSON.stringify(palette) }}</output>
   <output id="recent-model">{{ JSON.stringify(recent) }}</output>
+  <button @click="showFormats = true">展示全部颜色格式</button>
+  <section v-if="showFormats">
+    <div v-for="format in formats" :key="format" :data-color-format="format">
+      <YmColorPickerPanel default-value="red" :color-modes="['monochrome']" :format="format" :enable-alpha="alpha"
+        :recent-colors="false" :swatch-colors="null" @change="changed" />
+    </div>
+  </section>
 </template>

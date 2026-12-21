@@ -347,3 +347,51 @@ test('keyboard inspection supersedes a stationary pointer and describes only the
   await expect(readout).toContainText('rgb(0, 128, 0)')
   await expect(page.locator('#changes')).toHaveText('[]')
 })
+
+for (const alpha of [false, true]) {
+  test(`channel edits follow each requested format with enableAlpha=${alpha}`, async ({ page }) => {
+    if (alpha) await page.getByLabel('启用透明通道').check()
+    await page.getByText('展示全部颜色格式').click()
+    for (const [format, channel, input, result] of [
+      ['HEX', 'HEX', '#00ff00', '#00ff00'], ['HEX8', 'HEX', '#00ff0080', '#00ff00'],
+      ['RGB', 'G', '999', '#ffff00'], ['RGBA', 'G', '999', '#ffff00'],
+      ['HSL', 'L', '999', '#ffffff'], ['HSLA', 'L', '999', '#ffffff'],
+      ['HSV', 'H', '999', '#ff0000'], ['HSVA', 'H', '999', '#ff0000'],
+      ['CMYK', 'K', '999', '#000000'], ['CSS', 'CSS', 'blue', '#0000ff'],
+    ]) {
+      const panel = page.locator(`[data-color-format="${format}"]`)
+      const field = panel.getByLabel(channel, { exact: true })
+      await expect(field).toHaveAttribute('inputmode', input === '999' ? 'decimal' : 'text')
+      await field.fill(input)
+      await field.press('Enter')
+      const change = await lastChange(page)
+      expect(change).toMatchObject({ trigger: 'input', color: { hex: result } })
+      if (channel === 'H') await expect(field).toHaveValue('360')
+      if (format === 'HEX8') expect(change.value).toBe('#00ff0080')
+      if (format === 'CMYK') expect(change.value).toBe('cmyk(0, 0, 0, 100)')
+      else {
+        const output = alpha ? ({ HEX: 'hex8', RGB: 'rgba', HSL: 'hsla', HSV: 'hsva' } as Record<string, string>)[format] : undefined
+        expect(change.value).toBe(change.color[output ?? format.toLowerCase()])
+      }
+      const opacity = panel.getByLabel('A', { exact: true })
+      if (alpha && format !== 'CMYK') {
+        await opacity.fill('25')
+        await opacity.press('Enter')
+        expect((await lastChange(page)).color.alpha).toBe(0.25)
+      } else await expect(opacity).toHaveCount(0)
+    }
+  })
+}
+
+test('recent colors track pushes, index assignments, replacement and clearing', async ({ page }) => {
+  const recent = page.locator('#mono').getByRole('region', { name: '最近使用' })
+  await page.getByText('追加最近色').click()
+  await expect(recent.getByRole('button', { name: 'blue', exact: true })).toBeVisible()
+  await page.getByText('替换首个最近色').click()
+  await expect(recent.getByRole('button', { name: 'orange', exact: true })).toBeVisible()
+  await page.getByText('替换最近色数组').click()
+  await expect(recent.getByRole('button', { name: 'blue', exact: true })).toHaveCount(0)
+  await expect(recent.getByRole('button', { name: 'red', exact: true })).toBeVisible()
+  await page.getByText('清空最近色数组').click()
+  await expect(recent.getByRole('button')).toHaveCount(1)
+})

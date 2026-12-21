@@ -24,7 +24,7 @@ export function useColorValue(props: ModelFields, sync: (event: 'update:modelVal
 export function useRecentColors(props: Pick<ColorPickerPanelProps, 'recentColors' | 'defaultRecentColors'>, publish: (colors: string[]) => void) {
   const local = shallowRef<readonly string[]>(Array.isArray(props.defaultRecentColors) ? [...props.defaultRecentColors] : [])
   watch(() => Array.isArray(props.recentColors) ? [...props.recentColors] : props.recentColors, (next, previous) => {
-    if (Array.isArray(next) && (next.length || Array.isArray(previous))) local.value = [...next]
+    if (Array.isArray(next) && (next.length || Array.isArray(previous))) local.value = next
   }, { immediate: true })
   const recent = computed(() => {
     const setting = props.recentColors === undefined ? props.defaultRecentColors : props.recentColors

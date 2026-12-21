@@ -158,15 +158,13 @@ export class Color {
     const gradient = parseGradient(first), other = parseGradient(second)
     return Boolean(gradient && other && gradientColors2string(gradient) === gradientColors2string(other))
   }
-  static object2color(values: Record<string, number | string>, format: ColorFormat) {
+  static object2color(values: Record<string, number>, format: NumericFormat) {
     const { r, g, b, h, s, l, v, a = 1, c, m, y, k } = values
     switch (format) {
       case 'RGB': case 'RGBA': return `rgba(${r}, ${g}, ${b}, ${a})`
       case 'HSL': case 'HSLA': return `hsla(${h}, ${s}%, ${l}%, ${a})`
       case 'HSV': case 'HSVA': return `hsva(${h}, ${s}%, ${v}%, ${a})`
       case 'CMYK': return `cmyk(${c}, ${m}, ${y}, ${k})`
-      case 'CSS': return String(values.css)
-      default: return String(values.hex)
     }
   }
 }
@@ -179,16 +177,15 @@ export function getColorObject(color: Color): ColorObject {
 
 interface ChannelInput {
   key: string
-  type: 'input' | 'inputNumber'
   min?: number
   max?: number
 }
 export function getColorFormatInputs(format: ColorFormat, enableAlpha: boolean): ChannelInput[] {
-  const numeric = (key: string, max: number): ChannelInput => ({ key, type: 'inputNumber', min: 0, max })
+  const numeric = (key: string, max: number): ChannelInput => ({ key, min: 0, max })
   let inputs: ChannelInput[]
   switch (format) {
-    case 'HEX': case 'HEX8': inputs = [{ key: 'hex', type: 'input' }]; break
-    case 'CSS': inputs = [{ key: 'css', type: 'input' }]; break
+    case 'HEX': case 'HEX8': inputs = [{ key: 'hex' }]; break
+    case 'CSS': inputs = [{ key: 'css' }]; break
     case 'RGB': case 'RGBA': inputs = ['r', 'g', 'b'].map(key => numeric(key, 255)); break
     case 'HSL': case 'HSLA': inputs = [numeric('h', 360), numeric('s', 100), numeric('l', 100)]; break
     case 'HSV': case 'HSVA': inputs = [numeric('h', 360), numeric('s', 100), numeric('v', 100)]; break
@@ -198,15 +195,19 @@ export function getColorFormatInputs(format: ColorFormat, enableAlpha: boolean):
   return inputs
 }
 
-type Encoded = Record<ColorFormat, Record<string, number | string>>
-export function getColorFormatMap(color: Color, direction: 'encode'): Encoded
-export function getColorFormatMap(color: Color, direction: 'decode'): Record<ColorFormat, string>
-export function getColorFormatMap(color: Color, direction: 'encode' | 'decode'): Encoded | Record<ColorFormat, string> {
-  if (direction === 'decode') {
-    return { RGB: color.rgb, RGBA: color.rgba, HEX: color.hex, HEX8: color.hex8, HSL: color.hsl,
-      HSLA: color.hsla, HSV: color.hsv, HSVA: color.hsva, CMYK: color.cmyk, CSS: color.css }
+type NumericFormat = Exclude<ColorFormat, 'HEX' | 'HEX8' | 'CSS'>
+type ColorChannels =
+  | { numericFormat: NumericFormat; values: Record<string, number> }
+  | { numericFormat?: undefined; values: Record<string, string> }
+
+export function getColorChannels(color: Color, format: ColorFormat): ColorChannels {
+  switch (format) {
+    case 'HEX': return { values: { hex: color.hex } }
+    case 'HEX8': return { values: { hex: color.hex8 } }
+    case 'CSS': return { values: { css: color.css } }
+    case 'RGB': case 'RGBA': return { numericFormat: format, values: color.getRgba() }
+    case 'HSL': case 'HSLA': return { numericFormat: format, values: color.getHsla() }
+    case 'HSV': case 'HSVA': return { numericFormat: format, values: color.getHsva() }
+    case 'CMYK': return { numericFormat: format, values: color.getCmyk() }
   }
-  const rgb = color.getRgba(), hsl = color.getHsla(), hsv = color.getHsva()
-  return { RGB: rgb, RGBA: rgb, HSL: hsl, HSLA: hsl, HSV: hsv, HSVA: hsv, CMYK: color.getCmyk(),
-    HEX: { hex: color.hex }, HEX8: { hex: color.hex8 }, CSS: { css: color.css } }
 }
