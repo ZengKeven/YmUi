@@ -1,8 +1,9 @@
-import { createVaporApp, shallowReactive, shallowRef, type CSSProperties, type ShallowRef } from 'vue'
+import { shallowRef, type CSSProperties, type ShallowRef } from 'vue'
+import { createStacks, currentProvider } from '../feedback/stacks'
 import { inheritPopupTheme } from '../popup/attachment'
 import { restoreStackFocus } from '../popup/stack-focus'
 import MessageStack from './message-stack.vue'
-import type { MessageCloseContext, MessageHandle, MessageOptions, MessagePlacement, MessageProps, MessageTheme } from './types'
+import type { MessageCloseContext, MessageHandle, MessageOptions, MessageProps, MessageTheme } from './types'
 
 export interface MessageEntry {
   id: number
@@ -11,39 +12,8 @@ export interface MessageEntry {
   dismiss: (context: MessageCloseContext) => void
 }
 
-interface Stack {
-  host: HTMLElement
-  entries: MessageEntry[]
-  unmount: () => void
-}
-
-const stacks = new Set<Stack>()
+const { getStack, release, snapshot } = createStacks<MessageEntry>('ym-message__stack', MessageStack)
 let nextId = 0
-
-function getStack(doc: Document, placement: MessagePlacement): Stack {
-  for (const stack of stacks) {
-    if (stack.host.ownerDocument === doc && stack.host.dataset.placement === placement && stack.host.isConnected) return stack
-  }
-  const host = doc.createElement('div')
-  host.className = 'ym-message__stack'
-  host.dataset.placement = placement
-  host.popover = 'manual'
-  doc.body.append(host)
-  host.showPopover()
-  const entries = shallowReactive<MessageEntry[]>([])
-  const app = createVaporApp(MessageStack, { entries })
-  app.mount(host)
-  const stack = { host, entries, unmount: () => app.unmount() }
-  stacks.add(stack)
-  return stack
-}
-
-function currentProvider(doc: Document) {
-  const focused = doc.activeElement?.closest<HTMLElement>('[data-ym-provider]')
-  if (focused) return focused
-  const roots = doc.querySelectorAll<HTMLElement>('[data-ym-provider]:not([data-ym-provider] [data-ym-provider])')
-  return roots.length === 1 ? roots[0] : undefined
-}
 
 function open(options: MessageOptions): MessageHandle {
   const doc = options.source?.ownerDocument ?? (typeof document === 'undefined' ? undefined : document)
@@ -62,11 +32,7 @@ function open(options: MessageOptions): MessageHandle {
     stack.entries.splice(index, 1)
     if (context.trigger === 'close-click') restoreStackFocus(stack.host, index, '.ym-message__close', origin)
     stopTheme?.()
-    if (!stack.entries.length) {
-      stacks.delete(stack)
-      stack.unmount()
-      stack.host.remove()
-    }
+    release(stack)
     onClose?.(context)
   }
   return { close: () => dismiss({ trigger: 'api' }) }
@@ -89,7 +55,7 @@ export const Message = {
   loading: shortcut('loading'),
   closeAll() {
     // 回调中可能发出新提示，本次只关闭调用时已经存在的消息。
-    const current = [...stacks].flatMap(stack => stack.entries)
+    const current = snapshot()
     const errors: unknown[] = []
     for (const entry of current) {
       try {

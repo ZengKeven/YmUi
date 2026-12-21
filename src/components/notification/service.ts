@@ -1,9 +1,10 @@
-import { createVaporApp, shallowReactive, shallowRef, type CSSProperties, type ShallowRef } from 'vue'
+import { shallowRef, type CSSProperties, type ShallowRef } from 'vue'
 import { runCloseCallbacks } from '../feedback/close'
+import { createStacks, currentProvider } from '../feedback/stacks'
 import { inheritPopupTheme } from '../popup/attachment'
 import { restoreStackFocus } from '../popup/stack-focus'
 import NotificationStack from './notification-stack.vue'
-import type { NotificationCloseContext, NotificationHandle, NotificationOptions, NotificationPlacement, NotificationProps, NotificationTheme } from './types'
+import type { NotificationCloseContext, NotificationHandle, NotificationOptions, NotificationProps, NotificationTheme } from './types'
 
 export interface NotificationEntry {
   id: number
@@ -12,39 +13,8 @@ export interface NotificationEntry {
   dismiss: (context: NotificationCloseContext) => void
 }
 
-interface Stack {
-  host: HTMLElement
-  entries: NotificationEntry[]
-  unmount: () => void
-}
-
-const stacks = new Set<Stack>()
+const { getStack, release, snapshot } = createStacks<NotificationEntry>('ym-notification__stack', NotificationStack)
 let nextId = 0
-
-function getStack(doc: Document, placement: NotificationPlacement): Stack {
-  for (const stack of stacks) {
-    if (stack.host.ownerDocument === doc && stack.host.dataset.placement === placement && stack.host.isConnected) return stack
-  }
-  const host = doc.createElement('div')
-  host.className = 'ym-notification__stack'
-  host.dataset.placement = placement
-  host.popover = 'manual'
-  doc.body.append(host)
-  host.showPopover()
-  const entries = shallowReactive<NotificationEntry[]>([])
-  const app = createVaporApp(NotificationStack, { entries })
-  app.mount(host)
-  const stack = { host, entries, unmount: () => app.unmount() }
-  stacks.add(stack)
-  return stack
-}
-
-function currentProvider(doc: Document) {
-  const focused = doc.activeElement?.closest<HTMLElement>('[data-ym-provider]')
-  if (focused) return focused
-  const roots = doc.querySelectorAll<HTMLElement>('[data-ym-provider]:not([data-ym-provider] [data-ym-provider])')
-  return roots.length === 1 ? roots[0] : undefined
-}
 
 function open(options: NotificationOptions): NotificationHandle {
   const doc = options.source?.ownerDocument ?? (typeof document === 'undefined' ? undefined : document)
@@ -63,11 +33,7 @@ function open(options: NotificationOptions): NotificationHandle {
     stack.entries.splice(index, 1)
     if (context.trigger === 'close-click') restoreStackFocus(stack.host, index, '.ym-notification__close', origin)
     stopTheme?.()
-    if (!stack.entries.length) {
-      stacks.delete(stack)
-      stack.unmount()
-      stack.host.remove()
-    }
+    release(stack)
     runCloseCallbacks(() => {
       if (context.trigger === 'close-click' && context.e) onCloseBtnClick?.({ e: context.e })
       if (context.trigger === 'duration-end') onDurationEnd?.()
@@ -91,7 +57,7 @@ export const Notification = {
   error: shortcut('error'),
   closeAll() {
     // 本轮只处理当前通知，允许关闭回调创建下一条通知。
-    const current = [...stacks].flatMap(stack => stack.entries.slice())
+    const current = snapshot()
     const errors: unknown[] = []
     for (const entry of current) {
       try {
