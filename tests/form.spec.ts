@@ -269,6 +269,7 @@ test('readonly values remain in native FormData while disabled fields are omitte
   await expect(combo).toHaveAttribute('aria-expanded', 'false')
   await expect(combo).toBeEnabled()
   await expect(combo).not.toBeEditable()
+  await expect(form.locator(':is(.ym-date-picker, .ym-time-picker) input[role="combobox"][readonly]:enabled')).toHaveCount(6)
   await form.getByRole('checkbox', { name: '乙' }).click()
   await form.getByRole('radio', { name: '自提' }).click()
   await form.getByRole('radio', { name: '快递' }).press('ArrowRight')

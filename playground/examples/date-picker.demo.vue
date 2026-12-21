@@ -26,6 +26,7 @@ const delivery = computed({
   },
 })
 const size = ref<ControlSize>()
+const allowInput = ref(true)
 const firstDayOfWeek = ref<1 | 7>(1)
 const showLunar = ref(true)
 const showHoliday = ref(true)
@@ -37,10 +38,11 @@ const disabled = ref(false)
 <template>
   <PreviewFrame name="YmDatePicker">
     <template #preview>
-      <YmDatePicker v-if="disableWeekends === false" v-model="delivery" :mode="mode" :presets="presets"
+      <YmDatePicker v-if="disableWeekends === false" v-model="delivery" :mode="mode" :presets="presets" :allow-input="allowInput"
         :aria-label="mode === 'range' ? '收货日期范围' : '收货日期'" :size="size" :first-day-of-week="firstDayOfWeek"
         :show-lunar="showLunar" :show-holiday="showHoliday" :borderless="borderless" :disabled="disabled" />
-      <YmDatePicker v-if="disableWeekends" v-model="delivery" :mode="mode" :presets="presets" :disabled-date="date => [0, 6].includes(date.getDay())"
+      <YmDatePicker v-if="disableWeekends" v-model="delivery" :mode="mode" :presets="presets" :allow-input="allowInput"
+        :disabled-date="date => [0, 6].includes(date.getDay())"
         :aria-label="mode === 'range' ? '收货日期范围' : '收货日期'" :size="size" :first-day-of-week="firstDayOfWeek"
         :show-lunar="showLunar" :show-holiday="showHoliday" :borderless="borderless" :disabled="disabled" />
     </template>
@@ -57,6 +59,7 @@ const disabled = ref(false)
       <label>每周首日
         <select v-model="firstDayOfWeek"><option :value="1">周一</option><option :value="7">周日</option></select>
       </label>
+      <label>允许手动录入 <YmSwitch v-model="allowInput" /></label>
       <label>显示农历 <YmSwitch v-model="showLunar" /></label>
       <label>显示节假日 <YmSwitch v-model="showHoliday" /></label>
       <label>禁选周末 <YmSwitch v-model="disableWeekends" /></label>

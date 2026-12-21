@@ -9,8 +9,8 @@
   height: 1.5em;
   padding-inline: .25em;
   border-radius: 0;
-  cursor: inherit;
 }
+.ym-date-picker__range-field .ym-input__control[readonly] { cursor: inherit; }
 .ym-date-picker__range-field .ym-input__control:is([data-active], :focus-visible) {
   background: color-mix(in srgb, var(--ym-color-text) 9%, var(--ym-color-surface));
 }

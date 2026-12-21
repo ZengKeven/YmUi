@@ -16,8 +16,8 @@
 }
 .ym-date-picker__field .ym-input__control {
   padding-inline-end: calc(1.5em + var(--ym-control-padding));
-  cursor: pointer;
 }
+.ym-date-picker__field .ym-input__control[readonly] { cursor: pointer; }
 .ym-date-picker__field .ym-input__control:disabled { cursor: not-allowed; }
 .ym-date-picker__suffix {
   position: absolute;

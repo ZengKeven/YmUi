@@ -17,7 +17,7 @@
   cursor: pointer;
 }
 .ym-time-picker__trigger[data-open] .ym-time-picker__field:not([data-borderless]) { border-color: var(--ym-color-primary); }
-.ym-time-picker__field .ym-input__control { cursor: inherit; }
+.ym-time-picker__field .ym-input__control[readonly] { cursor: inherit; }
 .ym-time-picker__field:not(.ym-time-picker__range) .ym-input__control {
   padding-inline-end: calc(1.5em + var(--ym-time-picker-inset));
 }

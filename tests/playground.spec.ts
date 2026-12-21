@@ -2454,3 +2454,21 @@ test('narrow dropdown examples show all order titles and keep the command in pla
     await expect(labels).toContainText('库存查询')
   }
 })
+
+test('picker demos can switch between manual input and panel-only selection', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  for (const [route, name, value] of [['date-picker', '收货日期', '2028-02-29'], ['time-picker', '配送时间', '12:34:56']]) {
+    await page.goto(`/${route}/`)
+    const field = page.getByRole('combobox', { name })
+    const toggle = page.getByRole('switch', { name: '允许手动录入' })
+    await expect(toggle).toBeChecked()
+    await field.fill(value)
+    await field.press('Enter')
+    await toggle.uncheck()
+    await expect(field).not.toBeEditable()
+    await expect(field).toHaveValue(value)
+    expect(await copyPreview(page)).toContain(':allow-input="false"')
+    await toggle.check()
+    await expect(field).toBeEditable()
+  }
+})

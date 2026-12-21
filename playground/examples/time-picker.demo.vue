@@ -23,6 +23,7 @@ const selection = computed<string | TimeRangeValue>({
   },
 })
 const size = ref<ControlSize>()
+const allowInput = ref(true)
 const borderless = ref(false)
 const disabled = ref(false)
 </script>
@@ -30,7 +31,7 @@ const disabled = ref(false)
 <template>
   <PreviewFrame name="YmTimePicker">
     <template #preview>
-      <YmTimePicker v-model="selection" :mode="mode" :format="format" :size="size"
+      <YmTimePicker v-model="selection" :mode="mode" :format="format" :size="size" :allow-input="allowInput"
         :aria-label="mode === 'range' ? '配送时段' : '配送时间'" :borderless="borderless" :disabled="disabled" />
       <small v-if="mode === 'range'">配送时段按同一天排序，跨日配送需另选次日日期。</small>
     </template>
@@ -47,6 +48,7 @@ const disabled = ref(false)
           <option v-for="[value, label] in sizes" :key="value" :value="value">{{ label }}</option>
         </select>
       </label>
+      <label>允许手动录入 <YmSwitch v-model="allowInput" /></label>
       <label>无边框 <YmSwitch v-model="borderless" /></label>
       <label>禁用 <YmSwitch v-model="disabled" /></label>
     </template>

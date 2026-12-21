@@ -64,7 +64,7 @@ const disableSunday = (date: Date) => date.getDay() === 0
     <label><input v-model="rangeDisabled" type="checkbox" />禁用范围</label>
     <YmDatePicker mode="range" aria-label="默认范围" :default-value="['2026-10-01', '2026-10-03']" form="order" />
     <YmDatePicker mode="range" aria-label="固定范围" :model-value="['2026-10-01', '2026-10-03']" />
-    <YmDatePicker :mode="switchMode" aria-label="切换模式的日期" :presets="presets" />
+    <YmDatePicker :mode="switchMode" aria-label="切换模式的日期" :presets="presets" :allow-input="false" />
     <button @click="switchMode = switchMode === 'single' ? 'range' : 'single'">切换选择模式</button>
   </section>
   <label><input v-model="compact" type="checkbox" />紧凑尺寸和直角</label>

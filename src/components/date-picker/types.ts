@@ -26,6 +26,8 @@ export interface DatePickerProps<Mode extends DatePickerMode = DatePickerMode> e
   defaultValue?: DatePickerValue<Mode>
   /** 范围模式下显示在双月面板底部的快捷项。 */
   presets?: DateRangePresets
+  /** 是否允许手动录入日期，默认为 true。输入 8 位数字会自动补上连字符。 */
+  allowInput?: boolean
   /** 配置日历浮层的位置、挂载容器和外观。 */
   popupProps?: Pick<PopupProps, 'placement' | 'attach' | 'showArrow' | 'zIndex' | 'overlayClassName' | 'overlayStyle'>
 }

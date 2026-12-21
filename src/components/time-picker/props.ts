@@ -19,6 +19,8 @@ export default {
   defaultValue: [String, Array] as PropType<TimePickerProps['defaultValue']>,
   /** 时间为空时显示的文字。 */
   placeholder: inputProps.placeholder,
+  /** 允许按指定格式手动输入时间，默认开启。 */
+  allowInput: { type: Boolean, default: true },
   /** 禁用时间选择器。 */
   disabled: inputProps.disabled,
   /** 隐藏输入框边框。 */

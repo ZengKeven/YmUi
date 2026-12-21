@@ -1,6 +1,6 @@
 # YmUi 组件测试清单
 
-本清单包含 41 个 Playground 组件文档页、7 个公开子组件和 3 个服务或函数，共 146 条用例。每条用例给出前置条件、操作、预期结果和自动化覆盖依据。 [包入口](../src/index.ts)
+本清单包含 41 个 Playground 组件文档页、7 个公开子组件和 3 个服务或函数，共 156 条用例。每条用例给出前置条件、操作、预期结果和自动化覆盖依据。 [包入口](../src/index.ts)
 
 ## 执行说明
 
@@ -258,10 +258,15 @@ Playground 路由 `/date-picker/`，浏览器夹具 `/tests/fixture/date-picker.
 
 | 编号 | 前置条件 | 操作 | 预期结果 | 自动化覆盖 |
 | --- | --- | --- | --- | --- |
-| DATE-PICKER-01 | 单日期夹具初值为 2026-10-01，绑定表单字段 `delivery` | 打开日期面板并选 2026-10-03，再由父级清空模型 | 选择后面板关闭并恢复焦点，显示值和表单字段均为 `2026-10-03`，只记录一次变更。外部清空后显示「请选择日期」 | 已自动化 · [date-picker 测试](../tests/date-picker.spec.ts#L66) |
-| DATE-PICKER-02 | 夹具为范围模式，开始与结束为空，面板显示 2026 年 10 月和 11 月 | 先选 11 月 3 日，悬停 10 月 30 日，再点击 10 月 30 日 | 第一次点击只开始范围草稿，跨月区间有预览。提交时按日期顺序一次写入 `2026-10-30 至 2026-11-03` | 已自动化 · [date-picker 测试](../tests/date-picker.spec.ts#L201) |
-| DATE-PICKER-03 | 将浏览器视口设为 360px 宽，打开夹具的日期范围面板 | 从两个不同月份分别选择 2026-10-20 和 2026-11-10 | 两个月份在视口内上下堆叠，均能选择，提交后两个输入框显示对应日期 | 已自动化 · [date-picker 测试](../tests/date-picker.spec.ts#L301) |
-| DATE-PICKER-04 | 夹具中已有范围，开始改选但仅选择一个端点 | 按 Esc。再打开并设置一个草稿，在草稿提交前切到禁用状态 | Esc 丢弃草稿，模型仍为上次确认值。禁用时收起面板，恢复后不继续旧草稿 | 已自动化 · [date-picker 测试](../tests/date-picker.spec.ts#L321)、[date-picker 测试](../tests/date-picker.spec.ts#L356) |
+| DATE-PICKER-01 | 单日期夹具初值为 2026-10-01，绑定表单字段 `delivery` | 打开日期面板并选 2026-10-03，再由父级清空模型 | 选择后面板关闭并恢复焦点，显示值和表单字段均为 `2026-10-03`，只记录一次变更。外部清空后显示「请选择日期」 | 已自动化 · [date-picker 测试](../tests/date-picker.spec.ts#L181) |
+| DATE-PICKER-02 | 夹具为范围模式，开始与结束为空，面板显示 2026 年 10 月和 11 月 | 先选 11 月 3 日，悬停 10 月 30 日，再点击 10 月 30 日 | 第一次点击只开始范围草稿，跨月区间有预览。提交时按日期顺序一次写入 `2026-10-30 至 2026-11-03` | 已自动化 · [date-picker 测试](../tests/date-picker.spec.ts#L312) |
+| DATE-PICKER-03 | 将浏览器视口设为 360px 宽，打开夹具的日期范围面板 | 从两个不同月份分别选择 2026-10-20 和 2026-11-10 | 两个月份在视口内上下堆叠，均能选择，提交后两个输入框显示对应日期 | 已自动化 · [date-picker 测试](../tests/date-picker.spec.ts#L412) |
+| DATE-PICKER-04 | 夹具中已有范围，开始改选但仅选择一个端点 | 按 Esc。再打开并设置一个草稿，在草稿提交前切到禁用状态 | Esc 丢弃草稿，模型仍为上次确认值。禁用时收起面板，恢复后不继续旧草稿 | 已自动化 · [date-picker 测试](../tests/date-picker.spec.ts#L432)、[date-picker 测试](../tests/date-picker.spec.ts#L467) |
+| DATE-PICKER-05 | 收货日期禁选周日，允许手动录入 | 输入 `2028-02-29` 后按 Enter，再尝试输入 `2026-02-29` 和周日 `2026-10-04` | 仅首次提交成功。无效或禁用的日期恢复为上次提交值 | 已自动化 · [单选测试](../tests/date-picker.spec.ts#L24) |
+| DATE-PICKER-06 | 配送范围为空 | 起点输入 `2026-10-08`，按 Tab，终点输入 `2026-10-02` 后按 Enter。再到示例页关闭「允许手动录入」 | 两端一起按日期升序提交，输入过程中表单值不变。关闭开关后输入框只读，仍能用日历选择 | 已自动化 · [范围测试](../tests/date-picker.spec.ts#L54)、[只读测试](../tests/date-picker.spec.ts#L467)、[示例测试](../tests/playground.spec.ts#L2458) |
+| DATE-PICKER-07 | 允许手动录入 | 键入 `20261001`，再在范围起止框分别粘贴 `20261008` 和 `20261002` | 单选在提交前显示 `2026-10-01`。范围两端自动补上连字符，提交时按日期升序排列 | 已自动化 · [单选测试](../tests/date-picker.spec.ts#L582)、[范围测试](../tests/date-picker.spec.ts#L598) |
+| DATE-PICKER-08 | 已有日期，允许手动录入 | 点击输入框后直接输入新日期。在范围模式下按 Tab 转到结束日期 | 聚焦时全选当前框的日期，可直接替换。日历选定日期后回焦也会全选，再次点击可定位光标 | 已自动化 · [全选测试](../tests/date-picker.spec.ts#L623)、[回焦测试](../tests/date-picker.spec.ts#L653) |
+| DATE-PICKER-09 | 配送范围为空 | 输入开始日期 `20261008`，按 Enter，输入结束日期 `20261002`，再次按 Enter。再编辑开始日期并按 Enter | 第一次 Enter 只切换到结束框，表单值不变。第二次 Enter 提交升序范围。再次编辑时，切换到结束框会全选已有日期 | 已自动化 · [日期范围测试](../tests/date-picker.spec.ts#L665) |
 
 ### YmForm 表单
 
@@ -364,10 +369,15 @@ Playground 路由 `/time-picker/`，浏览器夹具 `/tests/fixture/time-picker.
 
 | 编号 | 前置条件 | 操作 | 预期结果 | 自动化覆盖 |
 | --- | --- | --- | --- | --- |
-| TIME-PICKER-01 | 单选夹具使用 `HH:mm:ss` 且字段为空 | 依次选择 23 小时、45 分钟、59 秒，先读取表单值，再点「确定」 | 确认前模型和表单值仍为空。确认后面板收起，显示值及表单均为 `23:45:59`，提交一次变更 | 已自动化 · [time-picker 测试](../tests/time-picker.spec.ts#L15) |
-| TIME-PICKER-02 | 范围夹具使用 `HH:mm`，初始为 09:00 至 17:30 | 分别将开始改为 19:00、结束改为 08:30，点「确定」 | 面板只有小时和分钟列。确认后按从早到晚显示和提交 `08:30 至 19:00` | 已自动化 · [time-picker 测试](../tests/time-picker.spec.ts#L50) |
-| TIME-PICKER-03 | 范围夹具的已确认结束时间为 17:30 | 从结束输入框打开面板，经键盘修改结束时间，按 Esc | 面板关闭，焦点回到结束输入框，仍显示 17:30，没有提交草稿 | 已自动化 · [time-picker 测试](../tests/time-picker.spec.ts#L94) |
+| TIME-PICKER-01 | 单选夹具使用 `HH:mm:ss` 且字段为空 | 依次选择 23 小时、45 分钟、59 秒，先读取表单值，再点「确定」 | 确认前模型和表单值仍为空。确认后面板收起，显示值及表单均为 `23:45:59`，提交一次变更 | 已自动化 · [time-picker 测试](../tests/time-picker.spec.ts#L112) |
+| TIME-PICKER-02 | 范围夹具使用 `HH:mm`，初始为 09:00 至 17:30 | 分别将开始改为 19:00、结束改为 08:30，点「确定」 | 面板只有小时和分钟列。确认后按从早到晚显示和提交 `08:30 至 19:00` | 已自动化 · [time-picker 测试](../tests/time-picker.spec.ts#L147) |
+| TIME-PICKER-03 | 范围夹具的已确认结束时间为 17:30 | 从结束输入框打开面板，经键盘修改结束时间，按 Esc | 面板关闭，焦点回到结束输入框，仍显示 17:30，没有提交草稿 | 已自动化 · [time-picker 测试](../tests/time-picker.spec.ts#L191) |
 | TIME-PICKER-04 | Playground 保持已有时间并打开「无边框」 | 对比开启前后的边线。打开面板，将小时改为 10，按 Esc 退出。再次选择 10 并确认 | 聚焦与打开时边线保持隐藏。草稿预览 10:30:15，按 Esc 回到 09:30:15，确认后才保留 10:30:15 | 已自动化 · [场景测试](../tests/playground-checklist.spec.ts#L352) |
+| TIME-PICKER-05 | 提醒时间使用默认格式 | 输入 `07:03:15` 后按 Enter，再尝试输入 `24:00:00`、`08:15` 和空值 | 完整合法的时间同步到时间列，确认前表单值不变。其余输入恢复为 `07:03:15` | 已自动化 · [单选测试](../tests/time-picker.spec.ts#L15) |
+| TIME-PICKER-06 | 工作时段精确到分钟 | 输入 `14:45`，按 Tab，再输入 `08:15` 后按 Enter。关闭「允许手动输入」后操作时间面板 | 按 `08:15 至 14:45` 一次提交。关闭开关后输入框只读，仍能通过面板确认时间 | 已自动化 · [范围测试](../tests/time-picker.spec.ts#L44)、[只读测试](../tests/time-picker.spec.ts#L75) |
+| TIME-PICKER-07 | 允许手动录入 | 提醒时间键入 `093015`，工作时段起止框分别粘贴 `1745` 和 `0930` | 确认前分别显示 `09:30:15`、`17:45` 和 `09:30`，额外的秒数不能提交到分钟精度的字段 | 已自动化 · [秒精度测试](../tests/time-picker.spec.ts#L316)、[分钟精度测试](../tests/time-picker.spec.ts#L331) |
+| TIME-PICKER-08 | 已有时间，允许手动录入 | 点击输入框后直接输入新时间。在时间列里修改小时，按 Esc 后重新输入 | 聚焦时全选当前框的时间。Esc 恢复原值后可直接覆盖，关闭手动录入后不自动全选 | 已自动化 · [全选测试](../tests/time-picker.spec.ts#L359)、[回焦测试](../tests/time-picker.spec.ts#L388) |
+| TIME-PICKER-09 | 工作时段为 09:00 至 17:30 | 开始时间输入 `1830`，按 Enter，保留原结束时间，再按 Enter | 第一次 Enter 全选结束时间，表单值不变。第二次 Enter 才提交 `17:30 至 18:30` | 已自动化 · [时间范围测试](../tests/time-picker.spec.ts#L401) |
 
 ### YmTreeSelect 树选择器
 
@@ -469,7 +479,7 @@ Playground 路由 `/tree/`，浏览器夹具 `/tests/fixture/tree.html`。 [组�
 
 ## 跨组件流程与界面回归
 
-以上 146 条均有自动化断言。下表按业务和组件组合补充复验入口，不重复计入用例总数。浏览器测试使用模拟订单与本地附件。原生文件选择窗口、真机扫码与触控、屏幕阅读器和其他浏览器引擎需分别记录实测结果。
+以上 156 条均有自动化断言。下表按业务和组件组合补充复验入口，不重复计入用例总数。浏览器测试使用模拟订单与本地附件。原生文件选择窗口、真机扫码与触控、屏幕阅读器和其他浏览器引擎需分别记录实测结果。
 
 | 业务流程 | 验收要点 | 入口 |
 | --- | --- | --- |
@@ -479,12 +489,12 @@ Playground 路由 `/tree/`，浏览器夹具 `/tests/fixture/tree.html`。 [组�
 
 | 批次 | 复验范围 | 主要断言 |
 | --- | --- | --- |
-| 01 | 窄屏录入、附件与浮层 | [D01](../tests/form.spec.ts#L282)、[D02](../tests/upload.spec.ts#L186)、[D03](../tests/playground.spec.ts#L1424) |
+| 01 | 窄屏录入、附件与浮层 | [D01](../tests/form.spec.ts#L283)、[D02](../tests/upload.spec.ts#L186)、[D03](../tests/playground.spec.ts#L1424) |
 | 02 | 自动配色、预览、加载与日历 | [D07](../tests/theme.spec.ts#L22)、[D04](../tests/image.spec.ts#L173)、[D05](../tests/button.spec.ts#L94)、[D06](../tests/calendar.spec.ts#L250) |
 | 03 | 金额修正、仓库限制和失败状态 | [R19](../tests/input-number.spec.ts#L144)、[R22](../tests/select.spec.ts#L295)、[R40](../tests/progress.spec.ts#L211) |
 | 04 | 控件密度、对比度与选择标记 | [S01](../tests/playground.spec.ts#L1511)、[R02](../tests/playground.spec.ts#L1537)、[R13](../tests/playground.spec.ts#L1562)、[R20](../tests/playground.spec.ts#L1589)、[R31](../tests/playground.spec.ts#L1611) |
 | 05 | 折行、降列、导航与翻页 | [D08](../tests/space.spec.ts#L65)、[R04](../tests/playground.spec.ts#L1658)、[S07](../tests/playground.spec.ts#L1678)、[S20a](../tests/playground.spec.ts#L1708)、[R29](../tests/playground.spec.ts#L1724)、[R30](../tests/playground.spec.ts#L1750) |
-| 06 | 颜色、时间、评分与输入反馈 | [S14](../tests/color-picker.spec.ts#L272)、[R14a](../tests/color-picker.spec.ts#L296)、[R15](../tests/date-picker.spec.ts#L415)、[R18](../tests/playground.spec.ts#L1781)、[R21](../tests/rate.spec.ts#L135)、[R24](../tests/playground.spec.ts#L1814)、[R25](../tests/time-picker.spec.ts#L188) |
+| 06 | 颜色、时间、评分与输入反馈 | [S14](../tests/color-picker.spec.ts#L272)、[R14a](../tests/color-picker.spec.ts#L296)、[R15](../tests/date-picker.spec.ts#L532)、[R18](../tests/playground.spec.ts#L1781)、[R21](../tests/rate.spec.ts#L135)、[R24](../tests/playground.spec.ts#L1814)、[R25](../tests/time-picker.spec.ts#L292) |
 | 07 | 标签、选项卡、树和菜单焦点 | [R11](../tests/playground.spec.ts#L1838)、[R26](../tests/tree-select.spec.ts#L142)、[R33](../tests/playground.spec.ts#L1852)、[R33a](../tests/playground.spec.ts#L1852)、[R34](../tests/playground.spec.ts#L1900)、[S28](../tests/playground.spec.ts#L1926) |
 | 08 | 扫码、上传和异步反馈 | [R08](../tests/playground.spec.ts#L1954)、[R17](../tests/playground.spec.ts#L1984)、[R23](../tests/playground.spec.ts#L2011)、[R35](../tests/playground.spec.ts#L2038)、[R36](../tests/playground.spec.ts#L2082)、[R38](../tests/playground.spec.ts#L2111)、[S37](../tests/playground.spec.ts#L2151) |
 | 09 | 轮播暂停与卡片内容 | [R32](../tests/swiper.spec.ts#L218)、[R32a](../tests/playground.spec.ts#L2184) |

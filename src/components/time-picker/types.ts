@@ -17,6 +17,8 @@ export interface TimePickerProps<Mode extends TimePickerMode = TimePickerMode> e
   mode?: Mode
   /** 显示和提交时间时使用的精度。 */
   format?: TimePickerFormat
+  /** 是否允许手动录入时间，默认为 true。输入数字时按 format 自动补上冒号。 */
+  allowInput?: boolean
   /** 已确认的时间或起止时间，null 表示尚未选择。 */
   modelValue?: TimePickerValue<Mode> | null
   /** 非受控模式下的初始时间或起止时间。 */

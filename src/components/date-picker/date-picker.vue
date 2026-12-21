@@ -9,6 +9,7 @@ import { parseDate } from '../calendar/dates'
 import { calendarRangeKey, type CalendarRange } from '../calendar/range'
 import { YmIcon } from '../icon'
 import { YmInput } from '../input'
+import { pickerInputText, selectPickerText, usePickerInput } from '../picker-input'
 import { YmPopup } from '../popup'
 import pickerProps from './props'
 import RangeField from './range-field.vue'
@@ -40,15 +41,26 @@ type Endpoint = 'start' | 'end'
 const active = ref<Endpoint>('start')
 const anchor = ref<string | null>(null)
 const preview = ref<string | null>(null)
-const highlight = computed(() => anchor.value ? orderedRange(anchor.value, preview.value ?? anchor.value) : committedRange.value)
+const trigger = useTemplateRef<HTMLElement>('trigger')
+const dialog = useTemplateRef<HTMLElement>('dialog')
+const { open, typed, setVisible, handleInputKey, escape, dismissOnLeave } = usePickerInput(trigger, dialog, isRange, validDate, commitInput)
+const panelDate = computed(() => {
+  const date = typed.value?.[0]
+  return date && validDate(date) ? date : singleDate.value
+})
+const panelRange = computed(() => {
+  const draft = typed.value
+  if (!draft) return committedRange.value
+  const [first, last] = draft.filter(validDate)
+  return first ? orderedRange(first, last ?? first) : committedRange.value
+})
+const highlight = computed(() => anchor.value ? orderedRange(anchor.value, preview.value ?? anchor.value) : panelRange.value)
 const fields = computed(() => {
+  if (typed.value) return typed.value
   if (!anchor.value) return committedRange.value
   return active.value === 'end' ? [anchor.value, preview.value] : [preview.value, anchor.value]
 })
-const open = ref(false)
 const dialogId = `ym-date-picker-${useId()}`
-const trigger = useTemplateRef<HTMLElement>('trigger')
-const dialog = useTemplateRef<HTMLElement>('dialog')
 const calendar = useTemplateRef<{ focus(): void }>('calendar')
 const rangePanel = useTemplateRef<{ focus(endpoint: Endpoint): void }>('rangePanel')
 
@@ -58,6 +70,7 @@ function orderedRange(first: string, second: string): DateRangeValue {
 
 function resetDraft() {
   presetUnavailable.value = false
+  typed.value = undefined
   anchor.value = null
   preview.value = null
   active.value = 'start'
@@ -66,7 +79,7 @@ function resetDraft() {
 provide(calendarRangeKey, computed<CalendarRange | undefined>(() => isRange.value ? {
   selected(date) {
     if (anchor.value) return date === anchor.value
-    const dates = committedRange.value
+    const dates = panelRange.value
     return !!dates && dates[0] <= date && date <= dates[1]
   },
   position(date) {
@@ -81,7 +94,8 @@ provide(calendarRangeKey, computed<CalendarRange | undefined>(() => isRange.valu
   },
 } : undefined))
 
-function commit(next: string | DateRangeValue, close: () => void) {
+function commit(next: string | DateRangeValue, close?: () => void) {
+  typed.value = undefined
   const changed = typeof next === 'string' ? singleDate.value !== next
     : next[0] !== committedRange.value?.[0] || next[1] !== committedRange.value?.[1]
   if (changed) {
@@ -90,12 +104,19 @@ function commit(next: string | DateRangeValue, close: () => void) {
     emit('update:modelValue', result)
     emit('change', result)
   }
-  close()
+  close?.()
 }
 
 function select(date: string, close: () => void) {
   if (disabled.value) return
   presetUnavailable.value = false
+  if (isRange.value && typed.value) {
+    // 可以键入一端，再用日历选择另一端。
+    const [start, end] = typed.value
+    const candidates = active.value === 'start' ? [end, start] : [start, end]
+    anchor.value = candidates.find(validDate) ?? null
+    typed.value = undefined
+  }
   if (isRange.value && !anchor.value) {
     anchor.value = date
     active.value = active.value === 'start' ? 'end' : 'start'
@@ -104,13 +125,13 @@ function select(date: string, close: () => void) {
   commit(isRange.value && anchor.value ? orderedRange(anchor.value, date) : date, close)
 }
 
+function validDate(value: string) {
+  const date = typeof value === 'string' && parseDate(value)
+  return !!date && !props.disabledDate?.(date)
+}
+
 function validRange(range: Readonly<DateRangeValue>) {
-  if (!Array.isArray(range) || range.length !== 2) return false
-  for (const value of range) {
-    const date = typeof value === 'string' && parseDate(value)
-    if (!date || props.disabledDate?.(date)) return false
-  }
-  return true
+  return Array.isArray(range) && range.length === 2 && validDate(range[0]) && validDate(range[1])
 }
 
 function selectPreset(preset: DateRangePresets[string], close: () => void) {
@@ -123,39 +144,51 @@ function selectPreset(preset: DateRangePresets[string], close: () => void) {
   commit(orderedRange(...range), close)
 }
 
-function activateRange(endpoint: Endpoint, keyboard: boolean) {
-  if (!open.value || active.value !== endpoint) {
+function edit(endpoint: Endpoint, event: Event) {
+  if (disabled.value || !props.allowInput) return
+  typed.value ??= [fields.value?.[0] ?? '', fields.value?.[1] ?? '']
+  typed.value[endpoint === 'start' ? 0 : 1] = pickerInputText(event, 'YYYY-MM-DD')
+  anchor.value = preview.value = null
+  presetUnavailable.value = false
+  active.value = endpoint
+  open.value = true
+}
+
+function commitInput(draft: DateRangeValue) {
+  if (disabled.value || !props.allowInput) return
+  if (isRange.value) {
+    if (validRange(draft)) commit(orderedRange(...draft))
+  } else if (validDate(draft[0])) commit(draft[0])
+}
+
+function activate(endpoint: Endpoint, event?: KeyboardEvent) {
+  if (disabled.value || (event && handleInputKey(event, endpoint === 'end') !== 'panel')) return
+  if (!isRange.value) {
+    open.value = true
+    nextTick(() => calendar.value?.focus())
+    return
+  }
+  if (typed.value) {
+    active.value = endpoint
+  } else if (!open.value || active.value !== endpoint) {
     resetDraft()
     active.value = endpoint
     if (endpoint === 'end' && committedRange.value) {
       const [first, last] = committedRange.value
-      const date = parseDate(first)
-      if (date && !props.disabledDate?.(date)) {
+      if (validDate(first)) {
         anchor.value = first
         preview.value = last
       }
     }
   }
   open.value = true
-  if (keyboard) nextTick(() => rangePanel.value?.focus(endpoint))
-}
-
-function openFromKeyboard(event: KeyboardEvent) {
-  if (disabled.value || !['ArrowDown', 'Enter', ' '].includes(event.key)) return
-  event.preventDefault()
-  open.value = true
-  nextTick(() => calendar.value?.focus())
-}
-
-function dismissOnLeave(event: FocusEvent) {
-  const next = event.relatedTarget
-  if (next instanceof Node && !trigger.value?.contains(next) && !dialog.value?.contains(next)) open.value = false
+  if (event) nextTick(() => rangePanel.value?.focus(endpoint))
 }
 
 watch(disabled, disabled => { if (disabled) open.value = false })
-watch(isRange, () => { open.value = false })
+watch([isRange, () => props.allowInput], () => { open.value = false })
 watch(open, visible => { if (!visible) resetDraft() })
-watch([() => committedRange.value?.[0], () => committedRange.value?.[1]], resetDraft)
+watch([singleDate, () => committedRange.value?.[0], () => committedRange.value?.[1]], resetDraft)
 watch(() => {
   const date = parseDate(anchor.value)
   return date && props.disabledDate?.(date)
@@ -180,36 +213,39 @@ watch([trigger, () => props.form, isRange], ([element], _, onCleanup) => {
 
 <template>
   <YmPopup class="ym-date-picker" :class="props.class" :data-mode="props.mode" :style="props.style" placement="bottom-left" v-bind="props.popupProps"
-    v-model:visible="open" trigger="click" :disabled="disabled" :size="props.size"
+    :visible="open" @update:visible="setVisible" :trigger="typed ? 'manual' : 'click'" :disabled="disabled" :size="props.size"
     :overlay-class-name="['ym-date-picker__panel', props.popupProps?.overlayClassName]">
     <template #default>
-      <span ref="trigger" class="ym-date-picker__trigger" :data-open="open || undefined" @focusout="dismissOnLeave">
-        <RangeField v-if="isRange" v-bind="$attrs" :start-value="fields?.[0]" :end-value="fields?.[1]"
-          :form-value="committedRange?.join(' 至 ') ?? ''" :active="active" :open="open" :dialog-id="dialogId"
+      <span ref="trigger" class="ym-date-picker__trigger" :data-open="open || undefined"
+        @focusin="selectPickerText" @focusout="dismissOnLeave" @keydown.esc="escape">
+        <RangeField v-if="isRange" v-bind="$attrs" :values="fields" :committed="committedRange"
+          :active="active" :open="open" :dialog-id="dialogId" @focus-field="typed && (active = $event)"
           :placeholder="props.placeholder" :borderless="props.borderless" :disabled="nativeDisabled" :readonly="readOnly"
-          :name="props.name" :form="props.form" @activate="activateRange" />
+          :form="props.form" :allow-input="props.allowInput" @edit="edit" @activate="activate" />
         <template v-else>
-          <YmInput v-bind="$attrs" class="ym-date-picker__field" type="text" role="combobox" readonly
-            :model-value="singleDate ?? ''" :placeholder="props.placeholder ?? '请选择日期'"
+          <YmInput v-bind="$attrs" class="ym-date-picker__field" type="text" role="combobox" :readonly="readOnly || !props.allowInput"
+            :model-value="typed?.[0] ?? singleDate ?? ''" :placeholder="props.placeholder ?? '请选择日期'"
             :borderless="props.borderless" :disabled="nativeDisabled"
-            :name="props.name" :form="props.form" aria-haspopup="dialog" :aria-expanded="open"
-            :aria-controls="open ? dialogId : undefined" @keydown="openFromKeyboard" />
+            :form="props.form" aria-haspopup="dialog" :aria-expanded="open" :aria-controls="open ? dialogId : undefined"
+            @change="(_, { e }) => edit('start', e)" @keydown="activate('start', $event)" />
           <span class="ym-date-picker__suffix"><YmIcon name="calendar" /></span>
         </template>
+        <input v-if="props.name" type="hidden" :name="props.name" :form="props.form" :disabled="nativeDisabled"
+          :value="isRange ? committedRange?.join(' 至 ') ?? '' : singleDate ?? ''" />
       </span>
     </template>
     <template #content="{ close }">
-      <div ref="dialog" :id="dialogId" role="dialog" :class="{ 'ym-date-picker__range-panel': isRange }"
-        :aria-label="isRange ? '选择日期范围' : '选择日期'" @focusout="dismissOnLeave">
+      <div ref="dialog" :id="dialogId" role="dialog" tabindex="-1" :class="{ 'ym-date-picker__range-panel': isRange }"
+        :aria-label="isRange ? '选择日期范围' : '选择日期'" @focusout="dismissOnLeave" @keydown.esc="escape">
         <div v-if="isRange" class="ym-date-picker__summary" aria-hidden="true">
-          <span :data-active="active === 'start' || undefined">开始 {{ fields?.[0] ?? '待选择' }}</span>
-          <span :data-active="active === 'end' || undefined">结束 {{ fields?.[1] ?? '待选择' }}</span>
+          <span :data-active="active === 'start' || undefined">开始 {{ fields?.[0] || '待选择' }}</span>
+          <span :data-active="active === 'end' || undefined">结束 {{ fields?.[1] || '待选择' }}</span>
         </div>
-        <RangePanel v-if="isRange" ref="rangePanel" :value="committedRange" :show-lunar="props.showLunar" :show-holiday="props.showHoliday"
+        <RangePanel v-if="isRange" ref="rangePanel" :value="panelRange" :show-lunar="props.showLunar" :show-holiday="props.showHoliday"
           :first-day-of-week="props.firstDayOfWeek" :disabled-date="props.disabledDate" @select="select($event, close)">
           <template v-if="$slots.cell" #cell="cell"><slot name="cell" v-bind="cell" /></template>
         </RangePanel>
-        <YmCalendar v-else ref="calendar" theme="card" :model-value="singleDate" :show-lunar="props.showLunar" :show-holiday="props.showHoliday"
+        <YmCalendar v-else ref="calendar" theme="card" :model-value="panelDate" :show-lunar="props.showLunar" :show-holiday="props.showHoliday"
           :first-day-of-week="props.firstDayOfWeek" :disabled-date="props.disabledDate" @select="select($event, close)">
           <template v-if="$slots.cell" #cell="cell"><slot name="cell" v-bind="cell" /></template>
         </YmCalendar>

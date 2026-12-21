@@ -1,14 +1,14 @@
 <script setup lang="ts" vapor>
 import { computed, useAttrs, useTemplateRef } from 'vue'
 import { YmIcon } from '../icon'
+import type { DateRangeValue } from './types'
 
 type Endpoint = 'start' | 'end'
 
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{
-  startValue?: string | null
-  endValue?: string | null
-  formValue: string
+  values: (string | null)[] | null
+  committed: DateRangeValue | null
   active: Endpoint
   open: boolean
   dialogId: string
@@ -16,29 +16,28 @@ const props = defineProps<{
   borderless?: boolean
   disabled?: boolean
   readonly?: boolean
-  name?: string
+  allowInput: boolean
   form?: string
   id?: string
   tabindex?: string | number
 }>()
-const emit = defineEmits<{ activate: [endpoint: Endpoint, keyboard: boolean] }>()
+const emit = defineEmits<{
+  focusField: [endpoint: Endpoint]
+  activate: [endpoint: Endpoint, event?: KeyboardEvent]
+  edit: [endpoint: Endpoint, event: Event]
+}>()
 const attrs = useAttrs()
 const describedBy = computed(() => typeof attrs['aria-describedby'] === 'string' ? attrs['aria-describedby'] : undefined)
-const start = useTemplateRef<HTMLInputElement>('start')
-const end = useTemplateRef<HTMLInputElement>('end')
+const endpoints = ['start', 'end'] as const
+const inputs = useTemplateRef<HTMLInputElement[]>('inputs')
 
 function click(event: MouseEvent) {
-  if (props.disabled || props.readonly) return
-  const endpoint = event.target === start.value ? 'start' : event.target === end.value ? 'end' : props.active
-  const input = endpoint === 'start' ? start.value : end.value
-  input?.focus()
-  emit('activate', endpoint, false)
-}
-
-function keydown(event: KeyboardEvent, endpoint: Endpoint) {
-  if (props.disabled || props.readonly || !['ArrowDown', 'Enter', ' '].includes(event.key)) return
-  event.preventDefault()
-  emit('activate', endpoint, true)
+  if (props.disabled || props.readonly || !inputs.value) return
+  const [start, end] = inputs.value
+  const endpoint = event.target === start ? 'start' : event.target === end ? 'end' : props.active
+  const input = endpoint === 'start' ? start : end
+  input.focus()
+  emit('activate', endpoint)
 }
 </script>
 
@@ -46,20 +45,17 @@ function keydown(event: KeyboardEvent, endpoint: Endpoint) {
   <span aria-label="日期范围" v-bind="$attrs" class="ym-input ym-date-picker__range-field" role="group"
     :data-open="props.open || undefined" :data-disabled="props.disabled || undefined"
     :data-borderless="props.borderless || undefined" @click.stop="click">
-    <input ref="start" :id="props.id" class="ym-input__control" role="combobox" type="text" readonly
-      aria-label="开始日期" aria-haspopup="dialog" :aria-describedby="describedBy"
-      :aria-expanded="props.open" :aria-controls="props.open ? props.dialogId : undefined"
-      :data-active="props.open && props.active === 'start' || undefined" :value.attr="props.startValue ?? ''"
-      :placeholder="props.placeholder ?? '请选择日期'" :tabindex="props.tabindex" :form="props.form" :disabled="props.disabled"
-      @keydown="keydown($event, 'start')" />
-    <span class="ym-date-picker__separator" aria-hidden="true">–</span>
-    <input ref="end" class="ym-input__control" role="combobox" type="text" readonly
-      aria-label="结束日期" aria-haspopup="dialog" :aria-describedby="describedBy"
-      :aria-expanded="props.open" :aria-controls="props.open ? props.dialogId : undefined"
-      :data-active="props.open && props.active === 'end' || undefined" :value.attr="props.endValue ?? ''"
-      :placeholder="props.placeholder ?? '请选择日期'" :tabindex="props.tabindex" :form="props.form" :disabled="props.disabled"
-      @keydown="keydown($event, 'end')" />
+    <template v-for="(endpoint, side) in endpoints" :key="endpoint">
+      <span v-if="side === 1" class="ym-date-picker__separator" aria-hidden="true">–</span>
+      <input ref="inputs" :id="side === 0 ? props.id : undefined" class="ym-input__control" role="combobox" type="text"
+        :readonly="props.readonly || !props.allowInput" :aria-label="side === 0 ? '开始日期' : '结束日期'"
+        aria-haspopup="dialog" :aria-describedby="describedBy" :aria-expanded="props.open" :aria-controls="props.open ? props.dialogId : undefined"
+        :data-active="props.open && props.active === endpoint || undefined"
+        v-bind="{ defaultValue: props.committed?.[side] ?? '' }" :value="props.values?.[side] ?? ''"
+        :placeholder="props.placeholder ?? '请选择日期'" :tabindex="props.tabindex" :form="props.form" :disabled="props.disabled"
+        @focus="emit('focusField', endpoint)" @keydown="emit('activate', endpoint, $event)"
+        @input="emit('edit', endpoint, $event)" />
+    </template>
     <YmIcon name="calendar" />
-    <input v-if="props.name" type="hidden" :name="props.name" :form="props.form" :disabled="props.disabled" :value="props.formValue" />
   </span>
 </template>
