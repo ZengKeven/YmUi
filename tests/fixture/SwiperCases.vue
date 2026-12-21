@@ -14,6 +14,8 @@ const updates = ref<number[]>([])
 const changes = ref<string[]>([])
 const accept = ref(false)
 const controlled = ref(0)
+const controlledTimer = ref(false)
+const mounted = ref(true)
 const requests = ref<number[]>([])
 const automatic = ref(false)
 const autoplayChanges = ref<string[]>([])
@@ -64,7 +66,12 @@ function request(next: number) {
     <output id="changes">{{ JSON.stringify(changes) }}</output>
     <label><input v-model="accept" type="checkbox" /> 接受切换请求</label>
     <button @click="controlled = 2">外部定位末项</button>
-    <YmSwiper id="controlled" :current="controlled" :autoplay="false" :duration="0" @update:current="request">
+    <button @click="controlled = -1">负下标</button>
+    <button @click="controlled = Number.NaN">非法下标</button>
+    <button @click="controlled = 99">越界下标</button>
+    <label><input v-model="controlledTimer" type="checkbox" /> 受控计时</label>
+    <button @click="mounted = false">卸载受控轮播</button>
+    <YmSwiper v-if="mounted" id="controlled" :current="controlled" :autoplay="controlledTimer" :duration="0" @update:current="request">
       <YmSwiperItem>草稿</YmSwiperItem><YmSwiperItem>提交</YmSwiperItem><YmSwiperItem>归档</YmSwiperItem>
     </YmSwiper>
     <output id="requests">{{ JSON.stringify(requests) }}</output>

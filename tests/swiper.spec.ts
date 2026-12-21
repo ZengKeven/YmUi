@@ -53,6 +53,51 @@ test('controlled navigation can be declined, accepted or changed entirely by its
   await expect(activeSlide(custom)).toHaveText('三')
 })
 
+test('out-of-bounds and non-finite owner values are clamped without emitting requests', async ({ page }) => {
+  await page.goto(fixture)
+  const slide = activeSlide(page.locator('#controlled'))
+  for (const [button, text] of [['越界下标', '归档'], ['负下标', '草稿'], ['外部定位末项', '归档'], ['非法下标', '草稿']]) {
+    await page.getByRole('button', { name: button }).click()
+    await expect(slide).toHaveText(text)
+  }
+  await expect(page.locator('#requests')).toHaveText('[]')
+})
+
+test('autoplay waits a full interval after a refused request and stops on unmount', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
+  await page.goto(fixture)
+  await page.clock.pauseAt(new Date('2026-01-01T12:01:00Z'))
+  const requests = page.locator('#requests')
+  const active = activeSlide(page.locator('#controlled'))
+  await page.getByRole('checkbox', { name: '受控计时' }).check()
+  await page.mouse.move(0, 0)
+  await page.clock.runFor(5000)
+  await expect(requests).toHaveText('[1]')
+  await page.clock.runFor(4999)
+  await expect(requests).toHaveText('[1]')
+  await page.clock.runFor(1)
+  await expect(requests).toHaveText('[1,1]')
+  await expect(active).toHaveText('草稿')
+  await page.getByRole('checkbox', { name: '接受切换请求' }).check()
+  await page.mouse.move(0, 0)
+  await page.clock.runFor(5000)
+  await expect(active).toHaveText('提交')
+  await page.clock.runFor(5000)
+  await expect(active).toHaveText('归档')
+  await expect(requests).toHaveText('[1,1,1,2]')
+  await page.getByRole('button', { name: '卸载受控轮播' }).click()
+  await expect(active).toHaveCount(0)
+  await page.clock.runFor(15000)
+  await expect(requests).toHaveText('[1,1,1,2]')
+})
+
+test('a swiper item without a parent explains the required container', async ({ page }) => {
+  const error = page.waitForEvent('pageerror')
+  await page.goto('/tests/fixture/isolated-child.html?child=swiper')
+  expect((await error).message).toContain('YmSwiperItem 需要放在 YmSwiper 内。')
+})
+
 test('indicators and bounds follow keyed reordering, deletion and repopulation', async ({ page }) => {
   await page.goto(fixture)
   const region = page.locator('#basic')
@@ -64,6 +109,9 @@ test('indicators and bounds follow keyed reordering, deletion and repopulation',
   await expect(next(region)).toBeDisabled()
   await page.getByRole('button', { name: '只留一项' }).click()
   await expect(activeSlide(region)).toContainText('结算')
+  expect(await region.evaluate(el => el.dispatchEvent(new KeyboardEvent('keydown', {
+    key: 'ArrowRight', bubbles: true, cancelable: true,
+  })))).toBe(true)
   await page.getByRole('button', { name: '清空轮播' }).click()
   await expect(region.locator('.ym-swiper__item')).toHaveCount(0)
   await page.getByRole('button', { name: '补充两项' }).click()
