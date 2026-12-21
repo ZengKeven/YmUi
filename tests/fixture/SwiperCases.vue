@@ -17,6 +17,10 @@ const controlled = ref(0)
 const controlledTimer = ref(false)
 const mounted = ref(true)
 const requests = ref<number[]>([])
+const controlledChanges = ref<string[]>([])
+const onChange: NonNullable<SwiperProps['onChange']> = (index, context) => {
+  controlledChanges.value.push(index + ':' + context.source)
+}
 const automatic = ref(false)
 const autoplayChanges = ref<string[]>([])
 const size = ref<ControlSize>('medium')
@@ -71,10 +75,11 @@ function request(next: number) {
     <button @click="controlled = 99">越界下标</button>
     <label><input v-model="controlledTimer" type="checkbox" /> 受控计时</label>
     <button @click="mounted = false">卸载受控轮播</button>
-    <YmSwiper v-if="mounted" id="controlled" :current="controlled" :autoplay="controlledTimer" :duration="0" @update:current="request">
+    <YmSwiper v-if="mounted" id="controlled" :current="controlled" :autoplay="controlledTimer" :duration="0" @update:current="request" :onChange="onChange">
       <YmSwiperItem>草稿</YmSwiperItem><YmSwiperItem>提交</YmSwiperItem><YmSwiperItem>归档</YmSwiperItem>
     </YmSwiper>
     <output id="requests">{{ JSON.stringify(requests) }}</output>
+    <output id="controlled-changes">{{ JSON.stringify(controlledChanges) }}</output>
     <YmSwiper id="custom" :default-current="1" :autoplay="false" :duration="0">
       <YmSwiperItem>一</YmSwiperItem><YmSwiperItem>二</YmSwiperItem><YmSwiperItem>三</YmSwiperItem>
       <template #navigation="{ current, total, prev, goTo }">

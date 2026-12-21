@@ -37,6 +37,4 @@ export default {
   navigation: { type: [Object, Boolean] as PropType<SwiperProps['navigation']>, default: undefined },
   /** 导航按钮及指示器的尺寸。 */
   size: buttonProps.size,
-  /** 请求切换时触发。 */
-  onChange: Function as PropType<SwiperProps['onChange']>,
 } satisfies ComponentObjectPropsOptions<SwiperProps>

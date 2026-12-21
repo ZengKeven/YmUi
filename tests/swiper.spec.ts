@@ -44,6 +44,7 @@ test('controlled navigation can be declined, accepted or changed entirely by its
   await expect(activeSlide(region)).toHaveText('提交')
   await page.getByRole('button', { name: '外部定位末项' }).click()
   await expect(activeSlide(region)).toHaveText('归档')
+  await expect(page.locator('#controlled-changes')).toHaveText('["1:click","1:click"]')
   await expect(page.locator('#requests')).toHaveText('[1,1]')
   const custom = page.locator('#custom')
   await expect(custom.getByText('当前位置 2 / 3')).toBeVisible()

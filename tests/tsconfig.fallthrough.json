@@ -1,5 +1,14 @@
 {
   "extends": "../tsconfig.json",
+  "compilerOptions": { "jsx": "preserve", "jsxImportSource": "vue" },
   "vueCompilerOptions": { "checkUnknownProps": false },
-  "include": ["../playground/examples/button.demo.vue", "types/date-picker.vue", "types/time-picker.vue", "types/select.vue", "types/dropdown.vue"]
+  "include": [
+    "../playground/examples/button.demo.vue",
+    "types/date-picker.vue",
+    "types/time-picker.vue",
+    "types/select.vue",
+    "types/dropdown.vue",
+    "types/events.vue",
+    "types/event-props.tsx"
+  ]
 }

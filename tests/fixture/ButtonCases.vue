@@ -50,7 +50,7 @@ function record(event: MouseEvent) {
   <label><input v-model="fullscreen" type="checkbox" /> fullscreen</label>
   <button id="switch-mode" @click="mode = mode === 'dark' ? 'light' : 'dark'">mode</button>
   <form id="external" @submit.prevent="submits++"><input aria-label="name" value="initial" /></form>
-  <div @click="bubbles++">
+  <div @click="bubbles++" @auxclick="bubbles++">
     <YmButton id="submit" class="from-parent" data-source="fixture" type="submit" form="external"
       :loading="busy" :disabled="disabled" :onClick="record">Submit</YmButton>
     <YmButton id="reset" type="reset" form="external">Reset</YmButton>

@@ -48,7 +48,9 @@ category: 导航组件
 | 名称 | 参数 | 触发时机 |
 | --- | --- | --- |
 | update:current | `index: number` | 自动播放或手动切换请求新的下标时触发，可同步受控值。 |
-| change | `index: number, context: { source: SwiperChangeSource }` | 请求切换时触发。`source` 指明来源，支持 `autoplay`、`click`、`hover`、`keyboard` 和 `touch`。 |
+| change | `index: number, context: { source: SwiperChangeSource }` | 请求切换时触发。`source` 指明来源，支持 `autoplay`、`click`、`hover`、`keyboard` 和 `touch`。也可使用 `onChange` 传入同一监听器。 |
+
+受控模式下，父组件不更新 `current` 时轮播停留在原项。若自动播放仍开启，会在完整间隔后再次请求切换。
 
 ## 插槽
 

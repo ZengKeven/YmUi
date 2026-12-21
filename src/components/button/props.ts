@@ -6,9 +6,7 @@ export default {
   /** 是否占满容器宽度。 */
   block: Boolean,
   /** 按钮正文，默认插槽优先。 */
-  content: {
-    type: String as PropType<ButtonProps['content']>,
-  },
+  content: String,
   /** 是否禁用按钮。 */
   disabled: {
     type: Boolean,
@@ -61,6 +59,4 @@ export default {
     default: 'base',
     validator: (value: string) => ['base', 'outline', 'dashed', 'text'].includes(value),
   },
-  /** 点击时触发，接收原生鼠标事件。 */
-  onClick: Function as PropType<ButtonProps['onClick']>,
 } satisfies ComponentObjectPropsOptions<ButtonProps>

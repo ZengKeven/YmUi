@@ -46,6 +46,27 @@ test('a disabled link blocks navigation and bubbling, and an explicit tag wins o
   await expect(page.locator('#events')).toHaveText('3/0/3')
 })
 
+test('disabled and loading links block Enter, clicks and auxiliary activation without bubbling', async ({ page }) => {
+  await page.goto('/tests/fixture/')
+  const link = page.locator('#link')
+  for (const state of ['disabled', 'busy']) {
+    const toggle = page.getByLabel(state, { exact: true })
+    await toggle.check()
+    await link.press('Enter')
+    for (const [type, button] of [['click', 0], ['auxclick', 1]] as const) {
+      const allowed = await link.evaluate((el, [type, button]) =>
+        el.dispatchEvent(new MouseEvent(type, { button, bubbles: true, cancelable: true })), [type, button] as const)
+      expect(allowed).toBe(false)
+    }
+    await expect(page).not.toHaveURL(/#destination$/)
+    await expect(page.locator('#events')).toHaveText('0/0/0')
+    await toggle.uncheck()
+  }
+  await link.press('Enter')
+  await expect(page).toHaveURL(/#destination$/)
+  await expect(page.locator('#events')).toHaveText('1/0/1')
+})
+
 test('the default slot falls back to the content string, including with icons and loading', async ({ page }) => {
   await page.goto('/tests/fixture/')
   const plain = page.locator('#prop-label')
