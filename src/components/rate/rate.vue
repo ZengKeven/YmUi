@@ -3,6 +3,7 @@
 import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
 import { computed, ref, watch } from 'vue'
+import { isControlSize } from '../config-provider/size'
 import { YmIcon } from '../icon'
 import rateProps from './props'
 
@@ -34,7 +35,7 @@ const text = computed(() => {
 })
 const iconSize = computed(() => {
   const size = props.size
-  if (size == null || ['extra-small', 'small', 'medium', 'large'].includes(String(size))) return undefined
+  if (size == null || isControlSize(size)) return undefined
   return Number.isFinite(Number(size)) ? `${Number(size)}px` : size
 })
 const layers = ['empty', 'fill'] as const

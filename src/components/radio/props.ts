@@ -1,12 +1,9 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
+import { controlSizeProp } from '../config-provider/size'
 import buttonProps from '../button/props'
 import type { RadioGroupProps, RadioProps } from './types'
 
 const valueProp = { type: [String, Number, Boolean] as PropType<RadioProps['value']>, default: undefined }
-const sizeProp = {
-  type: String as PropType<RadioProps['size']>,
-  validator: (value: string) => ['extra-small', 'small', 'medium', 'large'].includes(value),
-}
 
 export default {
   /** 单项的语义色，默认继承分组。 */
@@ -24,7 +21,7 @@ export default {
   /** 独立使用时的表单字段名。 */
   name: String,
   /** 单项尺寸，默认继承。 */
-  size: sizeProp,
+  size: controlSizeProp,
 } satisfies ComponentObjectPropsOptions<RadioProps>
 
 export const radioGroupProps = {
@@ -46,5 +43,5 @@ export const radioGroupProps = {
     validator: (value: string) => ['horizontal', 'vertical'].includes(value),
   },
   /** 分组尺寸，默认继承。 */
-  size: sizeProp,
+  size: controlSizeProp,
 } satisfies ComponentObjectPropsOptions<RadioGroupProps>

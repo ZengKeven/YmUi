@@ -1,4 +1,5 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
+import { isControlSize } from '../config-provider/size'
 import type { QRCodeProps } from './types'
 
 export default {
@@ -10,7 +11,7 @@ export default {
   /** 四档预设尺寸或大于零的像素边长。 */
   size: { type: [Number, String] as PropType<QRCodeProps['size']>,
     validator: (value: number | string) => typeof value === 'number' ? Number.isFinite(value) && value > 0
-      : ['extra-small', 'small', 'medium', 'large'].includes(value) },
+      : isControlSize(value) },
   /** 二维码的纠错等级。 */
   level: { type: String as PropType<QRCodeProps['level']>, default: 'M',
     validator: (value: string) => ['L', 'M', 'Q', 'H'].includes(value) },

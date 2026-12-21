@@ -1,11 +1,7 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
+import { controlSizeProp } from '../config-provider/size'
 import buttonProps from '../button/props'
 import type { CheckboxGroupProps, CheckboxProps } from './types'
-
-const sizeProp = {
-  type: String as PropType<CheckboxProps['size']>,
-  validator: (value: string) => ['extra-small', 'small', 'medium', 'large'].includes(value),
-}
 
 export default {
   /** 单项的语义色，默认继承分组。 */
@@ -25,7 +21,7 @@ export default {
   /** 表单字段名。 */
   name: String,
   /** 单项尺寸，默认继承。 */
-  size: sizeProp,
+  size: controlSizeProp,
 } satisfies ComponentObjectPropsOptions<CheckboxProps>
 
 export const checkboxGroupProps = {
@@ -42,5 +38,5 @@ export const checkboxGroupProps = {
   /** 组内共用的表单字段名。 */
   name: String,
   /** 分组尺寸，默认继承。 */
-  size: sizeProp,
+  size: controlSizeProp,
 } satisfies ComponentObjectPropsOptions<CheckboxGroupProps>

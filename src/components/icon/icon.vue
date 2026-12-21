@@ -1,6 +1,7 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
 import { computed } from 'vue'
+import { isControlSize } from '../config-provider/size'
 import { iconPaths, type IconDrawing } from './icons'
 import iconProps from './props'
 
@@ -14,7 +15,7 @@ const fill = computed(() => typeof drawing.value === 'object' ? drawing.value.fi
 const customSize = computed(() => {
   const size = props.size
   if (typeof size === 'number') return `${size}px`
-  if (size && ['extra-small', 'small', 'medium', 'large'].includes(size)) return undefined
+  if (isControlSize(size)) return undefined
   return size
 })
 </script>

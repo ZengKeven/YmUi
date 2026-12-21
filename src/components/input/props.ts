@@ -1,4 +1,5 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
+import { controlSizeProp } from '../config-provider/size'
 import type { InputProps } from './types'
 
 export default {
@@ -39,8 +40,5 @@ export default {
   /** 是否只读。 */
   readonly: { type: Boolean, default: undefined },
   /** 输入框尺寸，默认继承。 */
-  size: {
-    type: String as PropType<InputProps['size']>,
-    validator: (size: string) => ['extra-small', 'small', 'medium', 'large'].includes(size),
-  },
+  size: controlSizeProp,
 } satisfies ComponentObjectPropsOptions<InputProps>

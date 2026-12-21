@@ -1,4 +1,5 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
+import { controlSizeProp } from '../config-provider/size'
 import type { PaginationProps } from './types'
 
 export default {
@@ -16,8 +17,5 @@ export default {
   /** 是否禁用分页控件。 */
   disabled: Boolean,
   /** 控件尺寸，默认继承全局配置。 */
-  size: {
-    type: String as PropType<PaginationProps['size']>,
-    validator: (value: string) => ['extra-small', 'small', 'medium', 'large'].includes(value),
-  },
+  size: controlSizeProp,
 } satisfies ComponentObjectPropsOptions<PaginationProps>

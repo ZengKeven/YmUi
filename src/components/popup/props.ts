@@ -1,4 +1,5 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
+import { controlSizeProp } from '../config-provider/size'
 import type { PopupProps } from './types'
 
 export default {
@@ -23,10 +24,7 @@ export default {
   /** 是否禁用浮层。 */
   disabled: Boolean,
   /** 组件尺寸，省略时继承。 */
-  size: {
-    type: String as PropType<PopupProps['size']>,
-    validator: (value: string) => ['extra-small', 'small', 'medium', 'large'].includes(value),
-  },
+  size: controlSizeProp,
   /** 自定义面板样式类。 */
   overlayClassName: [String, Array, Object] as PropType<PopupProps['overlayClassName']>,
   /** 自定义面板样式。 */

@@ -5,6 +5,36 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/tests/fixture/theme.html')
 })
 
+test('all control sizes override an inherited size, including an explicit medium', async ({ page }) => {
+  const classes = [
+    'theme', 'badge__mark', 'button', 'calendar', 'checkbox', 'checkbox-group', 'color-picker__panel',
+    'descriptions', 'form', 'input', 'menu', 'pagination', 'popup', 'progress', 'radio', 'radio-group',
+    'rate', 'steps', 'switch', 'tabs', 'tag', 'textarea',
+  ]
+  const sizes = await page.evaluate(names => {
+    const height = (el: Element) => getComputedStyle(el).getPropertyValue('--ym-control-height').trim()
+    const parent = document.createElement('div')
+    parent.className = 'ym-theme'
+    document.body.append(parent)
+    const item = document.createElement('div')
+    parent.append(item)
+    const rows = names.map(name => {
+      item.className = 'ym-' + name
+      return ['extra-small', 'small', 'medium', 'large'].map(size => {
+        parent.dataset.size = size === 'large' ? 'small' : 'large'
+        item.dataset.size = size
+        return height(item)
+      })
+    })
+    item.className = 'unrelated'
+    item.dataset.size = 'medium'
+    return { root: height(document.documentElement), rows, inherited: height(item) }
+  }, classes)
+  expect(sizes.root).toBe('2rem')
+  expect(sizes.inherited).toBe('1.5rem')
+  expect(sizes.rows).toEqual(classes.map(() => ['1.25rem', '1.5rem', '2rem', '2.5rem']))
+})
+
 async function checkTheme(page: Page, panel: Locator) {
   for (const colorScheme of ['light', 'dark', 'light'] as const) {
     await page.emulateMedia({ colorScheme })

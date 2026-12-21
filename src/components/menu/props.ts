@@ -1,4 +1,5 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
+import { controlSizeProp } from '../config-provider/size'
 import type { MenuProps } from './types'
 
 export default {
@@ -11,8 +12,5 @@ export default {
   /** 展开模式中打开的一级组标识。 */
   expanded: { type: Array as PropType<NonNullable<MenuProps['expanded']>>, default: () => [] },
   /** 菜单行的尺寸，省略时继承 ConfigProvider。 */
-  size: {
-    type: String as PropType<MenuProps['size']>,
-    validator: (value: string) => ['extra-small', 'small', 'medium', 'large'].includes(value),
-  },
+  size: controlSizeProp,
 } satisfies ComponentObjectPropsOptions<MenuProps>

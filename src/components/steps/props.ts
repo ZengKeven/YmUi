@@ -1,4 +1,5 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
+import { controlSizeProp } from '../config-provider/size'
 import type { StepsProps } from './types'
 
 export default {
@@ -29,8 +30,5 @@ export default {
     validator: (value: string) => ['default', 'dot'].includes(value),
   },
   /** 步骤标记和文字的尺寸，默认继承全局配置。 */
-  size: {
-    type: String as PropType<StepsProps['size']>,
-    validator: (value: string) => ['extra-small', 'small', 'medium', 'large'].includes(value),
-  },
+  size: controlSizeProp,
 } satisfies ComponentObjectPropsOptions<StepsProps>

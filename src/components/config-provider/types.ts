@@ -1,7 +1,9 @@
 import type { HTMLAttributes } from 'vue'
+import type { ControlSize } from './size'
+
+export type { ControlSize } from './size'
 
 export type ThemeMode = 'light' | 'dark' | 'auto'
-export type ControlSize = 'extra-small' | 'small' | 'medium' | 'large'
 
 export interface ThemeColors {
   primary?: string

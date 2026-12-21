@@ -1,4 +1,5 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
+import { controlSizeProp } from '../config-provider/size'
 import type { ButtonProps } from './type'
 
 export default {
@@ -35,10 +36,7 @@ export default {
     validator: (value: string) => ['rectangle', 'square', 'round', 'circle'].includes(value),
   },
   /** 按钮尺寸，默认继承全局配置。 */
-  size: {
-    type: String as PropType<ButtonProps['size']>,
-    validator: (value: string) => ['extra-small', 'small', 'medium', 'large'].includes(value),
-  },
+  size: controlSizeProp,
   /** 显示在正文后的文本。 */
   suffix: String,
   /** 按钮根元素的标签。 */
