@@ -64,22 +64,23 @@ export function usePickerInput(
   }
 
   function handleInputKey(event: KeyboardEvent, end: boolean) {
-    if (isComposingKey(event)) return
+    if (isComposingKey(event)) return undefined
     if (event.key === 'Tab') {
       // 在起止框之间移动时保留草稿，离开最后一个输入框时跳过面板。
       if (typed.value && (!range.value || end !== event.shiftKey)) setVisible(false)
-      return
+      return undefined
     }
-    if (!['ArrowDown', 'Enter', ' '].includes(event.key)) return
+    if (!['ArrowDown', 'Enter', ' '].includes(event.key)) return undefined
     event.preventDefault()
     if (event.key !== 'Enter' || !typed.value) return 'panel'
-    if (event.repeat) return
+    if (event.repeat) return undefined
     if (range.value && !end && validInput(typed.value[0])) {
       // 先保留整段草稿，结束框的 focusin 会全选已有内容。
       field.value?.querySelectorAll<HTMLInputElement>('input[role="combobox"]')[1]?.focus()
-      return
+    } else {
+      setVisible(false)
     }
-    setVisible(false)
+    return undefined
   }
 
   function escape(event: KeyboardEvent) {

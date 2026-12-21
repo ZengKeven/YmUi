@@ -35,7 +35,7 @@ test('typed dates commit on Enter or leaving the picker and reject invalid or di
   await expect(page.locator('#model')).toHaveText('2028-02-29')
   expect(await formValue(page, 'delivery')).toBe('2028-02-29')
 
-  for (const invalid of ['2026-02-29', '2026-10-04', '2026-10-', '']) {
+  for (const invalid of ['2025-02-29', '2026-02-29', '2026-10-04', '2026-10-', '']) {
     await field.fill(invalid)
     await field.press('Enter')
     await expect(field).toHaveValue('2028-02-29')

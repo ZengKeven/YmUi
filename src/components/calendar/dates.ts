@@ -21,10 +21,10 @@ export function dateKey(date: Date) {
 }
 
 export function parseDate(value: string | null | undefined) {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined
   const [year, month, day] = value.split('-').map(Number)
   const date = localDate(year, month - 1, day)
-  if (isCalendarYear(year) && dateKey(date) === value) return date
+  return isCalendarYear(year) && dateKey(date) === value ? date : undefined
 }
 
 export function addDays(date: Date, amount: number) {
