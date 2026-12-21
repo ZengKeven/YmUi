@@ -197,3 +197,52 @@ test('wildcards still require an image and only an absent MIME may fall back to 
   await expect(page.locator('#gallery-files')).toContainText('ok.WeBp|waiting')
   await expect(page.locator('#gallery-files')).toContainText('photo|waiting')
 })
+
+test('reordering keeps the active image and removal or disposal releases only its own object URLs', async ({ page }) => {
+  const audit = await page.evaluateHandle(() => {
+    const created: string[] = []
+    const released: string[] = []
+    const create = URL.createObjectURL.bind(URL)
+    const revoke = URL.revokeObjectURL.bind(URL)
+    URL.createObjectURL = file => {
+      const url = create(file)
+      created.push(url)
+      return url
+    }
+    URL.revokeObjectURL = url => {
+      released.push(url)
+      revoke(url)
+    }
+    return { created, released }
+  })
+  const manual = page.locator('#manual')
+  await manual.locator('input[type=file]').setInputFiles([image('one.png'), image('two.png')])
+  const opener = manual.getByRole('button', { name: '预览 one.png' })
+  await opener.click()
+  const dialog = page.getByRole('dialog', { name: '图片预览' })
+  const current = dialog.getByRole('img', { name: 'one.png' })
+  const { created } = await audit.jsonValue()
+  expect(created).toHaveLength(2)
+  await expect(current).toHaveAttribute('src', created[0])
+  await page.getByText('倒序图片').dispatchEvent('click')
+  await expect(dialog).toContainText('2 / 2')
+  await expect(current).toHaveAttribute('src', created[0])
+  await page.keyboard.press('Escape')
+  await expect(opener).toBeFocused()
+  expect((await audit.jsonValue()).released).toEqual([])
+  await manual.getByRole('button', { name: '删除 two.png' }).click()
+  expect((await audit.jsonValue()).released).toEqual([created[1]])
+  await manual.getByRole('button', { name: '开始上传' }).click()
+  await page.getByText('第一张失败').click()
+  await manual.getByRole('button', { name: '重试 one.png' }).click()
+  const unmount = page.getByText('卸载上传组件')
+  await unmount.click()
+  await expect(page.locator('#aborted')).toContainText('one.png')
+  expect((await audit.jsonValue()).released).toEqual([created[1], created[0]])
+  const finish = page.getByText('第一张完成')
+  await finish.click()
+  await expect(finish).toBeFocused()
+  await expect(manual.getByRole('button')).toHaveCount(0)
+  expect((await audit.jsonValue()).released).toHaveLength(2)
+  await audit.dispose()
+})

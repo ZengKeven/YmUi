@@ -7,6 +7,7 @@ const existing: ImageUploadFile[] = [{ name: '原图.png', url: pixel }]
 const local = ref<ImageUploadFile[]>([])
 const galleryAccept = ref('.png,image/jpeg')
 const gallery = ref<ImageUploadFile[]>([])
+const mountManual = ref(true)
 const manual = ref<ImageUploadFile[]>([])
 const sent = ref<ImageUploadFile[]>([])
 const events = ref<string[]>([])
@@ -60,7 +61,7 @@ function summary(files: ImageUploadFile[]) {
   <label><input type="checkbox" v-model="disabled" />禁用图库</label>
   <label><input type="checkbox" v-model="showNames" />显示文件名</label>
   <section id="manual">
-    <YmImageUpload v-model="manual" multiple :request-method="requestMethod" :auto-upload="false"
+    <YmImageUpload v-if="mountManual" v-model="manual" multiple :request-method="requestMethod" :auto-upload="false"
       @progress="({ file, percent }) => percentages.push(file.name + ' ' + percent)"
       @fail="({ file }) => events.push('fail ' + file.name)" @success="({ file }) => events.push('success ' + file.name)" />
     <output id="manual-files">{{ summary(manual) }}</output>
@@ -71,6 +72,8 @@ function summary(files: ImageUploadFile[]) {
   <button @click="finish('one.png', false)">第一张失败</button>
   <button @click="finish('one.png', true)">第一张完成</button>
   <button @click="finish('two.png', true)">第二张完成</button>
+  <button @click="manual.reverse()">倒序图片</button>
+  <button @click="mountManual = false">卸载上传组件</button>
   <button @click="manual = [...manual, ...existing]">追加已有图片</button>
   <button @click="finish('two.png', true); finish('one.png', true)">同时完成</button>
   <section id="http">

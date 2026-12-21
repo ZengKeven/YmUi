@@ -1,5 +1,3 @@
-@import './preview.css';
-
 .ym-image-upload {
   --ym-image-tile: calc(3.5 * var(--ym-control-height));
   --ym-image-mask: rgb(0 0 0 / .54);

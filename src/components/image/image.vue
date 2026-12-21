@@ -3,7 +3,7 @@
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { cssLength } from '../length'
 import { YmIcon } from '../icon'
-import ImagePreview from '../image-upload/image-preview.vue'
+import ImagePreview from '../internal/image-preview.vue'
 import { YmLoading } from '../loading'
 import imageProps from './props'
 
@@ -39,6 +39,7 @@ const request = computed(() => {
 const state = ref<'loading' | 'ready' | 'error'>('loading')
 const loadedUrl = ref('')
 const previewOpen = ref(false)
+const canPreview = computed(() => props.preview && state.value === 'ready')
 const requestId = ref(0)
 watch(request, ({ url }) => {
   // 每次请求使用独立的 img，使旧请求的事件无法改变当前图片的状态。
@@ -75,16 +76,15 @@ onMounted(() => {
 })
 
 function openPreview() {
-  if (!props.preview || state.value !== 'ready') return
+  if (!canPreview.value) return
   trigger.value?.focus({ preventScroll: true })
   previewOpen.value = true
 }
-
 </script>
 
 <template>
   <div class="ym-image ym-theme" :data-shape="props.shape" :data-size="props.size"
-    :data-preview="props.preview && state === 'ready' || undefined"
+    :data-preview="canPreview || undefined"
     :style="{ width: cssLength(props.width), height: cssLength(props.height) }">
     <picture v-if="state !== 'error'" :key="requestId" class="ym-image__picture" @click="openPreview">
       <source v-for="[type, url] in request.sources" :key="type" :type="type" :srcset="url" />
@@ -98,11 +98,11 @@ function openPreview() {
     <div v-else-if="state === 'error'" class="ym-image__status" role="status">
       <slot name="error"><YmIcon name="file-image" />图片加载失败</slot>
     </div>
-    <button v-if="props.preview && state === 'ready'" ref="trigger" class="ym-image__open" type="button"
+    <button v-if="canPreview" ref="trigger" class="ym-image__open" type="button"
       :aria-label="props.alt ? '预览 ' + props.alt : '预览图片'" aria-haspopup="dialog" @click="openPreview">
       <YmIcon name="zoom-in" />
     </button>
-    <ImagePreview v-if="props.preview && previewOpen && state === 'ready'" :active-key="loadedUrl"
+    <ImagePreview v-if="canPreview && previewOpen" :active-key="loadedUrl"
       :items="[{ key: loadedUrl, name: props.alt || '图片预览', url: loadedUrl }]"
       :referrerpolicy="props.referrerpolicy" @close="previewOpen = false" />
   </div>
