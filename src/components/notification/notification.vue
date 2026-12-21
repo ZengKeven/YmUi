@@ -2,6 +2,7 @@
 <script setup lang="ts" vapor>
 import { onMounted, ref, watchEffect } from 'vue'
 import { YmButton } from '../button'
+import { runCloseCallbacks } from '../feedback/close'
 import { YmIcon } from '../icon'
 import notificationProps from './props'
 import type { NotificationCloseContext } from './types'
@@ -29,9 +30,10 @@ const focused = ref(false)
 function close(context: NotificationCloseContext) {
   if (!visible.value) return
   visible.value = false
-  if (context.e) emit('close-btn-click', { e: context.e })
-  if (context.trigger === 'duration-end') emit('duration-end')
-  emit('close', context)
+  runCloseCallbacks(() => {
+    if (context.e) emit('close-btn-click', { e: context.e })
+    if (context.trigger === 'duration-end') emit('duration-end')
+  }, () => emit('close', context))
 }
 
 onMounted(() => {

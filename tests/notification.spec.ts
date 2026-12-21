@@ -3,6 +3,97 @@ import { expect, test } from '@playwright/test'
 const fixture = '/tests/fixture/notification.html'
 const stack = '.ym-notification__stack'
 
+declare global {
+  interface Window {
+    feedbackForTest: Pick<typeof import('ym-ui-vapor'), 'Message' | 'Notification'>
+    closeTrace: string[]
+  }
+}
+
+for (const service of ['Message', 'Notification'] as const) {
+  test(service + ' reports each callback failure after cleanup and preserves close order', async ({ page }) => {
+    await page.goto(fixture)
+    const host = '.ym-' + service.toLowerCase() + '__stack'
+    for (const failure of ['specific', 'general', 'both']) {
+      await page.evaluate(({ service, failure, host }) => {
+        const trace: string[] = []
+        window.closeTrace = trace
+        window.addEventListener('error', event => {
+          const { error } = event
+          const message = error instanceof AggregateError ? error.errors.map(e => e.message).join('+') : error.message
+          if (message === 'specific' || message === 'general' || message === 'specific+general') event.preventDefault()
+          trace.push(message)
+        }, { once: true })
+        window.feedbackForTest[service].open({
+          content: '操作反馈', closeBtn: '手动关闭', duration: 0,
+          onCloseBtnClick() {
+            trace.push('click:' + !!document.querySelector(host))
+            if (failure !== 'general') throw new Error('specific')
+          },
+          onClose({ trigger }) {
+            trace.push(trigger + ':' + !!document.querySelector(host))
+            if (failure !== 'specific') throw new Error('general')
+          },
+        })
+      }, { service, failure, host })
+      await page.locator(host).getByRole('button', { name: '手动关闭' }).press('Enter')
+      await expect.poll(() => page.evaluate(() => window.closeTrace)).toEqual([
+        'click:' + (service === 'Message'), 'close-click:false', failure === 'both' ? 'specific+general' : failure,
+      ])
+      await expect(page.locator(host)).toHaveCount(0)
+    }
+  })
+}
+
+test('notification closeAll keeps new entries and reports synchronous errors in snapshot order', async ({ page }) => {
+  await page.goto(fixture)
+  const result = await page.evaluate(() => {
+    const { Notification } = window.feedbackForTest
+    const calls: string[] = []
+    const errors: Error[] = []
+    const handles = ['A', 'B'].map(text => Notification.info({
+      duration: 0, content: text,
+      onDurationEnd() { calls.push('timeout') },
+      onCloseBtnClick() { calls.push('click') },
+      onClose({ trigger }) {
+        calls.push(text + '-' + trigger)
+        if (text === 'A') Notification.info('C', 0)
+        throw new Error(text)
+      },
+    }))
+    try { Notification.closeAll() } catch (error) {
+      if (!(error instanceof AggregateError)) throw error
+      errors.push(...error.errors)
+    }
+    handles.forEach(handle => handle.close())
+    return { calls, errors: errors.map(error => error.message) }
+  })
+  expect(result).toEqual({ calls: ['A-api', 'B-api'], errors: ['A', 'B'] })
+  await expect(page.locator(stack)).toHaveText('C')
+})
+
+test('timeouts call the dedicated handler before onClose and release each host once', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
+  await page.goto(fixture)
+  await page.clock.pauseAt(new Date('2026-01-01T12:01:00Z'))
+  await page.evaluate(() => {
+    window.closeTrace = []
+    for (const name of ['Message', 'Notification'] as const) {
+      const host = '.ym-' + name.toLowerCase() + '__stack'
+      window.feedbackForTest[name].open({
+        content: '自动关闭', duration: name === 'Message' ? 100 : 200,
+        onDurationEnd: () => window.closeTrace.push(name + ':' + !!document.querySelector(host)),
+        onClose: ({ trigger }) => window.closeTrace.push(trigger + ':' + !!document.querySelector(host)),
+      })
+    }
+  })
+  await page.clock.runFor(500)
+  expect(await page.evaluate(() => window.closeTrace)).toEqual([
+    'Message:true', 'duration-end:false', 'Notification:false', 'duration-end:false',
+  ])
+  await expect(page.locator('.ym-message__stack, .ym-notification__stack')).toHaveCount(0)
+})
+
 test('notification slots override props and footer actions remain usable until closed', async ({ page }) => {
   await page.goto(fixture)
   const warning = page.locator('#slots').getByRole('alert')

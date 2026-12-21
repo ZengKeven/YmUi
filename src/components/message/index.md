@@ -43,6 +43,8 @@ category: 反馈组件
 | close-btn-click | `{ e: MouseEvent }` | 用户点击关闭按钮时触发。 |
 | duration-end | — | 自动关闭计时结束时触发。 |
 
+命令式提示先按关闭原因调用 `onCloseBtnClick` 或 `onDurationEnd`，再从队列移除并调用 `onClose`。通过 API 关闭时只调用 `onClose`。专用回调同步抛错也会完成关闭，两处回调都抛错时按顺序合并为 `AggregateError`。
+
 鼠标悬停或键盘焦点停留在消息内时暂停计时。指针和焦点都离开后，从完整的 `duration` 重新计时。
 
 ## 插槽

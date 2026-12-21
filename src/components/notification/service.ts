@@ -1,4 +1,5 @@
 import { createVaporApp, shallowReactive, shallowRef, type CSSProperties, type ShallowRef } from 'vue'
+import { runCloseCallbacks } from '../feedback/close'
 import { inheritPopupTheme } from '../popup/attachment'
 import { restoreStackFocus } from '../popup/stack-focus'
 import NotificationStack from './notification-stack.vue'
@@ -67,12 +68,10 @@ function open(options: NotificationOptions): NotificationHandle {
       stack.unmount()
       stack.host.remove()
     }
-    try {
+    runCloseCallbacks(() => {
       if (context.trigger === 'close-click' && context.e) onCloseBtnClick?.({ e: context.e })
       if (context.trigger === 'duration-end') onDurationEnd?.()
-    } finally {
-      onClose?.(context)
-    }
+    }, () => onClose?.(context))
   }
   return { close: () => dismiss({ trigger: 'api' }) }
 }

@@ -5,8 +5,10 @@
     <div id="app"></div>
     <script type="module">
       import { createVaporApp } from 'vue'
+      import { Message, Notification } from 'ym-ui-vapor'
       import 'ym-ui-vapor/style.css'
       import App from './NotificationCases.vue'
+      window.feedbackForTest = { Message, Notification }
       createVaporApp(App).mount('#app')
     </script>
   </body>

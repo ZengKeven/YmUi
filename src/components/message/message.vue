@@ -2,6 +2,7 @@
 <script setup lang="ts" vapor>
 import { computed, onMounted, ref, watch } from 'vue'
 import { YmButton } from '../button'
+import { runCloseCallbacks } from '../feedback/close'
 import { YmIcon } from '../icon'
 import { YmLoading } from '../loading'
 import messageProps from './props'
@@ -29,9 +30,10 @@ const iconName = computed(() => props.theme === 'question' ? 'help' : props.them
 function close(context: MessageCloseContext) {
   if (!visible.value) return
   visible.value = false
-  if (context.e) emit('close-btn-click', { e: context.e })
-  if (context.trigger === 'duration-end') emit('duration-end')
-  emit('close', context)
+  runCloseCallbacks(() => {
+    if (context.e) emit('close-btn-click', { e: context.e })
+    if (context.trigger === 'duration-end') emit('duration-end')
+  }, () => emit('close', context))
 }
 
 onMounted(() => { mounted.value = true })

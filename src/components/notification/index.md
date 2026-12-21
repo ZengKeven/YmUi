@@ -45,6 +45,8 @@ category: 反馈组件
 | close-btn-click | `{ e: MouseEvent }` | 用户点击关闭按钮时触发。 |
 | duration-end | — | 自动关闭计时结束时触发。 |
 
+命令式通知先从队列移除，再按关闭原因调用 `onCloseBtnClick` 或 `onDurationEnd`，最后调用 `onClose`。通过 API 关闭时只调用 `onClose`。专用回调同步抛错时仍会调用 `onClose`，两者同时抛错时按顺序合并为 `AggregateError`。
+
 指针悬停或键盘焦点停留在卡片内时，自动关闭计时会暂停。两者都离开后，按完整的 `duration` 重新计时。
 
 ## 插槽
@@ -79,7 +81,7 @@ import 'ym-ui-vapor/style.css'
 </template>
 ```
 
-需要自行决定关闭时机时，可用 `Notification.open` 创建常驻通知，保存返回的句柄。调用 `notice.close()` 关闭这条通知，`Notification.closeAll()` 关闭所有命令式通知。
+需要自行决定关闭时机时，可用 `Notification.open` 创建常驻通知，保存返回的句柄。调用 `notice.close()` 关闭这条通知，`Notification.closeAll()` 只关闭调用时已有的命令式通知。整批清理后，如有同步异常，按发生顺序放入 `AggregateError.errors`。
 
 ```ts
 const notice = Notification.open({
