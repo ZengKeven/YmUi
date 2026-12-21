@@ -16,14 +16,14 @@ const emit = defineEmits<{
 defineSlots<{ default?: () => unknown }>()
 
 const group = inject(radioGroupKey, undefined)
-const initiallyChecked = props.defaultChecked
-const fallback = ref(initiallyChecked)
+const initialChecked = props.defaultChecked ?? false
+const fallback = ref(initialChecked)
 const field = useTemplateRef<HTMLInputElement>('field')
 const checked = computed(() => group ? props.value !== undefined && group.selected === props.value : props.modelValue)
 const disabled = computed(() => nativeDisabled.value || (group && (group.disabled || props.value === undefined)))
 
 if (!group) onFormFieldReset(type => {
-  fallback.value = type === 'initial' && initiallyChecked
+  fallback.value = type === 'initial' && initialChecked
   if (field.value) field.value.checked = checked.value ?? fallback.value
 })
 

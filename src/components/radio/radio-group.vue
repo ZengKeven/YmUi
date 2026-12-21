@@ -18,6 +18,7 @@ const emit = defineEmits<{
 defineSlots<{ default?: () => unknown }>()
 
 const defaultName = `ym-radio-${useId()}`
+const name = computed(() => props.name || defaultName)
 const model = useModel(props, 'modelValue')
 const initialValue = props.modelValue === undefined ? props.defaultValue : undefined
 const local = shallowRef(initialValue)
@@ -28,15 +29,16 @@ const options = computed(() => props.options?.map(option => typeof option === 'o
 provide(radioGroupKey, {
   get theme() { return props.theme },
   get selected() { return selected.value },
-  get name() { return props.name || defaultName },
+  get name() { return name.value },
   get disabled() { return nativeDisabled.value },
   select(value, e) {
     if (disabled.value || selected.value === value) return
     // 重置只修改本地选中项，重新选择之前的值时也要发出更新。
     if (model.value === value) emit('update:modelValue', value)
     else model.value = value
+    // 显式绑定 undefined 的父组件也可能拒绝更新，此时不能直接写入后备值。
     if (props.modelValue === undefined && model.value === value) local.value = value
-    emit('change', value, { e, name: props.name || defaultName })
+    emit('change', value, { e, name: name.value })
   },
 })
 </script>
