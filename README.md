@@ -1,6 +1,6 @@
 # ym-ui-vapor
 
-基于 Vue `3.6.0-rc.16` 的 Vapor 组件库，使用 Node.js `>=26.0.0` 和 npm。包入口导出 `YmButton`、`YmIcon`、`YmLoading`、`ConfigProvider`、`version` 及其公开类型，主题样式从 `ym-ui-vapor/style.css` 引入。
+基于 Vue `3.6.0-rc.20` 的 Vapor 组件库，使用 Node.js `>=26.0.0` 和 npm。包入口导出 `YmButton`、`YmIcon`、`YmLoading`、`ConfigProvider`、`version` 及其公开类型，主题样式从 `ym-ui-vapor/style.css` 引入。
 
 ## 本地开发
 
@@ -74,7 +74,7 @@ const theme = { light: { primary: '#28664c', onAccent: '#ffffff' }, dark: { prim
 
 ## 添加组件
 
-在 `src/components/` 下添加使用 `<script setup lang="ts" vapor>` 的单文件组件，通过 `src/index.ts` 导出。库构建将 Vue 设为外部依赖，由消费应用提供运行时。升级 Vue RC 时，同步更新 `peerDependencies.vue`、`devDependencies.vue`、`@vue/compiler-sfc` 及锁文件。
+在 `src/components/` 下添加使用 `<script setup lang="ts" vapor>` 的单文件组件，通过 `src/index.ts` 导出。库构建将 Vue 设为外部依赖，由消费应用提供运行时。升级 Vue RC 时，同步更新 `peerDependencies.vue`、`devDependencies.vue`、`@vue/compiler-core`、`@vue/compiler-sfc` 及锁文件。
 
 基础样式集中在 `src/style.css`。已有主题容器可继续使用 `ym-theme` 类和 `data-theme="light"`、`dark` 或 `auto` 设置配色。
 
@@ -108,10 +108,23 @@ category: 基础组件
 
 ## 从业务项目试装
 
+**从 Vue `rc.16` 升级时，请同步更新组件包、业务项目的 Vue 运行时和模板编译器，再重新构建应用。** 如果业务项目直接依赖 `@vue/compiler-sfc` 或 `@vue/compiler-core`，也应将它们固定到与 `vue` 相同的版本。
+
+使用 `YmSelect` 搜索仓库，并通过自定义选项插槽显示仓库代码和选中状态时，实测结果如下。
+
+| 组件库构建版本 | 业务模板编译器 | Vue 运行时 | 实测结果 |
+| --- | --- | --- | --- |
+| `rc.20` | `rc.20` | `rc.20` | 搜索、键盘选择、自定义选项和保存均正常。 |
+| `rc.20` | `rc.16` 或 `rc.20` | `rc.16` | 构建失败，运行时缺少 `createSlotProps`、`listenerGetters` 等导出。 |
+| `rc.20` | `rc.16` | `rc.20` | 能显示仓库名称，但自定义选项插槽里的仓库代码和选中状态消失。 |
+| `rc.16` | `rc.16` 或 `rc.20` | `rc.20` | 输入框显示已展开，但没有选项列表。 |
+| `rc.16` | `rc.20` | `rc.16` | 构建失败，运行时缺少 `createDynamicSlots` 导出。 |
+| `rc.16` | `rc.16` | `rc.16` | 旧版对照组的操作均正常。 |
+
 在库项目运行 `npm pack`，再在业务项目安装打出的文件和匹配的 Vue 版本。将示例中的相对路径替换为实际位置。
 
 ```sh
-npm install ../YmUi/ym-ui-vapor-0.1.0-alpha.0.tgz vue@3.6.0-rc.16
+npm install --save-exact ../YmUi/ym-ui-vapor-0.1.0-alpha.0.tgz vue@3.6.0-rc.20
 ```
 
 ```ts
@@ -131,4 +144,4 @@ npm pack --dry-run
 npm publish --tag next --access public
 ```
 
-发布后，业务项目可以使用 `npm install ym-ui-vapor@next vue@3.6.0-rc.16` 安装。发布稳定版时，将版本号及 `publishConfig.tag` 更新为对应的稳定版本和 `latest`。
+发布后，业务项目可以使用 `npm install --save-exact ym-ui-vapor@next vue@3.6.0-rc.20` 安装。发布稳定版时，将版本号及 `publishConfig.tag` 更新为对应的稳定版本和 `latest`。
