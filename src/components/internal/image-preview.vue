@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, wa
 import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 
+defineOptions({ name: 'YmImagePreview' })
 const props = defineProps<{ items: { key: string; name: string; url: string }[]; activeKey: string; referrerpolicy?: ReferrerPolicy }>()
 const emit = defineEmits<{ close: []; navigate: [key: string] }>()
 const index = computed(() => props.items.findIndex(item => item.key === props.activeKey))

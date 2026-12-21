@@ -1,8 +1,8 @@
 <script setup lang="ts" vapor>
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
 import { onNativeReset } from '../form/native-input'
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { isComposingKey } from '../keyboard'
 import { YmInput } from '../input'
 import { createNumberFormat } from './number'

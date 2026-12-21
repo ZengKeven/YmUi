@@ -6,6 +6,7 @@ import { calendarPairKey } from '../calendar/range'
 import type { Endpoint } from '../picker-input'
 import type { DateRangeValue } from './types'
 
+defineOptions({ name: 'YmDateRangePanel' })
 const props = defineProps<{
   value: DateRangeValue | null
   showLunar?: boolean

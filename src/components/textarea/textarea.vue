@@ -1,9 +1,9 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
+import { computed, nextTick, ref, useId, useTemplateRef, watch, type AriaAttributes } from 'vue'
 import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
 import { onNativeReset, useAutofocus } from '../form/native-input'
-import { computed, nextTick, ref, useId, useTemplateRef, watch, type AriaAttributes } from 'vue'
 import { useTextareaAutosizeFallback } from './autosize'
 import { measureText, parseLimit } from './length'
 import textareaProps from './props'

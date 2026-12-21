@@ -4,7 +4,7 @@ import { YmIcon } from '../icon'
 import { rangeInputAttrs, type Endpoint } from '../picker-input'
 import type { DateRangeValue } from './types'
 
-defineOptions({ inheritAttrs: false })
+defineOptions({ name: 'YmDateRangeField', inheritAttrs: false })
 const props = defineProps<{
   values: (string | null)[] | null
   committed: DateRangeValue | null

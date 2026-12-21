@@ -1,8 +1,8 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor generic="Value extends SwitchValue = boolean">
+import { computed, onScopeDispose, ref } from 'vue'
 import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
-import { computed, onScopeDispose, ref } from 'vue'
 import { YmLoading } from '../loading'
 import switchProps from './props'
 import type { SwitchValue } from './types'

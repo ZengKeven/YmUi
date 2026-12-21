@@ -1,8 +1,8 @@
 <script setup lang="ts" vapor generic="Mode extends TimePickerMode = 'single'">
+import { computed, nextTick, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useFormControlState } from '../form/control-state'
 import { onSelectionReset } from '../form/native-input'
 import type { FormResetType } from '../form/types'
-import { computed, nextTick, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import { YmInput } from '../input'

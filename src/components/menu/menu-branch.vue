@@ -7,6 +7,7 @@ import MenuChildren from './menu-children.vue'
 import { itemAttrs } from './item-attrs'
 import type { MenuItem, MenuValue } from './types'
 
+defineOptions({ name: 'YmMenuBranch' })
 const props = defineProps<{
   item: MenuItem
   collapsed: boolean

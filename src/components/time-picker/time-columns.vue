@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onScopeDispose, useId, useTemplateRef, watch } from 'vue'
 import type { TimePickerFormat } from './types'
 
+defineOptions({ name: 'YmTimeColumns' })
 const props = defineProps<{ value: string; format: TimePickerFormat; label: string }>()
 const emit = defineEmits<{ change: [value: string] }>()
 

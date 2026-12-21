@@ -1,7 +1,7 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
-import { useFormControlState } from '../form/control-state'
 import { computed, nextTick, reactive, ref, shallowRef, useId, watch } from 'vue'
+import { useFormControlState } from '../form/control-state'
 import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import { YmRadioGroup } from '../radio'

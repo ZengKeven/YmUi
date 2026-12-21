@@ -4,6 +4,7 @@ import { YmIcon } from '../icon'
 import { itemAttrs } from './item-attrs'
 import type { MenuLeaf, MenuValue } from './types'
 
+defineOptions({ name: 'YmMenuChildren' })
 const props = defineProps<{ items: readonly MenuLeaf[]; selected?: MenuValue }>()
 const emit = defineEmits<{ select: [value: MenuValue] }>()
 </script>

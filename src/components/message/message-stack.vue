@@ -2,6 +2,7 @@
 import YmMessage from './message.vue'
 import type { MessageEntry } from './service'
 
+defineOptions({ name: 'YmMessageStack' })
 const props = defineProps<{ entries: MessageEntry[] }>()
 </script>
 

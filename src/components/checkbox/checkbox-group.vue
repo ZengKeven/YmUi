@@ -1,9 +1,9 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
+import { computed, provide, shallowRef } from 'vue'
 import { choiceOption } from '../choice'
 import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
-import { computed, provide, shallowRef } from 'vue'
 import YmCheckbox from './checkbox.vue'
 import { checkboxGroupKey } from './context'
 import { checkboxGroupProps } from './props'

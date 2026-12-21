@@ -1,9 +1,9 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
 import { onNativeReset, useAutofocus } from '../form/native-input'
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import inputProps from './props'

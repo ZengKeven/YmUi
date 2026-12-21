@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { isComposingKey } from '../keyboard'
 import { YmInput, type InputProps } from '../input'
 
+defineOptions({ name: 'YmColorChannelInput' })
 const props = defineProps<{
   value: string | number
   label: string

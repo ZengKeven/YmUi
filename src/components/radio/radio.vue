@@ -1,9 +1,9 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
+import { computed, inject, nextTick, ref, useTemplateRef } from 'vue'
 import { useGroupOption } from '../choice'
 import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
-import { computed, inject, nextTick, ref, useTemplateRef } from 'vue'
 import { radioGroupKey } from './context'
 import radioProps from './props'
 

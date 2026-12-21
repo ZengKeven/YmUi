@@ -1,6 +1,6 @@
 <script setup lang="ts" vapor generic="Key extends SelectKey = SelectKey, Multiple extends boolean = false">
-import { useFormControlState } from '../form/control-state'
 import { computed, nextTick, provide, ref, useId, useTemplateRef, watch } from 'vue'
+import { useFormControlState } from '../form/control-state'
 import { isComposingKey } from '../keyboard'
 import { YmCheckbox } from '../checkbox'
 import { checkboxGroupKey } from '../checkbox/context'
@@ -10,8 +10,8 @@ import { YmPopup } from '../popup'
 import type { SelectKey } from '../select'
 import { YmTag } from '../tag'
 import { useSelection } from '../select/selection'
-import treeSelectProps from './props'
 import { buildTreeRows, useTreeFilter, type TreeRow } from '../tree-data'
+import treeSelectProps from './props'
 import type { TreeSelectValue } from './types'
 
 defineOptions({ name: 'YmTreeSelect', inheritAttrs: false })

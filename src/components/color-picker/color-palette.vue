@@ -6,6 +6,7 @@ import { Color, genGradientPoint } from './color'
 import { clamp } from './color-conversion'
 import ChannelInput from './channel-input.vue'
 
+defineOptions({ name: 'YmColorPalette' })
 const props = defineProps<{
   color: Color
   disabled: boolean

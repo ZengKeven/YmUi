@@ -1,6 +1,6 @@
 <script setup lang="ts" vapor generic="Option extends SelectOption = SelectOption, Multiple extends boolean = false, Clearable extends boolean = false">
-import { useFormControlState } from '../form/control-state'
 import { computed, nextTick, provide, ref, useId, useTemplateRef, watch } from 'vue'
+import { useFormControlState } from '../form/control-state'
 import { isComposingKey } from '../keyboard'
 import { YmButton } from '../button'
 import { YmCheckbox } from '../checkbox'

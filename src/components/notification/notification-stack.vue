@@ -2,6 +2,7 @@
 import YmNotification from './notification.vue'
 import type { NotificationEntry } from './service'
 
+defineOptions({ name: 'YmNotificationStack' })
 const props = defineProps<{ entries: NotificationEntry[] }>()
 </script>
 
