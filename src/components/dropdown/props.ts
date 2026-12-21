@@ -1,6 +1,6 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
 import popupProps from '../popup/props'
-import type { DropdownProps } from './types'
+import { dropdownTriggers, type DropdownProps } from './types'
 
 export default {
   /** 按显示顺序排列的操作项。 */
@@ -10,7 +10,7 @@ export default {
   /** 打开菜单的方式，默认悬停。 */
   trigger: {
     type: String as PropType<DropdownProps['trigger']>, default: 'hover',
-    validator: (value: string) => ['hover', 'click', 'focus', 'context-menu'].includes(value),
+    validator: (value: string) => dropdownTriggers.some(trigger => trigger === value),
   },
   /** 菜单首选位置，默认下方靠左。 */
   placement: { ...popupProps.placement, default: 'bottom-left' as const },

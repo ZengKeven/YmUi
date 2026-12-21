@@ -52,6 +52,11 @@ watch(host, (element, _, onCleanup) => {
   onCleanup(() => observer.disconnect())
 }, { flush: 'post' })
 
+function writeAttribute(element: HTMLElement, name: string, value: string | null) {
+  if (value === null) element.removeAttribute(name)
+  else element.setAttribute(name, value)
+}
+
 watch([trigger, visible, unavailable], ([element, open, disabled], _, onCleanup) => {
   if (!element) return
   const attributes: Record<string, string | null> = {
@@ -60,21 +65,18 @@ watch([trigger, visible, unavailable], ([element, open, disabled], _, onCleanup)
     'aria-controls': open ? menuId : null,
   }
   if (disabled) attributes['aria-disabled'] = 'true'
-  if (element === host.value) attributes.role = 'button'
-  if (element === host.value || (element.getAttribute('role') === 'button' && !element.hasAttribute('tabindex') && element.tabIndex < 0)) {
+  const isHost = element === host.value
+  if (isHost) attributes.role = 'button'
+  if (isHost || (element.getAttribute('role') === 'button' && !element.hasAttribute('tabindex') && element.tabIndex < 0)) {
     attributes.tabindex = disabled ? '-1' : '0'
   }
   const originals = new Map<string, string | null>()
   for (const [name, value] of Object.entries(attributes)) {
     originals.set(name, element.getAttribute(name))
-    if (value === null) element.removeAttribute(name)
-    else element.setAttribute(name, value)
+    writeAttribute(element, name, value)
   }
   onCleanup(() => {
-    for (const [name, value] of originals) {
-      if (value === null) element.removeAttribute(name)
-      else element.setAttribute(name, value)
-    }
+    for (const [name, value] of originals) writeAttribute(element, name, value)
   })
 }, { flush: 'post' })
 

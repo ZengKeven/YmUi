@@ -135,3 +135,24 @@ test('all six themes render and attached panels follow source palette, mode, siz
     if (size === 'small') await expect(panel).toHaveCSS('font-size', localFont)
   }
 })
+
+test('description updates preserve other IDs for dynamically added and removed targets', async ({ page }) => {
+  const trigger = page.getByRole('button', { name: '查看订单' })
+  await trigger.focus()
+  const id = await page.getByRole('tooltip').getAttribute('id')
+  const secondary = await trigger.evaluateHandle(button => {
+    const other = document.createElement('button')
+    other.textContent = '附加目标'
+    other.setAttribute('aria-describedby', 'other-note')
+    button.closest('.ym-tooltip__trigger')!.append(other)
+    return other
+  })
+  await expect(page.getByText('附加目标')).toHaveAttribute('aria-describedby', 'other-note ' + id)
+  await trigger.evaluate(button => button.setAttribute('aria-describedby', 'help  error'))
+  await expect(trigger).toHaveAttribute('aria-describedby', 'help error ' + id)
+  await secondary.evaluate(button => button.remove())
+  await expect.poll(() => secondary.evaluate(button => button.getAttribute('aria-describedby'))).toBe('other-note')
+  await trigger.press('Escape')
+  await expect(trigger).toHaveAttribute('aria-describedby', 'help error')
+  await secondary.dispose()
+})

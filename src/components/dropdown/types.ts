@@ -1,7 +1,8 @@
 import type { IconName } from '../icon'
-import type { PopupProps } from '../popup'
+import type { PopupProps, PopupTrigger } from '../popup'
 
-export type DropdownTrigger = 'hover' | 'click' | 'focus' | 'context-menu'
+export const dropdownTriggers = ['hover', 'click', 'focus', 'context-menu'] as const satisfies readonly PopupTrigger[]
+export type DropdownTrigger = typeof dropdownTriggers[number]
 export type DropdownItemTheme = 'default' | 'success' | 'warning' | 'error'
 
 export interface DropdownOption {

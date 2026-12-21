@@ -63,7 +63,7 @@ function request(value: boolean) {
     <section>
       <label><input type="checkbox" v-model="initial" /> 初始打开用例</label>
       <YmDropdown v-if="initial" trigger="focus" default-visible :options="account">
-        <button>聚焦账户</button>
+        <button aria-haspopup="dialog" aria-controls="original" aria-expanded="false">聚焦账户</button>
       </YmDropdown>
     </section>
     <YmForm disabled>

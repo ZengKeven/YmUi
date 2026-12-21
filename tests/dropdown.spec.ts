@@ -143,3 +143,16 @@ test('an attached menu inherits the live source theme, nested radius and locally
   await page.getByLabel('局部小号').check()
   await expect(item).toHaveCSS('font-size', '12px')
 })
+
+test('unmount restores the caller attributes on the previous dropdown target', async ({ page }) => {
+  const mounted = page.getByLabel('初始打开用例')
+  await mounted.check()
+  const button = page.getByRole('button', { name: '聚焦账户' })
+  await expect(button).toHaveAttribute('aria-haspopup', 'menu')
+  const element = await button.elementHandle()
+  await mounted.uncheck()
+  await expect(button).toHaveCount(0)
+  expect(await element!.evaluate(node => ['aria-haspopup', 'aria-controls', 'aria-expanded'].map(key => node.getAttribute(key))))
+    .toEqual(['dialog', 'original', 'false'])
+  await element!.dispose()
+})

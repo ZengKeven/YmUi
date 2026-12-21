@@ -26,22 +26,27 @@ const content = useTemplateRef<HTMLElement>('content')
 watch([trigger, content], ([host, tip], _, onCleanup) => {
   if (!host || !tip) return
   const described = new Set<Element>()
+  function descriptionIds(el: Element) {
+    return (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)
+  }
   function removeDescription(el: Element) {
-    const ids = (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(id => id && id !== descriptionId)
+    const current = descriptionIds(el)
+    if (!current.includes(descriptionId)) return
+    const ids = current.filter(id => id !== descriptionId)
     if (ids.length) el.setAttribute('aria-describedby', ids.join(' '))
     else el.removeAttribute('aria-describedby')
   }
   const sync = () => {
-    const targets = Array.from(host.querySelectorAll('button, a[href], input, select, textarea, [tabindex], [contenteditable="true"]'))
-    if (!targets.length) targets.push(host.firstElementChild ?? host)
+    const targets = new Set(host.querySelectorAll('button, a[href], input, select, textarea, [tabindex], [contenteditable="true"]'))
+    if (!targets.size) targets.add(host.firstElementChild ?? host)
     for (const el of described) {
-      if (!targets.includes(el)) {
+      if (!targets.has(el)) {
         removeDescription(el)
         described.delete(el)
       }
     }
     for (const el of targets) {
-      const ids = (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)
+      const ids = descriptionIds(el)
       if (!ids.includes(descriptionId)) el.setAttribute('aria-describedby', [...ids, descriptionId].join(' '))
       described.add(el)
     }
