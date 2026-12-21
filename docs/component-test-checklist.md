@@ -1,6 +1,6 @@
 # YmUi 组件测试清单
 
-本清单包含 41 个 Playground 组件文档页、7 个公开子组件和 3 个服务或函数，共 156 条用例。每条用例给出前置条件、操作、预期结果和自动化覆盖依据。 [包入口](../src/index.ts)
+本清单包含 41 个 Playground 组件文档页、7 个公开子组件和 3 个服务或函数，共 156 条操作用例。文末另列[本轮新增的 63 项自动化测试](#新增自动化回归)，操作用例与自动化测试存在交叉。每条用例给出前置条件、操作、预期结果和自动化覆盖依据。 [包入口](../src/index.ts)
 
 ## 执行说明
 
@@ -77,9 +77,9 @@ Playground 路由 `/image/`，浏览器夹具 `/tests/fixture/image.html`。 [�
 
 | 编号 | 前置条件 | 操作 | 预期结果 | 自动化覆盖 |
 | --- | --- | --- | --- | --- |
-| IMAGE-01 | Playground 中图片已加载，关闭「点击预览」 | 点击图片，打开「点击预览」后点击同一张图，再按 Esc | 第一次点击时预览保持关闭。开启后显示同一张大图，Esc 关闭并把焦点还给预览触发器 | 已自动化 · [Playground 测试](../tests/playground.spec.ts#L568)、[image 测试](../tests/image.spec.ts#L14) |
-| IMAGE-02 | Playground 中图片固定在 240px × 240px 的区域内 | 切换「填充方式」为「完整显示」和「裁剪填满」，再切换直角和圆形 | 完整显示保留整幅图，裁剪填满铺满区域。直角无圆角，等宽高的圆形示例显示为圆 | 已自动化 · [image 测试](../tests/image.spec.ts#L14)、[image 测试](../tests/image.spec.ts#L130)、[场景测试](../tests/playground-checklist.spec.ts#L103) |
-| IMAGE-03 | 向 `src` 传入加载失败的地址，向 `fallback` 传入可加载的备用图片，开启预览 | 等备用图显示后打开预览，再让原图和备用图均加载失败 | 预览显示实际加载的备用图。两者加载均失败时显示失败内容，预览入口隐藏 | 已自动化 · [image 测试](../tests/image.spec.ts#L52)、[image 测试](../tests/image.spec.ts#L74) |
+| IMAGE-01 | Playground 中图片已加载，关闭「点击预览」 | 点击图片，打开「点击预览」后点击同一张图，再按 Esc | 第一次点击时预览保持关闭。开启后显示同一张大图，Esc 关闭并把焦点还给预览触发器 | 已自动化 · [Playground 测试](../tests/playground.spec.ts#L568)、[image 测试](../tests/image.spec.ts#L28) |
+| IMAGE-02 | Playground 中图片固定在 240px × 240px 的区域内 | 切换「填充方式」为「完整显示」和「裁剪填满」，再切换直角和圆形 | 完整显示保留整幅图，裁剪填满铺满区域。直角无圆角，等宽高的圆形示例显示为圆 | 已自动化 · [image 测试](../tests/image.spec.ts#L28)、[image 测试](../tests/image.spec.ts#L144)、[场景测试](../tests/playground-checklist.spec.ts#L103) |
+| IMAGE-03 | 向 `src` 传入加载失败的地址，向 `fallback` 传入可加载的备用图片，开启预览 | 等备用图显示后打开预览，再让原图和备用图均加载失败 | 预览显示实际加载的备用图。两者加载均失败时显示失败内容，预览入口隐藏 | 已自动化 · [image 测试](../tests/image.spec.ts#L66)、[image 测试](../tests/image.spec.ts#L88) |
 
 ### YmLayout 布局
 
@@ -88,8 +88,8 @@ Playground 路由 `/layout/`，浏览器夹具 `/tests/fixture/`。 [组件文�
 | 编号 | 前置条件 | 操作 | 预期结果 | 自动化覆盖 |
 | --- | --- | --- | --- | --- |
 | LAYOUT-01 | 浏览器夹具中的布局展开宽 232px，收起宽 56px，顶栏高 48px | 点击「收起侧栏」，再点击「展开侧栏」 | 侧栏宽度在 232px 和 56px 间切换，Logo 一直可见，系统名只在展开时显示。顶栏和主内容填满剩余空间 | 已自动化 · [layout 测试](../tests/layout.spec.ts#L18) |
-| LAYOUT-02 | 父级绑定 `collapsed` 为 true 并记录更新请求 | 点击展开，先让父级忽略请求，再由父级设为 false | 收到一次值为 false 的请求。父级修改前保持收起，修改后展开 | 已自动化 · [layout 测试](../tests/layout.spec.ts#L58) |
-| LAYOUT-03 | 启用水印，内容区可滚动且有可编辑控件 | 将水印第一行设为「内部资料」，第二行设为 `仓库 <A> & B`，滚动内容区并尝试编辑控件 | 两行按字面显示，水印始终覆盖主内容可视区，控件正常接收输入 | 已自动化 · [layout 测试](../tests/layout.spec.ts#L81)、[layout 测试](../tests/layout.spec.ts#L110) |
+| LAYOUT-02 | 父级绑定 `collapsed` 为 true 并记录更新请求 | 点击展开，先让父级忽略请求，再由父级设为 false | 收到一次值为 false 的请求。父级修改前保持收起，修改后展开 | 已自动化 · [layout 测试](../tests/layout.spec.ts#L81) |
+| LAYOUT-03 | 启用水印，内容区可滚动且有可编辑控件 | 将水印第一行设为「内部资料」，第二行设为 `仓库 <A> & B`，滚动内容区并尝试编辑控件 | 两行按字面显示，水印始终覆盖主内容可视区，控件正常接收输入 | 已自动化 · [layout 测试](../tests/layout.spec.ts#L104)、[layout 测试](../tests/layout.spec.ts#L133) |
 
 ### YmQRCode 二维码
 
@@ -97,8 +97,8 @@ Playground 路由 `/qrcode/`，浏览器夹具 `/tests/fixture/qrcode.html`。 [
 
 | 编号 | 前置条件 | 操作 | 预期结果 | 自动化覆盖 |
 | --- | --- | --- | --- | --- |
-| QRCODE-01 | 扫码器可用，示例状态为「可扫描」 | 用 Canvas 和 SVG 分别扫描「采购单-二〇二六」。再设置「PO-260016」、H 级纠错和中心标志，切换中号和特小尺寸 | 两种渲染均读出原文，四周保留扫码留白。默认标志随码面缩小，特小尺寸仍能识别单号 | 已自动化 · [qrcode 测试](../tests/qrcode.spec.ts#L75)、[qrcode 测试](../tests/qrcode.spec.ts#L97)、[qrcode 测试](../tests/qrcode.spec.ts#L210) |
-| QRCODE-02 | 浏览器夹具显示一张有效二维码 | 清空内容，点击「超长内容」填入 4000 个 `a`，再恢复有效短文本 | 依次提示「暂无二维码」「内容超出二维码容量」，两种状态均移除旧码。恢复有效内容后重新显示二维码 | 已自动化 · [qrcode 测试](../tests/qrcode.spec.ts#L116) |
+| QRCODE-01 | 扫码器可用，示例状态为「可扫描」 | 用 Canvas 和 SVG 分别扫描「采购单-二〇二六」。再设置「PO-260016」、H 级纠错和中心标志，切换中号和特小尺寸 | 两种渲染均读出原文，四周保留扫码留白。默认标志随码面缩小，特小尺寸仍能识别单号 | 已自动化 · [qrcode 测试](../tests/qrcode.spec.ts#L78)、[qrcode 测试](../tests/qrcode.spec.ts#L100)、[qrcode 测试](../tests/qrcode.spec.ts#L238) |
+| QRCODE-02 | 浏览器夹具显示一张有效二维码 | 清空内容，点击「超长内容」填入 4000 个 `a`，再恢复有效短文本 | 依次提示「暂无二维码」「内容超出二维码容量」，两种状态均移除旧码。恢复有效内容后重新显示二维码 | 已自动化 · [qrcode 测试](../tests/qrcode.spec.ts#L119) |
 | QRCODE-03 | Playground 的「扫码状态」设为「已过期」 | 点击「刷新」 | 过期提示消失，码面重新进入可扫描状态，保留原扫码内容 | 已自动化 · [Playground 测试](../tests/playground.spec.ts#L159) |
 
 ### YmSpace 间距
@@ -107,9 +107,9 @@ Playground 路由 `/space/`，浏览器夹具 `/tests/fixture/`。 [组件文档
 
 | 编号 | 前置条件 | 操作 | 预期结果 | 自动化覆盖 |
 | --- | --- | --- | --- | --- |
-| SPACE-01 | 使用 Playground 的「间距」和「排列方向」 | 横向时设置「行 8px / 列 24px」并开启换行，在窄屏使子项折行。再切为垂直 | 横向换行后行距 8px、列距 24px。垂直排列时相邻项上下间距 8px | 已自动化 · [space 测试](../tests/space.spec.ts#L21) |
+| SPACE-01 | 使用 Playground 的「间距」和「排列方向」 | 横向时设置「行 8px / 列 24px」并开启换行，在窄屏使子项折行。再切为垂直 | 横向换行后行距 8px、列距 24px。垂直排列时相邻项上下间距 8px | 已自动化 · [space 测试](../tests/space.spec.ts#L27) |
 | SPACE-02 | 同一配置区的全局尺寸为中号，`YmSpace` 无显式尺寸 | 将全局改为大号，再给组件依次设置 `size="extra-small"` 和数字 `0` | 间距依次为 16px、24px、4px、0px | 已自动化 · [space 测试](../tests/space.spec.ts#L3) |
-| SPACE-03 | 浏览器夹具的动态子项依次是「首项」「可选」「甲」「乙」，分隔符为 · | 在甲中输入「保留输入」，隐藏「可选」并反转甲乙顺序 | 显示「首项 · 乙 · 甲」，首尾没有多余分隔符，甲保留原输入 | 已自动化 · [space 测试](../tests/space.spec.ts#L41) |
+| SPACE-03 | 浏览器夹具的动态子项依次是「首项」「可选」「甲」「乙」，分隔符为 · | 在甲中输入「保留输入」，隐藏「可选」并反转甲乙顺序 | 显示「首项 · 乙 · 甲」，首尾没有多余分隔符，甲保留原输入 | 已自动化 · [space 测试](../tests/space.spec.ts#L47) |
 
 ### YmStatistic 统计数值
 
@@ -140,9 +140,9 @@ Playground 路由 `/dialog/`，浏览器夹具 `/tests/fixture/dialog.html`。 [
 
 | 编号 | 前置条件 | 操作 | 预期结果 | 自动化覆盖 |
 | --- | --- | --- | --- | --- |
-| DIALOG-01 | 浏览器夹具使用居中确认框，保留默认遮罩设置 | 点击「打开确认框」，先点击遮罩，再按 Enter。重新打开后按 Esc | 对话框位于视口中心，默认点击遮罩时保持打开。Enter 确认一次并关闭，焦点回到打开按钮。Esc 产生取消记录并关闭 | 已自动化 · [dialog 测试](../tests/dialog.spec.ts#L5) |
+| DIALOG-01 | 浏览器夹具使用居中确认框，保留默认遮罩设置 | 点击「打开确认框」，先点击遮罩，再按 Enter。重新打开后按 Esc | 对话框位于视口中心，默认点击遮罩时保持打开。Enter 确认一次并关闭，焦点回到打开按钮。Esc 产生取消记录并关闭 | 已自动化 · [dialog 测试](../tests/dialog.spec.ts#L30) |
 | DIALOG-02 | Playground 打开「模拟下次保存失败」，再点「编辑收货信息」 | 输入收货人「林悦」并套用备注模板，点击「保存」，出现错误后在收货人输入框按 Enter | 首次出现「保存失败，请重试。」并保留输入。再次保存成功，对话框关闭，页面显示收货信息已保存 | 已自动化 · [Playground 测试](../tests/playground.spec.ts#L66) |
-| DIALOG-03 | Playground 视口足以显示整个对话框，关闭状态下设置弹出位置 | 先选择「居中」并打开，关闭后选择「靠上」并再次打开 | 面板第一次在视口中心，第二次在视口上方，关闭后都能回到触发按钮继续操作 | 已自动化 · [dialog 测试](../tests/dialog.spec.ts#L5)、[场景测试](../tests/playground-checklist.spec.ts#L140) |
+| DIALOG-03 | Playground 视口足以显示整个对话框，关闭状态下设置弹出位置 | 先选择「居中」并打开，关闭后选择「靠上」并再次打开 | 面板第一次在视口中心，第二次在视口上方，关闭后都能回到触发按钮继续操作 | 已自动化 · [dialog 测试](../tests/dialog.spec.ts#L30)、[场景测试](../tests/playground-checklist.spec.ts#L140) |
 
 ### YmLoading 加载
 
@@ -160,9 +160,9 @@ Playground 路由 `/message/`，浏览器夹具 `/tests/fixture/message.html`。
 
 | 编号 | 前置条件 | 操作 | 预期结果 | 自动化覆盖 |
 | --- | --- | --- | --- | --- |
-| MESSAGE-01 | 夹具中用插槽自定义警告图标、正文和关闭按钮，开启事件日志 | 查看「库存不足」，聚焦「确认」并按 Enter | 显示自定义图标和正文。关闭后消息隐藏，关闭按钮事件和 `close-click` 各记录一次 | 已自动化 · [message 测试](../tests/message.spec.ts#L6) |
-| MESSAGE-02 | 默认 3 秒的限时消息带关闭按钮 | 在超时前把指针移入，停留超过 3 秒，聚焦关闭按钮后移出指针，再移走焦点 | 悬停或消息内有焦点时消息保持显示。两者均离开后重新计时，约 3 秒后自动关闭一次 | 已自动化 · [message 测试](../tests/message.spec.ts#L25) |
-| MESSAGE-03 | 浏览器夹具的「批量提示」通过 `Message` 在顶部和右下角发布消息 | 点击「批量提示」，再依次点击「关闭首条」和「全部关闭」 | 顶部消息按调用顺序堆叠，底部提示出现在右下区域。关闭首条保留其他消息，全部关闭后消息栈移除 | 已自动化 · [message 测试](../tests/message.spec.ts#L50) |
+| MESSAGE-01 | 夹具中用插槽自定义警告图标、正文和关闭按钮，开启事件日志 | 查看「库存不足」，聚焦「确认」并按 Enter | 显示自定义图标和正文。关闭后消息隐藏，关闭按钮事件和 `close-click` 各记录一次 | 已自动化 · [message 测试](../tests/message.spec.ts#L20) |
+| MESSAGE-02 | 默认 3 秒的限时消息带关闭按钮 | 在超时前把指针移入，停留超过 3 秒，聚焦关闭按钮后移出指针，再移走焦点 | 悬停或消息内有焦点时消息保持显示。两者均离开后重新计时，约 3 秒后自动关闭一次 | 已自动化 · [message 测试](../tests/message.spec.ts#L39) |
+| MESSAGE-03 | 浏览器夹具的「批量提示」通过 `Message` 在顶部和右下角发布消息 | 点击「批量提示」，再依次点击「关闭首条」和「全部关闭」 | 顶部消息按调用顺序堆叠，底部提示出现在右下区域。关闭首条保留其他消息，全部关闭后消息栈移除 | 已自动化 · [message 测试](../tests/message.spec.ts#L64) |
 
 ### YmNotification 消息通知
 
@@ -170,9 +170,9 @@ Playground 路由 `/notification/`，浏览器夹具 `/tests/fixture/notificatio
 
 | 编号 | 前置条件 | 操作 | 预期结果 | 自动化覆盖 |
 | --- | --- | --- | --- | --- |
-| NOTIFICATION-01 | 夹具的通知提供标题、正文和页脚插槽 | 用键盘激活「查看差异」，再激活「已阅」 | 标题显示「收货异常」，查看差异动作计数增加 1，已阅关闭通知 | 已自动化 · [notification 测试](../tests/notification.spec.ts#L6) |
-| NOTIFICATION-02 | 点击夹具的「显示计时通知」 | 在 3 秒内悬停通知，超过 3 秒后把焦点移到「关闭通知」，移出指针，再移走焦点 | 只要指针或焦点仍在通知内，通知保持显示。两者均移开才重新等待 3 秒，并产生一次超时关闭 | 已自动化 · [notification 测试](../tests/notification.spec.ts#L25) |
-| NOTIFICATION-03 | 夹具中还有一个独立的全局提示 | 点击「发布四角通知」，再用 `Notification` 句柄关闭第一条，最后关闭全部通知 | 四个视口角均可显示通知，同角通知纵向堆叠。关闭第一条保留同角第二条，清空通知后全局提示仍可见 | 已自动化 · [notification 测试](../tests/notification.spec.ts#L49) |
+| NOTIFICATION-01 | 夹具的通知提供标题、正文和页脚插槽 | 用键盘激活「查看差异」，再激活「已阅」 | 标题显示「收货异常」，查看差异动作计数增加 1，已阅关闭通知 | 已自动化 · [notification 测试](../tests/notification.spec.ts#L97) |
+| NOTIFICATION-02 | 点击夹具的「显示计时通知」 | 在 3 秒内悬停通知，超过 3 秒后把焦点移到「关闭通知」，移出指针，再移走焦点 | 只要指针或焦点仍在通知内，通知保持显示。两者均移开才重新等待 3 秒，并产生一次超时关闭 | 已自动化 · [notification 测试](../tests/notification.spec.ts#L116) |
+| NOTIFICATION-03 | 夹具中还有一个独立的全局提示 | 点击「发布四角通知」，再用 `Notification` 句柄关闭第一条，最后关闭全部通知 | 四个视口角均可显示通知，同角通知纵向堆叠。关闭第一条保留同角第二条，清空通知后全局提示仍可见 | 已自动化 · [notification 测试](../tests/notification.spec.ts#L140) |
 
 ### YmPopup 浮层
 
@@ -214,7 +214,7 @@ Playground 路由 `/config-provider/`，浏览器夹具 `/tests/fixture/`（按�
 | --- | --- | --- | --- | --- |
 | CONFIG-PROVIDER-01 | Playground「全局设置」已展开，浏览器系统配色为深色 | 依次选择「自动」「深色」「浅色」，查看画布和主要按钮 | 自动跟随深色，显式深色显示深背景和浅文字，显式浅色显示浅背景和深正文。主要按钮保持主题与文字对比 | 已自动化 · [Playground 测试](../tests/playground.spec.ts#L872) |
 | CONFIG-PROVIDER-02 | 在按钮页将「默认尺寸」设为大号、圆角 14px、浅色品牌色 `#34652e` | 经左侧菜单进入全局配置页，比较「保存」「局部小尺寸」「显式大尺寸」「胶囊形状」 | 保存按钮沿用品牌色、高 40px、圆角 14px。局部小尺寸高 24px 且圆角为 0，显式大尺寸高 40px，胶囊保持圆弧 | 已自动化 · [Playground 测试](../tests/playground.spec.ts#L872) |
-| CONFIG-PROVIDER-03 | 夹具嵌套两个 Provider，子级只覆盖成功色或显式指定模式 | 比较品牌按钮和成功按钮，再切换父级模式 | 未覆盖的品牌色按父级调色板继承，成功色由子级覆盖，显式浅色的子级使用它自己的浅色调色板 | 已自动化 · [button 测试](../tests/button.spec.ts#L76) |
+| CONFIG-PROVIDER-03 | 夹具嵌套两个 Provider，子级只覆盖成功色或显式指定模式 | 比较品牌按钮和成功按钮，再切换父级模式 | 未覆盖的品牌色按父级调色板继承，成功色由子级覆盖，显式浅色的子级使用它自己的浅色调色板 | 已自动化 · [button 测试](../tests/button.spec.ts#L97) |
 | CONFIG-PROVIDER-04 | Playground「显示模式」设为「跟随文档」，默认尺寸设为大号，文档主题跟随系统 | 在浏览器开发者工具将 `prefers-color-scheme` 依次模拟为浅色、深色、浅色，保持页面打开 | 画布和后代组件立即跟随三次变化，文案和当前选中的尺寸设置保留 | 已自动化 · [Playground 测试](../tests/playground.spec.ts#L872)、[场景测试](../tests/playground-checklist.spec.ts#L186) |
 
 ## 表单组件
@@ -274,10 +274,10 @@ Playground 路由 `/form/`，浏览器夹具 `/tests/fixture/form.html`。 [组�
 
 | 编号 | 前置条件 | 操作 | 预期结果 | 自动化覆盖 |
 | --- | --- | --- | --- | --- |
-| FORM-01 | Playground 表单为空，开启「显示校验信息」 | 点击「提交」，输入联系人「王琳」并选择「自提」，再提交，最后点「重置」 | 空表单显示联系人和配送方式的必填提示。填完整后显示「已提交」。重置后两个字段清空并显示「已重置」 | 已自动化 · [Playground 测试](../tests/playground.spec.ts#L283)、[form 测试](../tests/form.spec.ts#L7)、[场景测试](../tests/playground-checklist.spec.ts#L219) |
-| FORM-02 | 夹具的 `YmFormItem` 绑定 `profile.email`，提示插槽为「接收出库通知」 | 提交空邮箱后查看输入框的无障碍描述，填入有效邮箱并提交 | 错误时输入框标记 `aria-invalid`，描述含原提示和「请填写邮箱」。校验通过后错误移除 | 已自动化 · [form 测试](../tests/form.spec.ts#L7) |
-| FORM-03 | 夹具的「账号」使用可延迟的冲突校验 | 先填「待查询」触发校验，再改成「新账号」，点击「返回旧结果」 | 旧响应不覆盖新值或其校验状态，也不出现旧编码的冲突提示 | 已自动化 · [form 测试](../tests/form.spec.ts#L121) |
-| FORM-04 | 宽屏下填写联系人、配送方式和备注，标签对齐设为顶部 | 将每行列数（`column`）设为 4，联系人占列（`colSpan`）和占行（`rowSpan`）均设为 2。开启「只读表单」后聚焦联系人，将视口收窄到 320 px 再放宽 | 宽屏下联系人跨两列两行，窄屏降为单列并保留两行，放宽后复原。顶部标签、焦点和三个字段的值保持，联系人可聚焦且不可编辑 | 已自动化 · [form 测试](../tests/form.spec.ts#L209)、[form 测试](../tests/form.spec.ts#L253)、[Playground 测试](../tests/playground.spec.ts#L283)、[场景测试](../tests/playground-checklist.spec.ts#L219) |
+| FORM-01 | Playground 表单为空，开启「显示校验信息」 | 点击「提交」，输入联系人「王琳」并选择「自提」，再提交，最后点「重置」 | 空表单显示联系人和配送方式的必填提示。填完整后显示「已提交」。重置后两个字段清空并显示「已重置」 | 已自动化 · [Playground 测试](../tests/playground.spec.ts#L283)、[form 测试](../tests/form.spec.ts#L51)、[场景测试](../tests/playground-checklist.spec.ts#L219) |
+| FORM-02 | 夹具的 `YmFormItem` 绑定 `profile.email`，提示插槽为「接收出库通知」 | 提交空邮箱后查看输入框的无障碍描述，填入有效邮箱并提交 | 错误时输入框标记 `aria-invalid`，描述含原提示和「请填写邮箱」。校验通过后错误移除 | 已自动化 · [form 测试](../tests/form.spec.ts#L51) |
+| FORM-03 | 夹具的「账号」使用可延迟的冲突校验 | 先填「待查询」触发校验，再改成「新账号」，点击「返回旧结果」 | 旧响应不覆盖新值或其校验状态，也不出现旧编码的冲突提示 | 已自动化 · [form 测试](../tests/form.spec.ts#L165) |
+| FORM-04 | 宽屏下填写联系人、配送方式和备注，标签对齐设为顶部 | 将每行列数（`column`）设为 4，联系人占列（`colSpan`）和占行（`rowSpan`）均设为 2。开启「只读表单」后聚焦联系人，将视口收窄到 320 px 再放宽 | 宽屏下联系人跨两列两行，窄屏降为单列并保留两行，放宽后复原。顶部标签、焦点和三个字段的值保持，联系人可聚焦且不可编辑 | 已自动化 · [form 测试](../tests/form.spec.ts#L253)、[form 测试](../tests/form.spec.ts#L297)、[Playground 测试](../tests/playground.spec.ts#L283)、[场景测试](../tests/playground-checklist.spec.ts#L219) |
 
 ### YmImageUpload 图片上传
 
@@ -296,8 +296,8 @@ Playground 路由 `/input/`，浏览器夹具 `/tests/fixture/`。 [组件文档
 
 | 编号 | 前置条件 | 操作 | 预期结果 | 自动化覆盖 |
 | --- | --- | --- | --- | --- |
-| INPUT-01 | Playground 使用文本类型并开启「允许清空」 | 输入 `SKU-93` 并点击清空，再填写内容并把输入框设为只读 | 文本值清空后焦点回到输入框，清空操作只发出一次 `clear`。只读时可聚焦、无法改值，有内容时不显示清空按钮 | 已自动化 · [input 测试](../tests/input.spec.ts#L134) |
-| INPUT-02 | 夹具中的密码输入框已有 `initial` | 用键盘激活「显示密码」，再激活「隐藏密码」 | 原生类型在 `password`、`text`、`password` 间切换，值始终为 `initial`，可访问名称随状态切换 | 已自动化 · [input 测试](../tests/input.spec.ts#L186) |
+| INPUT-01 | Playground 使用文本类型并开启「允许清空」 | 输入 `SKU-93` 并点击清空，再填写内容并把输入框设为只读 | 文本值清空后焦点回到输入框，清空操作只发出一次 `clear`。只读时可聚焦、无法改值，有内容时不显示清空按钮 | 已自动化 · [input 测试](../tests/input.spec.ts#L149) |
+| INPUT-02 | 夹具中的密码输入框已有 `initial` | 用键盘激活「显示密码」，再激活「隐藏密码」 | 原生类型在 `password`、`text`、`password` 间切换，值始终为 `initial`，可访问名称随状态切换 | 已自动化 · [input 测试](../tests/input.spec.ts#L201) |
 | INPUT-03 | 启用输入框「无边框」 | 分别悬停、聚焦及禁用，再关闭无边框 | 开启时三个状态均无可见边框，恢复后重新显示边框 | 已自动化 · [input 测试](../tests/input.spec.ts#L11) |
 | INPUT-04 | 夹具绑定受控值与事件日志，值初始为空 | 用中文输入法先组合 `pin` 再提交「拼」 | 组合中输入框可显示草稿，模型保持空。提交时模型和 change 各更新一次为「拼」 | 已自动化 · [input 测试](../tests/input.spec.ts#L102) |
 
@@ -328,8 +328,8 @@ Playground 路由 `/rate/`，浏览器夹具 `/tests/fixture/rate.html`。 [组�
 | 编号 | 前置条件 | 操作 | 预期结果 | 自动化覆盖 |
 | --- | --- | --- | --- | --- |
 | RATE-01 | 在 5 星评分中启用「允许半星」「显示评语」「允许清除」 | 把指针移到第 3 颗星左半部，先悬停，再点击两次同一位置 | 悬停预览 2.5 分和第 3 条评语，模型仍为原值。首次点击提交 2.5，再点同位置清为 0 | 已自动化 · [rate 测试](../tests/rate.spec.ts#L14)、[场景测试](../tests/playground-checklist.spec.ts#L312) |
-| RATE-02 | 夹具使用可接受更新的半星评分，从 4 分开始 | 按上方向键，再按 Home 和 End。禁用后尝试点击打分或按 Home | 分数依次为 4.5、0、5，禁用后仍为 5 且无新事件 | 已自动化 · [rate 测试](../tests/rate.spec.ts#L47) |
-| RATE-03 | 夹具在半星模式使用自定义图标，提供不同的选中与未选中色 | 选择半星并检查同一颗星的两侧 | 同一颗星左右分别显示选中与未选中图层，尺寸相同，图标沿半星边界裁切 | 已自动化 · [rate 测试](../tests/rate.spec.ts#L76) |
+| RATE-02 | 夹具使用可接受更新的半星评分，从 4 分开始 | 按上方向键，再按 Home 和 End。禁用后尝试点击打分或按 Home | 分数依次为 4.5、0、5，禁用后仍为 5 且无新事件 | 已自动化 · [rate 测试](../tests/rate.spec.ts#L50) |
+| RATE-03 | 夹具在半星模式使用自定义图标，提供不同的选中与未选中色 | 选择半星并检查同一颗星的两侧 | 同一颗星左右分别显示选中与未选中图层，尺寸相同，图标沿半星边界裁切 | 已自动化 · [rate 测试](../tests/rate.spec.ts#L79) |
 
 ### YmSelect 选择器
 
@@ -341,7 +341,7 @@ Playground 路由 `/select/`，浏览器夹具 `/tests/fixture/`。 [组件文�
 | SELECT-02 | Playground 打开「多选」并将「最多可选」设为两项 | 选择两个有效仓库，尝试选择第三个，移除一个标签后再选第三个 | 达到上限时未选项不可选。移除后可补选，标签和复选状态同步 | 已自动化 · [select 测试](../tests/select.spec.ts#L68)、[Playground 测试](../tests/playground.spec.ts#L652) |
 | SELECT-03 | 为 `remoteMethod` 准备可控制时序的远程响应 | 输入旧查询和新查询，先完成新查询，再完成旧查询。随后模拟一次请求失败和恢复 | 晚到的旧结果不替换新列表。失败时列表清空，下次成功时可正常选择 | 已自动化 · [select 测试](../tests/select.spec.ts#L198) |
 | SELECT-04 | 夹具启用 `clearable` 的单选与多选，多选中有已选的禁用项 | 分别点击清空按钮 | 单选模型为 `null`，焦点回到控件。多选移除可编辑标签并保留禁用项 | 已自动化 · [select 测试](../tests/select.spec.ts#L119) |
-| SELECT-05 | 夹具的「继承配置的仓库」使用浅色、12px 圆角 | 打开列表并查看控件与浮层，切换选择器模式及尺寸圆角，再打开列表 | 控件变为指定的小尺寸和直角，列表显示深色配色和 0px 圆角，标签随配置缩小 | 已自动化 · [select 测试](../tests/select.spec.ts#L243) |
+| SELECT-05 | 夹具的「继承配置的仓库」使用浅色、12px 圆角 | 打开列表并查看控件与浮层，切换选择器模式及尺寸圆角，再打开列表 | 控件变为指定的小尺寸和直角，列表显示深色配色和 0px 圆角，标签随配置缩小 | 已自动化 · [select 测试](../tests/select.spec.ts#L250) |
 
 ### YmSwitch 开关
 
@@ -360,7 +360,7 @@ Playground 路由 `/textarea/`，浏览器夹具 `/tests/fixture/`。 [组件文
 | 编号 | 前置条件 | 操作 | 预期结果 | 自动化覆盖 |
 | --- | --- | --- | --- | --- |
 | TEXTAREA-01 | 夹具将 `maxcharacter` 设为 5，允许超限 | 输入 `a你🍊`，加一个 `x` 再删除它 | 计数从 5/5 变为 6/5 并显示错误色，删掉后恢复。校验日志依次为 `exceed-maximum` 和恢复 | 已自动化 · [textarea 测试](../tests/textarea.spec.ts#L63) |
-| TEXTAREA-02 | Playground 高度设为「自适应 2 至 5 行」，关闭字数限制 | 先输入十行，再删到一行 | 控件随内容增高至五行，多余行在控件内滚动。删至一行后控件回到两行高 | 已自动化 · [textarea 测试](../tests/textarea.spec.ts#L110)、[场景测试](../tests/playground-checklist.spec.ts#L332) |
+| TEXTAREA-02 | Playground 高度设为「自适应 2 至 5 行」，关闭字数限制 | 先输入十行，再删到一行 | 控件随内容增高至五行，多余行在控件内滚动。删至一行后控件回到两行高 | 已自动化 · [textarea 测试](../tests/textarea.spec.ts#L114)、[场景测试](../tests/playground-checklist.spec.ts#L332) |
 | TEXTAREA-03 | 「订单备注」和初值为「初稿」的「草稿」关联外部表单 | 将订单备注填为两行 A、B，读取表单值。修改草稿后点击「重置多行文本」 | 提交时订单备注含实际换行，原生重置使非受控的草稿恢复为「初稿」 | 已自动化 · [textarea 测试](../tests/textarea.spec.ts#L7) |
 
 ### YmTimePicker 时间选择器
@@ -385,10 +385,10 @@ Playground 路由 `/tree-select/`，浏览器夹具 `/tests/fixture/`。 [组件
 
 | 编号 | 前置条件 | 操作 | 预期结果 | 自动化覆盖 |
 | --- | --- | --- | --- | --- |
-| TREE-SELECT-01 | 夹具开启多选，`disabledLevels` 为 `[1, 2]` | 展开「华东大区 → 上海配送中心」，勾选第三级「虹桥仓」 | 前两级可以展开但不能选中，第三级可独立勾选，模型为 `[0]` | 已自动化 · [tree-select 测试](../tests/tree-select.spec.ts#L7) |
-| TREE-SELECT-02 | 已展开「华东大区」，「上海配送中心」原本收起，启用过滤 | 搜索「虹桥」，选中结果，再清除搜索词 | 匹配时可看到完整祖先路径。清空后恢复原展开情况，已选「虹桥仓」标签仍存在 | 已自动化 · [tree-select 测试](../tests/tree-select.spec.ts#L54) |
-| TREE-SELECT-03 | 夹具关联表单，默认选择 `east`，字段可多选 | 启用过滤并选择键为 0 的节点，读取表单值，再重置 | 表单按同名字段提交 `east` 和字符串 `"0"`，重置后仅提交初始值 `east`，面板关闭 | 已自动化 · [tree-select 测试](../tests/tree-select.spec.ts#L106) |
-| TREE-SELECT-04 | 夹具的「继承配置的区域」初始高度 40px、圆角 12px | 打开树面板，切换到深色和紧凑配置，再打开树面板 | 触发器高度变为 24px，圆角为 0，面板使用深色背景和 0px 圆角，旁边显式尺寸的区域触发器仍高 20px | 已自动化 · [tree-select 测试](../tests/tree-select.spec.ts#L119) |
+| TREE-SELECT-01 | 夹具开启多选，`disabledLevels` 为 `[1, 2]` | 展开「华东大区 → 上海配送中心」，勾选第三级「虹桥仓」 | 前两级可以展开但不能选中，第三级可独立勾选，模型为 `[0]` | 已自动化 · [tree-select 测试](../tests/tree-select.spec.ts#L36) |
+| TREE-SELECT-02 | 已展开「华东大区」，「上海配送中心」原本收起，启用过滤 | 搜索「虹桥」，选中结果，再清除搜索词 | 匹配时可看到完整祖先路径。清空后恢复原展开情况，已选「虹桥仓」标签仍存在 | 已自动化 · [tree-select 测试](../tests/tree-select.spec.ts#L83) |
+| TREE-SELECT-03 | 夹具关联表单，默认选择 `east`，字段可多选 | 启用过滤并选择键为 0 的节点，读取表单值，再重置 | 表单按同名字段提交 `east` 和字符串 `"0"`，重置后仅提交初始值 `east`，面板关闭 | 已自动化 · [tree-select 测试](../tests/tree-select.spec.ts#L135) |
+| TREE-SELECT-04 | 夹具的「继承配置的区域」初始高度 40px、圆角 12px | 打开树面板，切换到深色和紧凑配置，再打开树面板 | 触发器高度变为 24px，圆角为 0，面板使用深色背景和 0px 圆角，旁边显式尺寸的区域触发器仍高 20px | 已自动化 · [tree-select 测试](../tests/tree-select.spec.ts#L148) |
 
 ### YmUpload 文件上传
 
@@ -399,8 +399,8 @@ Playground 路由 `/upload/`，浏览器夹具 `/tests/fixture/upload.html`。 [
 | UPLOAD-01 | 夹具单文件模式仅接受合规 CSV，`first.csv` 正在上传 | 尝试选择 TXT 和超限 CSV，再选有效的 `second.csv` 并让旧请求晚返回 | 无效文件分别报告 `type` 和 `size`，保留旧上传。有效文件替换并取消旧请求，最终仅 `second.csv` 成功 | 已自动化 · [upload 测试](../tests/upload.spec.ts#L17) |
 | UPLOAD-02 | 夹具开启多文件、上限 2、关闭自动上传 | 加入 TXT 和 PDF，尝试追加 ZIP。开始上传后令 TXT 失败，再重试 TXT | 第三个文件报告 `max`。点击开始前无请求，上传有进度，重试只影响失败项，成功的 PDF 保留 | 已自动化 · [upload 测试](../tests/upload.spec.ts#L48) |
 | UPLOAD-03 | 调用包入口的 `uploadFiles`，传入文件 `part.bin` 及测试接口地址 | 在接口读取 multipart 字段并返回下载地址 | 收到 POST 和原始字节 `[0, 1, 254, 255]`，返回结果保留文件名并映射到 `/downloads/part.bin` | 已自动化 · [upload 测试](../tests/upload.spec.ts#L85) |
-| UPLOAD-04 | 调用包入口的 `uploadFiles` 上传三个文件，模拟慢成功、明确失败和请求抛错 | 使响应乱序完成，再检查结果。另用空文件数组调用，并对上传中的请求触发取消 | 批量结果仍按输入顺序，逐文件保留成功或失败。空数组返回空结果，取消信号传到进行中的请求 | 已自动化 · [upload 测试](../tests/upload.spec.ts#L108)、[upload 测试](../tests/upload.spec.ts#L139) |
-| UPLOAD-05 | 夹具显示默认继承尺寸和显式尺寸的两个上传入口 | 切换「深色」及「小尺寸直角」 | 继承入口使用深色背景，变为 24px 高且圆角为 0。显式入口保持 20px 高 | 已自动化 · [upload 测试](../tests/upload.spec.ts#L166) |
+| UPLOAD-04 | 调用包入口的 `uploadFiles` 上传三个文件，模拟慢成功、明确失败和请求抛错 | 使响应乱序完成，再检查结果。另用空文件数组调用，并对上传中的请求触发取消 | 批量结果仍按输入顺序，逐文件保留成功或失败。空数组返回空结果，取消信号传到进行中的请求 | 已自动化 · [upload 测试](../tests/upload.spec.ts#L165)、[upload 测试](../tests/upload.spec.ts#L196) |
+| UPLOAD-05 | 夹具显示默认继承尺寸和显式尺寸的两个上传入口 | 切换「深色」及「小尺寸直角」 | 继承入口使用深色背景，变为 24px 高且圆角为 0。显式入口保持 20px 高 | 已自动化 · [upload 测试](../tests/upload.spec.ts#L223) |
 
 ## 导航组件
 
@@ -452,8 +452,8 @@ Playground 路由 `/swiper/`，浏览器夹具 `/tests/fixture/swiper.html`。 [
 | 编号 | 前置条件 | 操作 | 预期结果 | 自动化覆盖 |
 | --- | --- | --- | --- | --- |
 | SWIPER-01 | 夹具中的循环轮播从「订单」页开始 | 点击上一项、下一项，再用导航选「收货」 | 依次显示「结算」「订单」「收货」，导航高亮随内容变化，每次操作仅记录一次切换 | 已自动化 · [swiper 测试](../tests/swiper.spec.ts#L9) |
-| SWIPER-02 | 在 Playground 保持普通模式 | 改为垂直和淡入淡出，切换轮播后再选卡片模式 | 普通模式使用淡入淡出切换，纵向用上、下键导航。卡片模式下当前卡片比相邻卡片宽 | 已自动化 · [swiper 测试](../tests/swiper.spec.ts#L77) |
-| SWIPER-03 | 使用三页轮播，启用自动播放，关闭循环 | 鼠标悬停暂停，移出后观察，再用键盘把焦点留在轮播内暂停，移走焦点直到到达末页 | 鼠标或焦点在轮播内时暂停，离开后等待完整间隔继续，最终停在第 3 项 | 已自动化 · [swiper 测试](../tests/swiper.spec.ts#L142) |
+| SWIPER-02 | 在 Playground 保持普通模式 | 改为垂直和淡入淡出，切换轮播后再选卡片模式 | 普通模式使用淡入淡出切换，纵向用上、下键导航。卡片模式下当前卡片比相邻卡片宽 | 已自动化 · [swiper 测试](../tests/swiper.spec.ts#L126) |
+| SWIPER-03 | 使用三页轮播，启用自动播放，关闭循环 | 鼠标悬停暂停，移出后观察，再用键盘把焦点留在轮播内暂停，移走焦点直到到达末页 | 鼠标或焦点在轮播内时暂停，离开后等待完整间隔继续，最终停在第 3 项 | 已自动化 · [swiper 测试](../tests/swiper.spec.ts#L191) |
 | SWIPER-04 | 在夹具首个 `YmSwiperItem` 中放置订单备注输入框 | 输入「保留草稿」，切换到其他项后返回 | 非当前轮播项被标记为不可交互，返回订单页后文本仍为「保留草稿」 | 已自动化 · [swiper 测试](../tests/swiper.spec.ts#L9) |
 
 ### YmTabs 选项卡
@@ -465,7 +465,7 @@ Playground 路由 `/tabs/`，浏览器夹具 `/tests/fixture/`。 [组件文档]
 | TABS-01 | 夹具初始选中「首页」 | 用左右方向键切换页签，再用 Home 返回首页 | 焦点和选中状态随键盘操作移动，活动页签和内容区通过 `aria-controls`、`aria-labelledby` 对应 | 已自动化 · [tabs 测试](../tests/tabs.spec.ts#L111) |
 | TABS-02 | Playground 使用带「事项备注」输入框的 `YmTabPanel` | 输入「下次继续」，切到其他页签后再返回 | 切换时显示各自的内容，回到事项页后草稿保留 | 已自动化 · [tabs 测试](../tests/tabs.spec.ts#L43)、[Playground 测试](../tests/playground.spec.ts#L1259) |
 | TABS-03 | 夹具中两个 `YmTabPanel` 提供不同的右侧操作 | 在首页点击「刷新首页」，再切到「事项」并使用筛选 | 刷新计数增加 1，首页保持选中。事项页显示自己的筛选控件，首页操作在该页隐藏 | 已自动化 · [tabs 测试](../tests/tabs.spec.ts#L71) |
-| TABS-04 | 在 Playground 设置全局尺寸为大号，选项卡默认继承 | 把选项卡尺寸改为小号，再切换全局尺寸和显示模式 | 局部小号生效，不随全局尺寸改变，页签颜色仍跟随当前主题 | 已自动化 · [tabs 测试](../tests/tabs.spec.ts#L147) |
+| TABS-04 | 在 Playground 设置全局尺寸为大号，选项卡默认继承 | 把选项卡尺寸改为小号，再切换全局尺寸和显示模式 | 局部小号生效，不随全局尺寸改变，页签颜色仍跟随当前主题 | 已自动化 · [tabs 测试](../tests/tabs.spec.ts#L150) |
 
 ### YmTree 树形控件
 
@@ -489,13 +489,85 @@ Playground 路由 `/tree/`，浏览器夹具 `/tests/fixture/tree.html`。 [组�
 
 | 批次 | 复验范围 | 主要断言 |
 | --- | --- | --- |
-| 01 | 窄屏录入、附件与浮层 | [D01](../tests/form.spec.ts#L283)、[D02](../tests/upload.spec.ts#L186)、[D03](../tests/playground.spec.ts#L1424) |
-| 02 | 自动配色、预览、加载与日历 | [D07](../tests/theme.spec.ts#L22)、[D04](../tests/image.spec.ts#L173)、[D05](../tests/button.spec.ts#L94)、[D06](../tests/calendar.spec.ts#L250) |
-| 03 | 金额修正、仓库限制和失败状态 | [R19](../tests/input-number.spec.ts#L144)、[R22](../tests/select.spec.ts#L295)、[R40](../tests/progress.spec.ts#L211) |
+| 01 | 窄屏录入、附件与浮层 | [D01](../tests/form.spec.ts#L327)、[D02](../tests/upload.spec.ts#L243)、[D03](../tests/playground.spec.ts#L1424) |
+| 02 | 自动配色、预览、加载与日历 | [D07](../tests/theme.spec.ts#L66)、[D04](../tests/image.spec.ts#L187)、[D05](../tests/button.spec.ts#L115)、[D06](../tests/calendar.spec.ts#L250) |
+| 03 | 金额修正、仓库限制和失败状态 | [R19](../tests/input-number.spec.ts#L144)、[R22](../tests/select.spec.ts#L302)、[R40](../tests/progress.spec.ts#L211) |
 | 04 | 控件密度、对比度与选择标记 | [S01](../tests/playground.spec.ts#L1511)、[R02](../tests/playground.spec.ts#L1537)、[R13](../tests/playground.spec.ts#L1562)、[R20](../tests/playground.spec.ts#L1589)、[R31](../tests/playground.spec.ts#L1611) |
-| 05 | 折行、降列、导航与翻页 | [D08](../tests/space.spec.ts#L65)、[R04](../tests/playground.spec.ts#L1658)、[S07](../tests/playground.spec.ts#L1678)、[S20a](../tests/playground.spec.ts#L1708)、[R29](../tests/playground.spec.ts#L1724)、[R30](../tests/playground.spec.ts#L1750) |
-| 06 | 颜色、时间、评分与输入反馈 | [S14](../tests/color-picker.spec.ts#L272)、[R14a](../tests/color-picker.spec.ts#L296)、[R15](../tests/date-picker.spec.ts#L532)、[R18](../tests/playground.spec.ts#L1781)、[R21](../tests/rate.spec.ts#L135)、[R24](../tests/playground.spec.ts#L1814)、[R25](../tests/time-picker.spec.ts#L292) |
-| 07 | 标签、选项卡、树和菜单焦点 | [R11](../tests/playground.spec.ts#L1838)、[R26](../tests/tree-select.spec.ts#L142)、[R33](../tests/playground.spec.ts#L1852)、[R33a](../tests/playground.spec.ts#L1852)、[R34](../tests/playground.spec.ts#L1900)、[S28](../tests/playground.spec.ts#L1926) |
+| 05 | 折行、降列、导航与翻页 | [D08](../tests/space.spec.ts#L71)、[R04](../tests/playground.spec.ts#L1658)、[S07](../tests/playground.spec.ts#L1678)、[S20a](../tests/playground.spec.ts#L1708)、[R29](../tests/playground.spec.ts#L1724)、[R30](../tests/playground.spec.ts#L1750) |
+| 06 | 颜色、时间、评分与输入反馈 | [S14](../tests/color-picker.spec.ts#L272)、[R14a](../tests/color-picker.spec.ts#L296)、[R15](../tests/date-picker.spec.ts#L532)、[R18](../tests/playground.spec.ts#L1781)、[R21](../tests/rate.spec.ts#L138)、[R24](../tests/playground.spec.ts#L1814)、[R25](../tests/time-picker.spec.ts#L292) |
+| 07 | 标签、选项卡、树和菜单焦点 | [R11](../tests/playground.spec.ts#L1838)、[R26](../tests/tree-select.spec.ts#L171)、[R33](../tests/playground.spec.ts#L1852)、[R33a](../tests/playground.spec.ts#L1852)、[R34](../tests/playground.spec.ts#L1900)、[S28](../tests/playground.spec.ts#L1926) |
 | 08 | 扫码、上传和异步反馈 | [R08](../tests/playground.spec.ts#L1954)、[R17](../tests/playground.spec.ts#L1984)、[R23](../tests/playground.spec.ts#L2011)、[R35](../tests/playground.spec.ts#L2038)、[R36](../tests/playground.spec.ts#L2082)、[R38](../tests/playground.spec.ts#L2111)、[S37](../tests/playground.spec.ts#L2151) |
-| 09 | 轮播暂停与卡片内容 | [R32](../tests/swiper.spec.ts#L218)、[R32a](../tests/playground.spec.ts#L2184) |
+| 09 | 轮播暂停与卡片内容 | [R32](../tests/swiper.spec.ts#L267)、[R32a](../tests/playground.spec.ts#L2184) |
 | 10 | 跨行、图标、金额、选项计数与部分重试 | [S04a](../tests/playground.spec.ts#L2232)、[S05](../tests/playground.spec.ts#L2270)、[S10](../tests/playground.spec.ts#L2290)、[S13a](../tests/playground.spec.ts#L2329)、[S27s](../tests/playground.spec.ts#L2366) |
+
+## 新增自动化回归
+
+2026-12-21 · [检查依据](./component-code-style-review.md) · [修改计划](./component-code-style-plan.md) · [执行结果及复测方法](./component-code-style-results.md)
+
+下表按自动化用例列出本轮新增的断言。同一位置生成多组用例时，按实际运行的名称分别列出。AUTO-25、26、44、45、53 为直接运行的逻辑测试，其余项目使用 Chrome。AUTO-06 至 09 使用 Chromium 的合成输入接口，AUTO-10 至 16 模拟键盘事件。两组都未使用操作系统的候选词窗口。
+
+| 编号 | 任务 | 测试名称与入口 | 操作及预期结果 |
+| --- | --- | --- | --- |
+| AUTO-01 | [P3-03](./component-code-style-results.md#p3) | [disabled and loading links block Enter, clicks and auxiliary activation without bubbling](../tests/button.spec.ts#L49) | 链接禁用或加载时，回车、点击和中键均不导航、不冒泡。解除限制后回车只激活一次。 |
+| AUTO-02 | [P2-12](./component-code-style-results.md#p2) | [channel edits follow each requested format with enableAlpha=false](../tests/color-picker.spec.ts#L352) | 关闭透明通道，逐种编辑颜色格式，回传的格式与设置一致。 |
+| AUTO-03 | [P2-12](./component-code-style-results.md#p2) | [channel edits follow each requested format with enableAlpha=true](../tests/color-picker.spec.ts#L352) | 开启透明通道，逐种编辑颜色格式，回传格式和透明度一致。 |
+| AUTO-04 | [P2-12](./component-code-style-results.md#p2) | [recent colors track pushes, index assignments, replacement and clearing](../tests/color-picker.spec.ts#L386) | 向最近颜色追加、按下标赋值、整体替换再清空，界面跟随每次变更。 |
+| AUTO-05 | [P2-13](./component-code-style-results.md#p2) | [invalid previews stay empty and controlled gray and gradient edits keep their state](../tests/color-picker.spec.ts#L399) | 传入无法解析的颜色时预览留空。灰色保留色相，受控渐变保留当前色标。 |
+| AUTO-06 | [P1-07](./component-code-style-results.md#p1) | [a candidate Enter does not publish the draft or submit the native form](../tests/composition.spec.ts#L21) | 在别名框输入候选拼音 cang 后回车，表单提交次数和变更次数均为零。确认“仓”后再回车只提交一次。 |
+| AUTO-07 | [P1-07](./component-code-style-results.md#p1) | [a candidate Enter only inserts a newline after composition ends](../tests/composition.spec.ts#L35) | 在订单备注中输入同一候选词。选词回车不换行，结束后再回车只插入一个换行。 |
+| AUTO-08 | [P1-07](./component-code-style-results.md#p1) | [按名称筛选 searches once for the committed candidate and ignores composing navigation](../tests/composition.spec.ts#L47) | 列表筛选框候选输入中用方向键、回车和 Esc，保持展开。只为最终确认的“仓”发出一次查询。 |
+| AUTO-09 | [P1-07](./component-code-style-results.md#p1) | [区域多选 searches once for the committed candidate and ignores composing navigation](../tests/composition.spec.ts#L47) | 树筛选框按同样顺序操作，合成时不关闭，确认后只发一次查询，结束后 Esc 可关闭。 |
+| AUTO-10 | [P1-07](./component-code-style-results.md#p1) | [单选仓库 ignores composing navigation and Escape without closing an open popup](../tests/composition.spec.ts#L75) | 给单选仓库发送组合键和旧式 229 键码，未打开时不打开，打开后 Esc 不误关。 |
+| AUTO-11 | [P1-07](./component-code-style-results.md#p1) | [键盘选仓 ignores composing navigation and Escape without closing an open popup](../tests/composition.spec.ts#L75) | 在树选择器重复两种组合键序列，选词期间保留展开状态。 |
+| AUTO-12 | [P1-07](./component-code-style-results.md#p1) | [收货日期 ignores composing navigation and Escape without closing an open popup](../tests/composition.spec.ts#L75) | 收货日期未打开时不误开，已打开时选词 Esc 不误关。 |
+| AUTO-13 | [P1-07](./component-code-style-results.md#p1) | [提醒时间 ignores composing navigation and Escape without closing an open popup](../tests/composition.spec.ts#L75) | 提醒时间在两种组合信号下均忽略导航键和选词 Esc。 |
+| AUTO-14 | [P1-07](./component-code-style-results.md#p1) | [color editor waits for composition to finish before opening the panel](../tests/composition.spec.ts#L93) | 选词回车不打开颜色面板，也不提交 HEX 草稿。合成结束后回车正常。 |
+| AUTO-15 | [P1-07](./component-code-style-results.md#p1) | [dialog ignores composing Enter and suppresses native Escape](../tests/composition.spec.ts#L111) | 确认框内选词回车不确认，Esc 阻止原生关闭。普通回车只确认一次。 |
+| AUTO-16 | [P1-07](./component-code-style-results.md#p1) | [numeric drafts and tree selections only commit after composition](../tests/composition.spec.ts#L125) | 组合中不提交数值草稿、不选中树节点。结束后按回车各执行一次。 |
+| AUTO-17 | [P2-10](./component-code-style-results.md#p2) | [single and paired calendars keep focus within years 0001 through 9999](../tests/date-picker.spec.ts#L693) | 单月与双月在公元 0001 和 9999 年切换，焦点不越过可用年份。 |
+| AUTO-18 | [P2-11](./component-code-style-results.md#p2) | [both date endpoints have distinct labels and share the description and tab order](../tests/date-picker.spec.ts#L717) | 日期起止输入框名称不同，说明文本关联一致，Tab 与 Shift+Tab 顺序正确。 |
+| AUTO-19 | [P1-02](./component-code-style-results.md#p1) | [business callback failures are distinct from listener errors with and without an app handler](../tests/dialog.spec.ts#L5) | 有无应用错误处理器各执行一次。业务回调失败可重试，显隐和关闭事件异常不误报业务失败。 |
+| AUTO-20 | [P2-20](./component-code-style-results.md#p2) | [unmount restores the caller attributes on the previous dropdown target](../tests/dropdown.spec.ts#L147) | 切换或卸载下拉触发目标，原目标属性恢复为调用方传入值。 |
+| AUTO-21 | [P1-04](./component-code-style-results.md#p1) | [field resets preserve the default source of each uncontrolled component](../tests/form-reset.spec.ts#L7) | 更换各类默认值后重置，核对初始副本、初始数组引用和重置时默认值。 |
+| AUTO-22 | [P1-04](./component-code-style-results.md#p1) | [only a non-cancelled native reset restores picker and selection values](../tests/form-reset.spec.ts#L30) | 阻止原生 reset 时值不变，允许重置后选择器与日期、时间恢复。 |
+| AUTO-23 | [P1-05](./component-code-style-results.md#p1) | [controlled radios respect acceptance and rejection while local groups reselect after reset](../tests/form-reset.spec.ts#L52) | 受控单选可接受或拒绝切换，非受控组重置后允许再选同一值。 |
+| AUTO-24 | [P1-05](./component-code-style-results.md#p1) | [omitted, undefined and false defaultChecked all reset to unchecked](../tests/form-reset.spec.ts#L71) | 分别省略默认勾选、传 undefined、传 false，重置后均未选中。 |
+| AUTO-25 | [P2-05](./component-code-style-results.md#p2) | [year widths apply even in loose dates while only strict months and days enforce padding](../tests/form-validation.spec.ts#L6) | 宽松与严格日期都限制年份位数。严格格式按月日占位符决定是否补零，无效日期均拒绝。 |
+| AUTO-26 | [P2-05](./component-code-style-results.md#p2) | [missing field paths stay reactive without reading inherited values](../tests/form-validation.spec.ts#L22) | 访问尚未建立的字段路径仍能响应后续赋值，不读取原型上的同名属性。 |
+| AUTO-27 | [P3-04](./component-code-style-results.md#p3) | [form feedback slots accept inherited text, local nodes and empty content](../tests/form.spec.ts#L7) | 表单反馈可继承纯文本、覆盖成字段节点、在空内容时回退，显式关闭时没有图标。 |
+| AUTO-28 | [P0-02](./component-code-style-results.md#p0) | [only the first enabled constraint determines empty-value handling and required state](../tests/form.spec.ts#L22) | 空值只受首个启用的约束影响，真实提交、静默校验、星号和必填属性一致。 |
+| AUTO-29 | [P0-02](./component-code-style-results.md#p0) | [invalid patterns and failed validators keep the field error and message priority](../tests/form.spec.ts#L41) | 无效正则、同步抛错和异步拒绝返回字段错误并保留消息优先级。 |
+| AUTO-30 | [P2-05](./component-code-style-results.md#p2) | [a thrown requestSubmit or reset cannot leak options into the next native action](../tests/form.spec.ts#L346) | 原生提交或重置抛错后，下一次操作不会复用上次选项。 |
+| AUTO-31 | [P2-15](./component-code-style-results.md#p2) | [wildcards still require an image and only an absent MIME may fall back to its suffix](../tests/image-upload.spec.ts#L185) | 图片上传即使配置全部文件仍拒绝非图片，仅 MIME 为空时允许按后缀判断。 |
+| AUTO-32 | [P2-16](./component-code-style-results.md#p2) | [reordering keeps the active image and removal or disposal releases only its own object URLs](../tests/image-upload.spec.ts#L201) | 重排时预览跟随同一文件，删除与卸载各释放自己的对象地址，不重复释放。 |
+| AUTO-33 | [P1-01](./component-code-style-results.md#p1) | [image lengths trim numbers, preserve CSS units and clear stale dimensions](../tests/image.spec.ts#L14) | 图片宽高输入带空格数字时应用像素，CSS 单位原样生效，清空后移除旧尺寸。 |
+| AUTO-34 | [P2-06](./component-code-style-results.md#p2) | [clear publishes the text left by a synchronous focus listener](../tests/input.spec.ts#L134) | 清空并触发聚焦回调后读取最终文本，避免回写陈旧值或重复发事件。 |
+| AUTO-35 | [P3-06](./component-code-style-results.md#p3) | [the header keeps its landmark, keyboard order and height with or without slot content](../tests/layout.spec.ts#L58) | 带链接与空插槽的顶栏均保留 banner 地标和高度。侧栏切换、窗口变化及正反 Tab 不丢焦点。 |
+| AUTO-36 | [P2-19](./component-code-style-results.md#p2) | [embedded controls resolve the source document, follow its color and redraw at its pixel ratio](../tests/loading.spec.ts#L79) | iframe 内挂载加载层、浮层和二维码，核对目标文档、主题色与像素比变化。 |
+| AUTO-37 | [P2-22](./component-code-style-results.md#p2) | [empty string group IDs and page values stay distinct from a closed popup](../tests/menu.spec.ts#L108) | 菜单分组 ID 和页值为空字符串或 0 时仍可激活，与未展开状态区分。 |
+| AUTO-38 | [P0-03](./component-code-style-results.md#p0) | [closeAll closes the whole snapshot before reporting synchronous callback errors](../tests/message.spec.ts#L6) | 提示 A 抛错时仍关闭 B。回调中新建的 C 留存，重复关闭无副作用，单错与多错可追踪。 |
+| AUTO-39 | [P1-08](./component-code-style-results.md#p1) | [Message reports each callback failure after cleanup and preserves close order](../tests/notification.spec.ts#L14) | 提示先执行专用回调，再清理并执行通用回调。任一或两者抛错时都只关闭一次。 |
+| AUTO-40 | [P1-08](./component-code-style-results.md#p1) | [Notification reports each callback failure after cleanup and preserves close order](../tests/notification.spec.ts#L14) | 通知先清理再执行专用与通用回调。单错不丢对象，双错不丢先后顺序。 |
+| AUTO-41 | [P1-08](./component-code-style-results.md#p1) | [notification closeAll keeps new entries and reports synchronous errors in snapshot order](../tests/notification.spec.ts#L48) | 批量关闭通知只处理本次快照，保留新条目，按顺序汇总同步错误。 |
+| AUTO-42 | [P1-08](./component-code-style-results.md#p1) | [timeouts call the dedicated handler before onClose and release each host once](../tests/notification.spec.ts#L75) | 到时先通知超时再调用关闭回调，每个宿主只释放一次。 |
+| AUTO-43 | [P2-17](./component-code-style-results.md#p2) | [inline feedback remains dismissible in a disabled form and cancels timers on unmount](../tests/notification.spec.ts#L233) | 禁用表单内的内联提示仍可关闭。卸载后不再触发超时。 |
+| AUTO-44 | [P2-03](./component-code-style-results.md#p2) | [grid spans, page sizes, ratings and length limits have different lower and upper bounds](../tests/numbers.spec.ts#L6) | 跨度、容量、星数与文本上限分别验证负数、零、非法值和各自允许范围。 |
+| AUTO-45 | [P2-04](./component-code-style-results.md#p2) | [precision is bounded and an unrepresentable interval keeps the nearer boundary](../tests/numbers.spec.ts#L19) | 精度限制为 0–20，范围内没有可表示值时使用离输入更近的边界。 |
+| AUTO-46 | [P2-18](./component-code-style-results.md#p2) | [touch does not open a hover popup and detached rounds cannot consume later Escape events](../tests/popup.spec.ts#L152) | 触屏不误开悬停弹层。卸载后上一次打开的监听器不会消费后续 Esc。 |
+| AUTO-47 | [P1-03](./component-code-style-results.md#p1) | [the adapter distinguishes both capacity limits from unrelated encoder errors](../tests/qrcode.spec.ts#L133) | 超过字符上限或实际编码容量时展示占位。非容量 RangeError 原样抛出。 |
+| AUTO-48 | [P2-22](./component-code-style-results.md#p2) | [an explicit value equal to the length stays active in reverse order](../tests/steps.spec.ts#L112) | 反向展示时，等于步骤数的显式业务值仍标记为当前步骤。 |
+| AUTO-49 | [P2-24](./component-code-style-results.md#p2) | [out-of-bounds and non-finite owner values are clamped without emitting requests](../tests/swiper.spec.ts#L57) | 父级传负数、超界或非有限下标时显示正确位置，不反向触发切换请求。 |
+| AUTO-50 | [P2-24](./component-code-style-results.md#p2) | [autoplay waits a full interval after a refused request and stops on unmount](../tests/swiper.spec.ts#L67) | 自动播放的受控请求被拒绝后整段间隔才重试。父级接受后正确切换，卸载后不再触发。 |
+| AUTO-51 | [P2-24](./component-code-style-results.md#p2) | [a swiper item without a parent explains the required container](../tests/swiper.spec.ts#L96) | 单独挂载轮播项时明确提示需放入轮播框。 |
+| AUTO-52 | [P2-23](./component-code-style-results.md#p2) | [a tab panel mounted without tabs identifies its required parent](../tests/tabs.spec.ts#L179) | 单独挂载标签面板时明确提示需放入页签容器。 |
+| AUTO-53 | [P2-02](./component-code-style-results.md#p2) | [lengths distinguish signed offsets, nonnegative widths and CSS expressions](../tests/theme.spec.ts#L4) | 验证偏移量、非负宽度、空白、数字字符串和 CSS 表达式的不同处理。 |
+| AUTO-54 | [P2-01](./component-code-style-results.md#p2) | [all control sizes override an inherited size, including an explicit medium](../tests/theme.spec.ts#L22) | 切换四档尺寸，验证组件本地值优先于祖先配置，显式中号也能覆盖其他档位。 |
+| AUTO-55 | [P2-11](./component-code-style-results.md#p2) | [both time endpoints have distinct labels and share the description and tab order](../tests/time-picker.spec.ts#L427) | 时间起止输入框名称不同、描述一致，键盘正反顺序正确。 |
+| AUTO-56 | [P2-20](./component-code-style-results.md#p2) | [description updates preserve other IDs for dynamically added and removed targets](../tests/tooltip.spec.ts#L139) | 动态增删提示目标时仅增删当前提示的说明 ID，不覆盖其他来源。 |
+| AUTO-57 | [P0-01](./component-code-style-results.md#p0) | [nested selectors keep their checkboxes and submitted values independent of the outer group](../tests/tree-select.spec.ts#L7) | 树选择器嵌入复选组后，勾选、标签、表单和事件对应同一值，外部复选组不变。 |
+| AUTO-58 | [P2-09](./component-code-style-results.md#p2) | [a matching parent remains a direct candidate while its matching descendant can be folded](../tests/tree-select.spec.ts#L203) | 父子节点同时命中时，父节点仍是直接候选，后代可临时折叠。 |
+| AUTO-59 | [P1-06](./component-code-style-results.md#p1) | [text responses, formatter exceptions and HTTP failures stay scoped to the file](../tests/upload.spec.ts#L114) | 非 JSON 文本回退、格式化失败和 HTTP 失败均保留文件级结果。 |
+| AUTO-60 | [P1-06](./component-code-style-results.md#p1) | [cancelling before dispatch skips the custom request and completed progress callbacks are ignored](../tests/upload.spec.ts#L131) | 分派前取消不启动请求。完成后的进度回调不会再更改状态。 |
+| AUTO-61 | [P2-15](./component-code-style-results.md#p2) | [updated accept and byte limits apply to the next selection including the exact boundary](../tests/upload.spec.ts#L273) | 动态切换后缀和字节限制，新选择使用最新规则。等于上限可选，多 1 字节被拒。 |
+| AUTO-62 | [P2-15](./component-code-style-results.md#p2) | [a successful transport can carry errors and top-level failures take precedence](../tests/upload.spec.ts#L287) | 成功传输中的业务错误仍按失败处理，顶层错误消息优先。 |
+| AUTO-63 | [P2-14](./component-code-style-results.md#p2) | [names keep only short final extensions separate and same-name files have distinct removal targets](../tests/upload.spec.ts#L305) | 短后缀独立显示，长后缀和特殊名称不误拆。同名文件可分别移除。 |
