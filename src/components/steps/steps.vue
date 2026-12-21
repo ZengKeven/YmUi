@@ -16,20 +16,22 @@ const slots = defineSlots<{ icon?: StepSlot; title?: StepSlot; content?: StepSlo
 
 const model = useModel(props, 'current')
 const id = useId()
-const current = computed(() => model.value ?? props.options[0]?.value ?? 0)
+const values = computed(() => props.options.map((option, index) => option.value ?? index))
+const current = computed(() => model.value ?? values.value[0] ?? 0)
 const statusLabels = { default: '待开始', process: '进行中', finish: '已完成', error: '出错' }
 
 const steps = computed(() => {
   const options = props.options
   const value = current.value
   const finished = value === 'FINISH' || (value === options.length && options.every(option => option.value === undefined))
-  const active = finished ? options.length : options.findIndex((option, i) => (option.value ?? i) === value)
+  const active = finished ? options.length : values.value.indexOf(value)
   const items = options.map((option, index) => {
+    const isActive = index === active
     let status: StepStatus = 'default'
     if (option.status && option.status !== 'default') status = option.status
     else if (index < active) status = 'finish'
-    else if (index === active) status = 'process'
-    return { option, index, status, value: option.value ?? index, active: index === active }
+    else if (isActive) status = 'process'
+    return { option, index, status, value: values.value[index], active: isActive, descriptionId: `${id}-${index}` }
   })
   return props.sequence === 'reverse' ? items.reverse() : items
 })
@@ -46,10 +48,10 @@ function select(value: StepValue, e: MouseEvent) {
   <ol class="ym-steps" aria-label="步骤条" role="list" :data-size="props.size"
     :data-layout="props.layout" :data-sequence="props.sequence" :data-separator="props.separator">
     <li v-for="(step, position) in steps" :key="step.value" class="ym-steps__item"
-      :aria-current="step.active ? 'step' : undefined" :aria-describedby="props.readonly ? `${id}-${step.index}` : undefined"
+      :aria-current="step.active ? 'step' : undefined" :aria-describedby="props.readonly ? step.descriptionId : undefined"
       :data-status="step.status">
       <component :is="props.readonly ? 'span' : YmButton" class="ym-steps__heading"
-        :variant="props.readonly ? undefined : 'text'" :aria-describedby="props.readonly ? undefined : `${id}-${step.index}`"
+        :variant="props.readonly ? undefined : 'text'" :aria-describedby="props.readonly ? undefined : step.descriptionId"
         @click="select(step.value, $event)">
         <span class="ym-steps__anchor" aria-hidden="true">
           <span class="ym-steps__marker"
@@ -68,7 +70,7 @@ function select(value: StepValue, e: MouseEvent) {
           <slot name="title" :option="step.option" :index="step.index" :status="step.status">{{ step.option.title }}</slot>
         </span>
       </component>
-      <span :id="`${id}-${step.index}`" hidden>{{ statusLabels[step.status] }}</span>
+      <span :id="step.descriptionId" hidden>{{ statusLabels[step.status] }}</span>
       <div v-if="step.option.content || slots.content" class="ym-steps__content">
         <slot name="content" :option="step.option" :index="step.index" :status="step.status">{{ step.option.content }}</slot>
       </div>

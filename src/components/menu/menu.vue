@@ -15,7 +15,9 @@ const expanded = useModel(props, 'expanded')
 const popup = ref<MenuValue>()
 
 watchEffect(() => {
-  if (!props.collapsed || !props.items.some(item => item.value === popup.value)) popup.value = undefined
+  const open = popup.value
+  if (open === undefined) return
+  if (!props.collapsed || !props.items.some(item => item.value === open)) popup.value = undefined
 })
 
 function toggleGroup(value: MenuValue) {

@@ -108,3 +108,11 @@ test('step markers react to inherited size, mode, palette and radius and respect
   await cases.getByLabel('步骤局部尺寸').check()
   await expect(marker).toHaveCSS('height', '20px')
 })
+
+test('an explicit value equal to the length stays active in reverse order', async ({ page }) => {
+  await page.goto('/tests/fixture/')
+  const steps = page.locator('#steps-explicit').getByRole('listitem')
+  await expect(steps.first()).toHaveAttribute('data-status', 'default')
+  await expect(steps.last()).toHaveAttribute('aria-current', 'step')
+  await expect(steps.last()).toHaveAccessibleDescription('进行中')
+})

@@ -27,6 +27,9 @@ function recordChange(next: StepValue, previous: StepValue, context: { e: MouseE
 </script>
 
 <template>
+  <div id="steps-explicit">
+    <YmSteps :options="[{ title: '当前任务', value: 2 }, { title: '后续任务', value: 3 }]" :current="2" sequence="reverse" readonly />
+  </div>
   <div id="steps-default"><YmSteps :options="indexed" /></div>
   <div id="steps-complete"><YmSteps :options="indexed" :current="indexed.length" readonly /></div>
   <div id="steps-cases">

@@ -4,6 +4,7 @@ import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import { YmPopup } from '../popup'
 import MenuChildren from './menu-children.vue'
+import { itemAttrs } from './item-attrs'
 import type { MenuItem, MenuValue } from './types'
 
 const props = defineProps<{
@@ -37,8 +38,7 @@ function activate() {
         <YmButton class="ym-menu__item" :class="{ 'ym-menu__item--compact': props.collapsed,
           'ym-menu__item--ancestor': Boolean(selectedChild) }"
           :href="group ? undefined : props.item.href" :content="props.collapsed ? undefined : props.item.label"
-          :theme="current ? 'primary' : 'default'" :variant="current ? 'base' : 'text'"
-          :aria-label="props.item.label" :aria-current="current ? 'page' : undefined"
+          v-bind="itemAttrs(current)" :aria-label="props.item.label"
           :aria-description="props.collapsed && selectedChild ? '当前页面 · ' + selectedChild.label : undefined"
           :aria-expanded="group ? open : undefined" :aria-controls="group && open ? (props.collapsed ? panelId : inlineId) : undefined"
           @click="activate">

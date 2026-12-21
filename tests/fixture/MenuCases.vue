@@ -10,6 +10,9 @@ const items: MenuItem[] = [
   ] },
   { value: 'reports', label: '营运报表', icon: 'reports', href: '#menu-reports' },
 ]
+const edgeItems: MenuItem[] = [{ value: '', label: '空值目录', children: [{ value: 0, label: '零值页面' }] }]
+const showEdge = ref(false)
+const collapsed = ref(true)
 const selected = ref<string | number>('overview')
 const expanded = ref<(string | number)[]>([])
 const changes = ref<(string | number)[]>([])
@@ -41,4 +44,10 @@ const accent = ref('#236547')
       </ConfigProvider>
     </ConfigProvider>
   </div>
+  <button @click="showEdge = true">展示边界菜单</button>
+  <section v-if="showEdge" id="edge-menu">
+    <button @click="collapsed = !collapsed">切换边界折叠</button>
+    <YmMenu v-model="selected" :items="edgeItems" :collapsed="collapsed" />
+    <YmMenu :items="[{ value: '', label: '空值页面' }]" model-value="" />
+  </section>
 </template>
