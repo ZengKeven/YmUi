@@ -21,15 +21,7 @@ const displaySize = ref(160)
 const pixelRatio = ref(1)
 const ink = ref('currentColor')
 const paper = ref('var(--ym-color-surface)')
-const cells = computed(() => {
-  if (!props.value) return null
-  try {
-    return encodeQRCode(props.value, props.level)
-  } catch (error) {
-    if (error instanceof RangeError) return null
-    throw error
-  }
-})
+const cells = computed(() => props.value ? encodeQRCode(props.value, props.level) : null)
 // 固定像素的标志在小码面上会遮住过多码点。只缩放默认尺寸，保留显式指定的宽高。
 const iconSize = computed(() => props.iconSize ?? Math.min(40, Math.floor(displaySize.value * 0.15)))
 const drawing = computed(() => cells.value && createDrawing(cells.value, displaySize.value,

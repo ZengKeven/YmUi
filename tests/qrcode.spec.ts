@@ -1,5 +1,8 @@
 import { createHash } from 'node:crypto'
+import { mock } from 'node:test'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { encodeQRCode } from '../src/components/qrcode/encode'
+import { QrCode } from '../src/components/qrcode/qrcodegen'
 
 // 从屏幕截图取样，Canvas 和 SVG 共用相同的验证方式。
 async function sampleCode(image: Locator, modules?: number) {
@@ -125,6 +128,31 @@ test('empty and over-capacity values clear the old symbol and a valid value rest
   await input.fill('已恢复')
   await expect(code.getByRole('img')).toBeVisible()
   await expect(code).not.toContainText('超出')
+})
+
+test('the adapter distinguishes both capacity limits from unrelated encoder errors', async ({ page }) => {
+  const code = page.locator('#code')
+  const input = page.getByRole('textbox', { name: '内容' })
+  await page.getByRole('combobox', { name: '纠错级别' }).selectOption('H')
+  for (const type of ['canvas', 'svg']) {
+    await page.getByRole('combobox', { name: '渲染方式' }).selectOption(type)
+    for (const value of ['1'.repeat(7090), '仓'.repeat(1800)]) {
+      await input.fill(value)
+      await expect(code.getByRole('img')).toHaveCount(0)
+      await expect(code.getByRole('status')).toHaveText('内容超出二维码容量')
+      await input.fill('恢复')
+      await expect(code.getByRole('img')).toBeVisible()
+    }
+  }
+  expect(encodeQRCode('1'.repeat(7090), 'H')).toBeNull()
+  expect(encodeQRCode('仓'.repeat(1800), 'H')).toBeNull()
+  const problem = new RangeError('Invalid value')
+  const method = mock.method(QrCode, 'encodeSegments', () => { throw problem })
+  try {
+    expect(() => encodeQRCode('YM', 'H')).toThrow(problem)
+  } finally {
+    method.mock.restore()
+  }
 })
 
 test('a rectangular logo renders at the center and a failed replacement restores all modules', async ({ page }) => {
