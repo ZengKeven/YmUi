@@ -6,7 +6,8 @@ import { computed, ref, watch } from 'vue'
 import { pixelLength } from '../length'
 import { isControlSize } from '../config-provider/size'
 import { YmIcon } from '../icon'
-import rateProps from './props'
+import { isNonNegativeSafeInteger } from '../integer'
+import rateProps, { defaultCount } from './props'
 
 defineOptions({ name: 'YmRate' })
 const props = defineProps(rateProps)
@@ -20,7 +21,7 @@ defineSlots<{ icon?: (scope: { index: number; size: string; color: string }) => 
 const initial = props.defaultValue
 const local = ref(initial)
 const preview = ref<number>()
-const count = computed(() => Number.isSafeInteger(props.count) && props.count >= 0 ? props.count : 5)
+const count = computed(() => isNonNegativeSafeInteger(props.count) ? props.count : defaultCount)
 const step = computed(() => props.allowHalf ? 0.5 : 1)
 const controlled = computed(() => props.modelValue ?? props.value)
 const selected = computed(() => {

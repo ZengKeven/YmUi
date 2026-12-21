@@ -32,7 +32,7 @@ function recordChange(event: { current: number; previous: number; pageSize: numb
       :theme="{ light: { primary }, dark: { primary: '#99bbdd' } }">
       <ConfigProvider :radius="compact ? 0 : 13">
         <YmPagination v-model:current="current" v-model:page-size="pageSize" :total="total"
-          :page-size-options="[10, 20, 50]" :disabled="disabled"
+          :page-size-options="[10, 0, 20, 1.5, -1, 50, NaN, 20, Number.MAX_SAFE_INTEGER + 1]" :disabled="disabled"
           :size="localSize ? 'extra-small' : undefined" @change="recordChange" />
       </ConfigProvider>
     </ConfigProvider>

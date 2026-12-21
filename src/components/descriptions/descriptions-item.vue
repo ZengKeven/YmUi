@@ -1,6 +1,6 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
-import { isPositiveInteger } from '../grid'
+import { gridSpan } from '../grid'
 import { descriptionsItemProps } from './props'
 
 defineOptions({ name: 'YmDescriptionsItem' })
@@ -14,8 +14,8 @@ defineSlots<{
 
 <template>
   <div class="ym-descriptions__item" :style="{
-    '--ym-descriptions-col-span': isPositiveInteger(props.colSpan) ? props.colSpan : 1,
-    gridRow: 'span ' + (isPositiveInteger(props.rowSpan) ? props.rowSpan : 1),
+    '--ym-descriptions-col-span': gridSpan(props.colSpan),
+    gridRow: 'span ' + gridSpan(props.rowSpan),
   }">
     <dt class="ym-descriptions__label"><slot name="label">{{ props.label }}</slot></dt>
     <dd class="ym-descriptions__content"><slot name="content"><slot>{{ props.content }}</slot></slot></dd>

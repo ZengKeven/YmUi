@@ -1,7 +1,7 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
 import { computed, defineVaporComponent, inject, onScopeDispose, ref, shallowRef, useId, useTemplateRef, watch, type InputHTMLAttributes } from 'vue'
-import { isPositiveInteger } from '../grid'
+import { gridSpan } from '../grid'
 import { YmIcon } from '../icon'
 import { formKey, type FormField } from './context'
 import { provideFieldReset } from './field-reset'
@@ -141,8 +141,8 @@ onScopeDispose(() => { generation++; unregister?.() })
     :data-hide-label="hideLabel || undefined" :data-success-border="props.successBorder || props.status === 'success' || undefined"
     :style="{
       '--ym-form-label-width': typeof labelWidth === 'number' ? labelWidth + 'px' : labelWidth,
-      '--ym-form-col-span': isPositiveInteger(props.colSpan) ? props.colSpan : 1,
-      gridRow: 'span ' + (isPositiveInteger(props.rowSpan) ? props.rowSpan : 1),
+      '--ym-form-col-span': gridSpan(props.colSpan),
+      gridRow: 'span ' + gridSpan(props.rowSpan),
     }"
     :role="labelGroup ? 'group' : undefined" :aria-labelledby="labelGroup ? uid + '-label' : undefined"
     :aria-describedby="labelGroup ? description : undefined" @focusout="blur">

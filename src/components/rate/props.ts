@@ -1,5 +1,8 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
+import { isNonNegativeSafeInteger } from '../integer'
 import type { RateProps } from './types'
+
+export const defaultCount = 5
 
 export default {
   /** 当前评分，支持双向绑定。 */
@@ -15,7 +18,7 @@ export default {
   /** 是否禁用交互。 */
   disabled: { type: Boolean, default: undefined },
   /** 星星数量，默认五颗。 */
-  count: { type: Number, default: 5, validator: (n: number) => Number.isSafeInteger(n) && n >= 0 },
+  count: { type: Number, default: defaultCount, validator: isNonNegativeSafeInteger },
   /** 星星之间的像素间距。 */
   gap: { type: Number, default: 4, validator: (n: number) => Number.isFinite(n) && n >= 0 },
   /** 图标尺寸，省略时继承 ConfigProvider。 */

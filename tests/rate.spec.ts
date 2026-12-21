@@ -12,6 +12,9 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('whole stars are the default and a half-star preview never emits a change', async ({ page }) => {
+  const empty = page.locator('#empty-rating')
+  await expect(empty).toHaveAttribute('aria-valuemax', '0')
+  await expect(stars(empty)).toHaveCount(0)
   const basic = page.getByRole('slider', { name: '评分', exact: true }).and(page.locator('#basic'))
   await expect(stars(basic)).toHaveCount(5)
   await expect(basic).toHaveAttribute('aria-valuenow', '0')

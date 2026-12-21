@@ -3,7 +3,8 @@ import { computed, useModel, watch } from 'vue'
 import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import { YmSelect, type SelectValue } from '../select'
-import paginationProps from './props'
+import { isPositiveSafeInteger, positiveIntegerOr } from '../integer'
+import paginationProps, { defaultPageSize } from './props'
 import type { PageInfo } from './types'
 
 defineOptions({ name: 'YmPagination' })
@@ -18,8 +19,8 @@ const current = useModel(props, 'current')
 const pageSize = useModel(props, 'pageSize')
 const total = computed(() => Number.isFinite(props.total)
   ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.trunc(props.total))) : 0)
-const perPage = computed(() => isPageSize(pageSize.value) ? pageSize.value : 10)
-const options = computed(() => [...new Set([...props.pageSizeOptions.filter(isPageSize), perPage.value])]
+const perPage = computed(() => positiveIntegerOr(pageSize.value, defaultPageSize))
+const options = computed(() => [...new Set([...props.pageSizeOptions.filter(isPositiveSafeInteger), perPage.value])]
   .map(value => ({ value, label: `${value} 条/页` })))
 const pageCount = computed(() => pagesFor(perPage.value))
 const active = computed(() => Number.isFinite(current.value)
@@ -38,10 +39,6 @@ const pages = computed(() => {
   return [1, 'more-before', page - 1, page, page + 1, 'more-after', last]
 })
 
-function isPageSize(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
-}
-
 function pagesFor(size: number) {
   return Math.max(1, Math.ceil(total.value / size))
 }
@@ -54,7 +51,7 @@ function selectPage(page: number) {
 }
 
 function changePageSize(size: SelectValue) {
-  if (props.disabled || size === perPage.value || !isPageSize(size)) return
+  if (props.disabled || size === perPage.value || !isPositiveSafeInteger(size)) return
   const previous = active.value
   const page = Math.min(previous, pagesFor(size))
   pageSize.value = size

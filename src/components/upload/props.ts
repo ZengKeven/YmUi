@@ -1,5 +1,6 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
 import inputProps from '../input/props'
+import { isNonNegativeInteger } from '../integer'
 import type { SharedUploadProps, UploadProps } from './types'
 
 export const sharedUploadProps = {
@@ -10,7 +11,7 @@ export const sharedUploadProps = {
   /** 允许选择多个文件。 */
   multiple: Boolean,
   /** 多选模式的文件数量上限。 */
-  max: { type: Number, default: 0, validator: (n: number) => Number.isInteger(n) && n >= 0 },
+  max: { type: Number, default: 0, validator: isNonNegativeInteger },
   /** 可选择的文件类型，默认不限。 */
   accept: { type: String, default: '' },
   /** 每个文件的大小上限。 */

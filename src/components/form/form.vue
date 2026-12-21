@@ -1,7 +1,7 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
 import { computed, onScopeDispose, provide, ref, useTemplateRef, watch } from 'vue'
-import { isPositiveInteger } from '../grid'
+import { positiveIntegerOr } from '../integer'
 import { formKey, type FormField } from './context'
 import { formControlKey } from './control-state'
 import formProps, { defaultColumn } from './props'
@@ -25,7 +25,7 @@ const minWidth = computed(() => Math.max(0, props.minControlWidth))
 watch([form, () => props.column, () => props.labelWidth, () => props.labelAlign, minWidth, () => props.size],
   ([element, requested, labelWidth, align, minimum], _, onCleanup) => {
     if (!element) return
-    const count = isPositiveInteger(requested) ? requested : defaultColumn
+    const count = positiveIntegerOr(requested, defaultColumn)
     if (count === 1 || !minimum) {
       columns.value = count
       return

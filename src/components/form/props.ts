@@ -1,6 +1,6 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
 import buttonProps from '../button/props'
-import { isPositiveInteger } from '../grid'
+import { isPositiveSafeInteger } from '../integer'
 import type { FormProps } from './types'
 
 export const defaultColumn = 3
@@ -13,7 +13,7 @@ export default {
   /** 自定义规则的默认文案。 */
   errorMessage: Object as PropType<FormProps['errorMessage']>,
   /** 每行的表单列数，默认 3。 */
-  column: { type: Number, default: defaultColumn, validator: isPositiveInteger },
+  column: { type: Number, default: defaultColumn, validator: isPositiveSafeInteger },
   /** 降列前为控件保留的宽度，设为 0 时固定列数。 */
   minControlWidth: { type: Number, default: 120, validator: (v: number) => Number.isFinite(v) && v >= 0 },
   /** 标签对齐方式。 */

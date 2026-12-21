@@ -1,11 +1,14 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
 import buttonProps from '../button/props'
-import { isPositiveInteger } from '../grid'
+import { gridSpanProp } from '../grid'
+import { isPositiveSafeInteger } from '../integer'
 import type { DescriptionsItemProps, DescriptionsProps } from './types'
+
+export const defaultColumn = 2
 
 export default {
   /** 每行的描述列数，默认 2。 */
-  column: { type: Number, default: 2, validator: isPositiveInteger },
+  column: { type: Number, default: defaultColumn, validator: isPositiveSafeInteger },
   /** 统一标签宽度，省略时标签与内容按 1:2 分配。 */
   labelWidth: [Number, String] as PropType<DescriptionsProps['labelWidth']>,
   /** 局部尺寸，优先于全局尺寸。 */
@@ -18,7 +21,7 @@ export const descriptionsItemProps = {
   /** 内容文本，支持数字。 */
   content: [String, Number] as PropType<DescriptionsItemProps['content']>,
   /** 当前描述项占用的列数。 */
-  colSpan: { type: Number, default: 1, validator: isPositiveInteger },
+  colSpan: gridSpanProp,
   /** 当前描述项占用的行数。 */
-  rowSpan: { type: Number, default: 1, validator: isPositiveInteger },
+  rowSpan: gridSpanProp,
 } satisfies ComponentObjectPropsOptions<DescriptionsItemProps>

@@ -47,5 +47,6 @@ function update(value: number) {
         <YmRate id="local" :default-value="1" size="small" color="#1665ac" />
       </ConfigProvider>
     </ConfigProvider>
+    <YmRate id="empty-rating" :count="0" />
   </main>
 </template>
