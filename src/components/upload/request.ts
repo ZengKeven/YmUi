@@ -18,15 +18,21 @@ export function maxBytes(limit: SharedUploadProps['sizeLimit']) {
   return limit.size * { B: 1, KB: 1024, MB: 1024 ** 2, GB: 1024 ** 3 }[limit.unit]
 }
 
-export function toUploadFile(raw: File): UploadFile {
+type SourceFile = UploadFile & { raw: File }
+type SendFile = (file: SourceFile, context: UploadRequestContext) => Promise<UploadResult>
+
+export function hasSource(file: UploadFile): file is SourceFile {
+  return !!file.raw
+}
+
+export function toUploadFile(raw: File): SourceFile {
   return { raw, name: raw.name, type: raw.type, size: raw.size, status: 'waiting' }
 }
 
-function postFile(file: UploadFile, options: UploadRequestOptions, context: UploadRequestContext) {
+function postFile(action: string, file: SourceFile, options: UploadRequestOptions, context: UploadRequestContext) {
   return new Promise<UploadResult>((resolve, reject) => {
-    if (!options.action || !file.raw) throw new Error('缺少上传地址或原始文件')
     const xhr = new XMLHttpRequest()
-    xhr.open('POST', options.action)
+    xhr.open('POST', action)
     xhr.withCredentials = !!options.withCredentials
     for (const [key, value] of Object.entries(options.headers ?? {})) xhr.setRequestHeader(key, value)
     xhr.upload.onprogress = event => {
@@ -69,7 +75,14 @@ function customRequest(method: NonNullable<UploadRequestOptions['requestMethod']
   })
 }
 
-export async function requestFile(file: UploadFile, options: UploadRequestOptions, context: UploadRequestContext): Promise<UploadResult> {
+export function resolveRequest(options: UploadRequestOptions): SendFile | undefined {
+  const method = options.requestMethod
+  if (method) return (file, context) => customRequest(method, file, context)
+  const action = options.action
+  return action ? (file, context) => postFile(action, file, options, context) : undefined
+}
+
+export async function requestFile(file: SourceFile, send: SendFile, context: UploadRequestContext): Promise<UploadResult> {
   let active = true
   const progress: UploadRequestContext = {
     signal: context.signal,
@@ -81,9 +94,7 @@ export async function requestFile(file: UploadFile, options: UploadRequestOption
   }
   try {
     context.signal.throwIfAborted()
-    return options.requestMethod
-      ? await customRequest(options.requestMethod, file, progress)
-      : await postFile(file, options, progress)
+    return await send(file, progress)
   } catch (error) {
     return { status: 'fail', error: error instanceof Error ? error.message : '上传失败' }
   } finally {
@@ -105,11 +116,12 @@ export async function uploadFiles(input: File | readonly File[], options: Upload
   if (!list.length) return []
   const signal = options.signal ?? new AbortController().signal
   signal.throwIfAborted()
-  if (!options.action && !options.requestMethod) throw new TypeError('请提供 action 或 requestMethod')
+  const send = resolveRequest(options)
+  if (!send) throw new TypeError('请提供 action 或 requestMethod')
   return Promise.all(list.map(async raw => {
     const file = toUploadFile(raw)
     let percent = 0
-    const result = await requestFile(file, options, {
+    const result = await requestFile(file, send, {
       signal,
       onProgress(value) {
         percent = value

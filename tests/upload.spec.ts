@@ -105,6 +105,57 @@ test('the standalone single-file upload sends the original bytes and maps the re
   expect(await completed).toEqual([{ name: 'part.bin', status: 'success', url: '/downloads/part.bin', original: true }])
 })
 
+test('text responses, formatter exceptions and HTTP failures stay scoped to the file', async ({ page }) => {
+  await page.route('**/api/raw', route => route.fulfill({ body: '/saved.txt' }))
+  await page.route('**/api/unavailable', route => route.fulfill({ status: 502, body: '' }))
+  const result = await page.evaluate(async () => {
+    const file = new File(['original'], 'notes.txt')
+    const [text] = await window.uploadForTest(file, {
+      action: '/api/raw', formatResponse: body => ({ url: String(body) }),
+    })
+    const [bad] = await window.uploadForTest(file, {
+      action: '/api/raw', formatResponse() { throw new Error('转换失败') },
+    })
+    const [http] = await window.uploadForTest(file, { action: '/api/unavailable' })
+    return [text.url, bad.status, bad.response?.error, http.status, http.response?.error]
+  })
+  expect(result).toEqual(['/saved.txt', 'fail', '转换失败', 'fail', '上传失败（HTTP 502）'])
+})
+
+test('cancelling before dispatch skips the custom request and completed progress callbacks are ignored', async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const file = new File(['A'], 'order.csv')
+    let calls = 0
+    const outcomes: string[] = []
+    for (const before of [true, false]) {
+      const controller = new AbortController()
+      if (before) controller.abort()
+      const batch = window.uploadForTest(file, {
+        signal: controller.signal,
+        async requestMethod() {
+          calls++
+          return { status: 'success' }
+        },
+      })
+      if (!before) controller.abort()
+      outcomes.push(await batch.then(() => 'resolved', error => error.name))
+    }
+    const progress: number[] = []
+    let late!: (percent: number) => void
+    await window.uploadForTest(file, {
+      onProgress: (_, percent) => progress.push(percent),
+      async requestMethod(_, context) {
+        late = context.onProgress
+        late(30)
+        return { status: 'success' }
+      },
+    })
+    late(80)
+    return { calls, outcomes, progress }
+  })
+  expect(result).toEqual({ calls: 0, outcomes: ['AbortError', 'AbortError'], progress: [30] })
+})
+
 test('standalone batch results preserve input order and report each independent failure', async ({ page }) => {
   const result = await page.evaluate(async () => {
     const sources = ['slow.dat', 'failed.dat', 'broken.dat'].map(name => new File([name], name))

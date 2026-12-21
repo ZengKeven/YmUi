@@ -1,7 +1,7 @@
 import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
 import { computed, nextTick, onScopeDispose, ref, shallowReactive, shallowRef, toRaw, useId, watchEffect, type EmitFn, type Ref } from 'vue'
-import { acceptsFile, finishFile, maxBytes, requestFile, toUploadFile } from './request'
+import { acceptsFile, finishFile, hasSource, maxBytes, requestFile, resolveRequest, toUploadFile } from './request'
 import type { SharedUploadProps, UploadFile, UploadFileEvent, UploadValidation } from './types'
 
 export type UploadEvents = {
@@ -27,7 +27,8 @@ export function useUpload(props: SharedUploadProps, emit: EmitFn<UploadEvents>, 
   const limit = computed(() => props.multiple ? props.max || Infinity : 1)
   const replace = computed(() => !props.multiple && behavior.replaceSingle !== false)
   const canChoose = computed(() => replace.value || files.value.length < limit.value)
-  const configured = computed(() => !!(props.requestMethod || props.action))
+  const request = computed(() => resolveRequest(props))
+  const configured = computed(() => !!request.value)
   const message = ref('')
   const dragDepth = ref(0)
   const accepts = behavior.acceptsFile ?? acceptsFile
@@ -55,7 +56,7 @@ export function useUpload(props: SharedUploadProps, emit: EmitFn<UploadEvents>, 
       return { file, key, status: job ? 'progress' as const : file.status, percent: job?.percent ?? file.percent ?? 0 }
     })
   })
-  const waiting = computed(() => entries.value.filter(({ file, status }) => file.raw && (status === 'waiting' || status === 'fail')))
+  const waiting = computed(() => entries.value.filter(({ file, status }) => hasSource(file) && (status === 'waiting' || status === 'fail')))
   const canUpload = computed(() => configured.value && waiting.value.length > 0)
 
   function cancel(key: string) {
@@ -93,10 +94,11 @@ export function useUpload(props: SharedUploadProps, emit: EmitFn<UploadEvents>, 
   let commits = Promise.resolve()
   async function upload(file: UploadFile) {
     const key = keyFor(file)
-    if (disposed || disabled.value || !file.raw || !configured.value || jobs.has(key)) return
+    const send = request.value
+    if (disposed || disabled.value || !hasSource(file) || !send || jobs.has(key)) return
     const job = shallowReactive({ controller: new AbortController(), raw: file.raw, initialStatus: file.status, percent: 0 })
     jobs.set(key, job)
-    const result = await requestFile(file, props, {
+    const result = await requestFile(file, send, {
       signal: job.controller.signal,
       onProgress(percent) {
         if (jobs.get(key) !== job) return
