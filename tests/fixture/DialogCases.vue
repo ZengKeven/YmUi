@@ -23,6 +23,10 @@ const square = ref(false)
 const surface = ref('#e1e8ef')
 const events = ref<string[]>([])
 const params = new URLSearchParams(window.location.search)
+const failure = params.get('failure')
+function failAt(step: string) {
+  if (failure === step) throw new Error(step)
+}
 const attach = params.get('attach') === 'node' ? document.getElementById('external')!
   : params.get('attach') === 'getter' ? () => document.getElementById('external') : '#external'
 
@@ -48,6 +52,10 @@ async function request(context: DialogActionContext) {
   <label><input type="checkbox" v-model="showConfirm" />允许确认</label>
   <label><input type="checkbox" v-model="overlay" />点击遮罩关闭</label>
   <output id="events">{{ events.join(',') }}</output>
+
+  <YmDialog v-if="failure" :visible="true" header="异常测试"
+    @confirm="failAt('confirm')" @cancel="failAt('cancel')" @update:visible="failAt('update')" @close="failAt('close')"
+    @action-error="events.push('error-' + $event.action)" />
 
   <YmDialog v-model:visible="plain" header="确认收货" body="是否将货品入库？"
     :close-btn="showClose" :confirm-btn="showConfirm" :close-on-overlay-click="overlay"

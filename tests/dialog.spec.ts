@@ -2,6 +2,31 @@ import { expect, test, type Route } from '@playwright/test'
 
 const fixture = '/tests/fixture/dialog.html'
 
+test('business callback failures are distinct from listener errors with and without an app handler', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  for (const step of ['confirm', 'cancel']) {
+    await page.goto(fixture + '?failure=' + step)
+    const button = page.getByRole('button', { name: step === 'confirm' ? '确定' : '取消', exact: true })
+    await button.click()
+    await expect(page.locator('#events')).toHaveText('error-' + step)
+    await expect(button).toBeEnabled()
+  }
+  expect(errors).toEqual([])
+  for (const step of ['update', 'close']) {
+    for (const handled of [true, false]) {
+      errors.length = 0
+      await page.goto(fixture + '?failure=' + step + (handled ? '&handle' : ''))
+      const button = page.getByRole('button', { name: '确定', exact: true })
+      await button.click()
+      if (handled) await expect(page.locator('body')).toHaveAttribute('data-handled', step)
+      else await expect.poll(() => errors).toEqual([step])
+      await expect(page.locator('#events')).toBeEmpty()
+      await expect(button).toBeEnabled()
+    }
+  }
+})
+
 test('a confirmation dialog is centered, handles Enter, Escape and the optional backdrop', async ({ page }) => {
   await page.goto(fixture)
   const open = page.getByRole('button', { name: '打开确认框' })

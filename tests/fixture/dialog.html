@@ -8,7 +8,11 @@
       import { createVaporApp } from 'vue'
       import 'ym-ui-vapor/style.css'
       import App from './DialogCases.vue'
-      createVaporApp(App).mount('#app')
+      const app = createVaporApp(App)
+      if (new URLSearchParams(location.search).has('handle')) {
+        app.config.errorHandler = error => { document.body.dataset.handled = error.message }
+      }
+      app.mount('#app')
     </script>
   </body>
 </html>

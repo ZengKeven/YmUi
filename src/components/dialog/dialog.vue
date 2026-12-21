@@ -83,12 +83,16 @@ async function act(trigger: DialogCloseTrigger, e: Event) {
   pending.value = action
   try {
     const handler = action === 'confirm' ? props.onConfirm : props.onCancel
-    if (await handler?.(context) === false || opening !== version) return
+    // 只有确认和取消回调的失败属于 action-error，事件监听器错误交给 Vue。
+    try {
+      if (await handler?.(context) === false || opening !== version) return
+    } catch (error) {
+      if (opening === version) emit('action-error', { action, error })
+      return
+    }
     if (props.visible === undefined) localVisible.value = false
     emit('update:visible', false)
     emit('close', context)
-  } catch (error) {
-    if (opening === version) emit('action-error', { action, error })
   } finally {
     if (opening === version) pending.value = null
   }
