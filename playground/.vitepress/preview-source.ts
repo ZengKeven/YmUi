@@ -24,6 +24,7 @@ function settingName(node: Node): string | undefined {
     case 'MemberExpression': return !node.computed ? settingName(node.object) : undefined
     case 'BinaryExpression': return ['===', '!=='].includes(node.operator) && literal(node.right) ? settingName(node.left) : undefined
     case 'ConditionalExpression': return literal(node.consequent) && literal(node.alternate) ? settingName(node.test) : undefined
+    default: return undefined
   }
 }
 

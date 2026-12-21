@@ -46,6 +46,7 @@ async function saveDelivery() {
     }
     Object.assign(saved, draft)
     feedback.value = '已保存' + draft.contact + '的收货信息'
+    return undefined
   } finally {
     saving.value = false
   }
