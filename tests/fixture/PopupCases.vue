@@ -7,6 +7,7 @@ const disabled = ref(false)
 const updates = ref<boolean[]>([])
 const changes = ref<boolean[]>([])
 const showManual = ref(false)
+const manualTrigger = ref<'manual' | 'click'>('manual')
 const showGeometry = ref(false)
 const dark = ref(false)
 const compact = ref(false)
@@ -48,7 +49,9 @@ const mountChild = () => detached.value
     </YmPopup>
     <button @click="visible = !visible">切换受控浮层</button>
     <button @click="showManual = true">挂载手动浮层</button>
-    <YmPopup v-if="showManual" trigger="manual" default-visible content="初始展开的说明" overlay-class-name="popup-manual-panel">
+    <button @click="showManual = false">卸载手动浮层</button>
+    <button @click="manualTrigger = 'click'">切为点击触发</button>
+    <YmPopup v-if="showManual" :trigger="manualTrigger" default-visible content="初始展开的说明" overlay-class-name="popup-manual-panel">
       <button>手动浮层锚点</button>
     </YmPopup>
 

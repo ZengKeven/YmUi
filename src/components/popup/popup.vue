@@ -72,7 +72,7 @@ function enter(e: PointerEvent) {
 }
 
 function leave(e: PointerEvent) {
-  if (props.trigger !== 'hover' || e.pointerType === 'touch' || panel.value?.contains(panel.value.ownerDocument.activeElement)) return
+  if (e.pointerType === 'touch' || panel.value?.contains(panel.value.ownerDocument.activeElement)) return
   clearTimeout(leaveTimer)
   leaveTimer = setTimeout(() => requestVisible(false), 140)
 }
@@ -114,7 +114,8 @@ watch([panel, attachment], ([element], _, onCleanup) => {
   stack.push(element)
 
   const outside = (e: PointerEvent) => {
-    if (!e.composedPath().includes(host) && !belongsTo(host, e.composedPath()[0])) requestVisible(false)
+    const path = e.composedPath()
+    if (!path.includes(host) && !belongsTo(host, path[0])) requestVisible(false)
   }
   const focusOut = (e: FocusEvent) => {
     if ((props.trigger === 'hover' || props.trigger === 'focus') && belongsTo(host, e.target) && !belongsTo(host, e.relatedTarget)) requestVisible(false)
@@ -142,24 +143,22 @@ watch([panel, attachment], ([element], _, onCleanup) => {
   })
   observer.observe(trigger)
   observer.observe(element)
-  doc.addEventListener('pointerdown', outside, true)
-  doc.addEventListener('pointerout', pointerOut, true)
-  doc.addEventListener('pointerover', pointerOver, true)
-  doc.addEventListener('focusout', focusOut, true)
-  doc.addEventListener('keydown', escape)
-  doc.addEventListener('scroll', scroll, true)
-  doc.defaultView?.addEventListener('resize', position)
+  const controller = new (doc.defaultView?.AbortController ?? AbortController)()
+  const { signal } = controller
+  const capture = { capture: true, signal }
+  doc.addEventListener('pointerdown', outside, capture)
+  doc.addEventListener('pointerout', pointerOut, capture)
+  doc.addEventListener('pointerover', pointerOver, capture)
+  doc.addEventListener('focusout', focusOut, capture)
+  doc.addEventListener('keydown', escape, { signal })
+  doc.addEventListener('scroll', scroll, capture)
+  doc.defaultView?.addEventListener('resize', position, { signal })
   onCleanup(() => {
+    controller.abort()
+    clearTimeout(leaveTimer)
     stack.splice(stack.indexOf(element), 1)
     observer.disconnect()
     cancelAnimationFrame(frame)
-    doc.removeEventListener('pointerdown', outside, true)
-    doc.removeEventListener('pointerout', pointerOut, true)
-    doc.removeEventListener('pointerover', pointerOver, true)
-    doc.removeEventListener('focusout', focusOut, true)
-    doc.removeEventListener('keydown', escape)
-    doc.removeEventListener('scroll', scroll, true)
-    doc.defaultView?.removeEventListener('resize', position)
     if (element.matches(':popover-open')) element.hidePopover()
     panelOwners.delete(element)
   })

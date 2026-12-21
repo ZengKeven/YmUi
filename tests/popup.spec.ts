@@ -148,3 +148,30 @@ test('focus and mousedown triggers open and dismiss independently of a click', a
   await page.getByRole('button', { name: '浮层外按钮' }).click()
   await expect(page.locator('.popup-mousedown-panel:popover-open')).toBeHidden()
 })
+
+test('touch does not open a hover popup and detached rounds cannot consume later Escape events', async ({ page }) => {
+  const hover = page.locator('.ym-popup').filter({ has: page.getByText('悬停查看备注') })
+  await hover.dispatchEvent('pointerenter', { pointerType: 'touch' })
+  await expect(page.locator('.popup-hover-panel:popover-open')).toHaveCount(0)
+  const mount = page.getByRole('button', { name: '挂载手动浮层' })
+  const unmount = page.getByRole('button', { name: '卸载手动浮层' })
+  const panel = page.locator('.popup-manual-panel:popover-open')
+  for (let i = 0; i < 3; i++) {
+    await mount.click()
+    await expect(panel).toBeVisible()
+    await unmount.dispatchEvent('click')
+    await expect(panel).toHaveCount(0)
+    const free = await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Escape', bubbles: true, cancelable: true,
+    })))
+    expect(free).toBe(true)
+  }
+  await mount.click()
+  await page.getByText('切为点击触发').dispatchEvent('click')
+  await page.getByText('手动浮层锚点').click()
+  await expect(panel).toBeHidden()
+  await page.getByText('手动浮层锚点').click()
+  await expect(panel).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
+})
