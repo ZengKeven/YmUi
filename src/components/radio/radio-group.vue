@@ -1,5 +1,6 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
+import { choiceOption } from '../choice'
 import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
 import { computed, provide, shallowRef, useId, useModel } from 'vue'
@@ -24,7 +25,7 @@ const initialValue = props.modelValue === undefined ? props.defaultValue : undef
 const local = shallowRef(initialValue)
 const selected = computed(() => props.modelValue ?? local.value)
 onFormFieldReset(type => { local.value = type === 'initial' ? initialValue : undefined })
-const options = computed(() => props.options?.map(option => typeof option === 'object' ? option : { value: option }))
+const options = computed(() => props.options?.map(choiceOption))
 
 provide(radioGroupKey, {
   get theme() { return props.theme },

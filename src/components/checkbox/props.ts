@@ -1,6 +1,7 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
 import { controlSizeProp } from '../config-provider/size'
 import buttonProps from '../button/props'
+import { choiceValueProp } from '../choice'
 import type { CheckboxGroupProps, CheckboxProps } from './types'
 
 export default {
@@ -11,7 +12,7 @@ export default {
   /** 未绑定 v-model 时的初始状态。 */
   defaultChecked: Boolean,
   /** 组内选项值及原生表单值。 */
-  value: { type: [String, Number, Boolean] as PropType<CheckboxProps['value']>, default: undefined },
+  value: choiceValueProp,
   /** 默认插槽省略时显示的文字。 */
   label: String,
   /** 是否显示半选状态。 */

@@ -44,6 +44,7 @@ async function toggle(e: MouseEvent) {
     try {
       if (!await props.beforeChange()) return
     } catch {
+      // 拒绝的 Promise 与返回 false 一样取消这次切换。
       return
     } finally {
       if (current === revision) pending.value = false

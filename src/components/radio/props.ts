@@ -1,9 +1,8 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
 import { controlSizeProp } from '../config-provider/size'
 import buttonProps from '../button/props'
+import { choiceValueProp } from '../choice'
 import type { RadioGroupProps, RadioProps } from './types'
-
-const valueProp = { type: [String, Number, Boolean] as PropType<RadioProps['value']>, default: undefined }
 
 export default {
   /** 单项的语义色，默认继承分组。 */
@@ -13,7 +12,7 @@ export default {
   /** 未绑定选中状态时的初始值。 */
   defaultChecked: Boolean,
   /** 分组选项值及表单提交值。 */
-  value: valueProp,
+  value: choiceValueProp,
   /** 默认插槽省略时的标签文字。 */
   label: String,
   /** 是否禁用此项。 */
@@ -28,9 +27,9 @@ export const radioGroupProps = {
   /** 组内选项的默认语义色。 */
   theme: { ...buttonProps.theme, default: 'primary' },
   /** 当前选中的选项值。 */
-  modelValue: valueProp,
+  modelValue: choiceValueProp,
   /** 未绑定时的初始选项值。 */
-  defaultValue: valueProp,
+  defaultValue: choiceValueProp,
   /** 没有默认插槽时生成选项的数据。 */
   options: Array as PropType<RadioGroupProps['options']>,
   /** 所有组内选项共用的表单字段名。 */

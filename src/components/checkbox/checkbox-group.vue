@@ -1,5 +1,6 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
+import { choiceOption } from '../choice'
 import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
 import { computed, provide, shallowRef } from 'vue'
@@ -21,9 +22,7 @@ const initial = [...(props.defaultValue ?? [])]
 const localValue = shallowRef(initial)
 onFormFieldReset(type => { localValue.value = type === 'initial' ? initial : [] })
 const selected = computed(() => props.modelValue ?? localValue.value)
-const options = computed(() => props.options?.map(option =>
-  typeof option === 'object' ? option : { value: option },
-))
+const options = computed(() => props.options?.map(choiceOption))
 
 provide(checkboxGroupKey, {
   get theme() { return props.theme },
@@ -31,8 +30,9 @@ provide(checkboxGroupKey, {
   get disabled() { return nativeDisabled.value },
   get name() { return props.name },
   toggle(value, checked, e) {
+    if (disabled.value) return
     const next = new Set(selected.value)
-    if (disabled.value || next.has(value) === checked) return
+    if (next.has(value) === checked) return
     if (checked) next.add(value)
     else next.delete(value)
     const values = [...next]

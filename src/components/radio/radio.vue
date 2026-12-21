@@ -1,5 +1,6 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
+import { useGroupOption } from '../choice'
 import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
 import { computed, inject, nextTick, ref, useTemplateRef } from 'vue'
@@ -19,8 +20,12 @@ const group = inject(radioGroupKey, undefined)
 const initialChecked = props.defaultChecked ?? false
 const fallback = ref(initialChecked)
 const field = useTemplateRef<HTMLInputElement>('field')
-const checked = computed(() => group ? props.value !== undefined && group.selected === props.value : props.modelValue)
-const disabled = computed(() => nativeDisabled.value || (group && (group.disabled || props.value === undefined)))
+const { option, disabled } = useGroupOption(group, props, nativeDisabled)
+const checked = computed(() => {
+  if (!group) return props.modelValue
+  const item = option.value
+  return !!item && group.selected === item.value
+})
 
 if (!group) onFormFieldReset(type => {
   fallback.value = type === 'initial' && initialChecked
@@ -30,7 +35,8 @@ if (!group) onFormFieldReset(type => {
 async function change(e: Event) {
   const input = e.currentTarget as HTMLInputElement
   if (disabled.value || readOnly.value || !input.checked) return
-  if (group && props.value !== undefined) group.select(props.value, e)
+  const item = option.value
+  if (item) item.group.select(item.value, e)
   emit('update:modelValue', true)
   emit('change', true, { e })
 

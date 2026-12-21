@@ -1,16 +1,15 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
 import buttonProps from '../button/props'
+import { choiceValueProp } from '../choice'
 import type { SwitchProps, SwitchValue } from './types'
-
-const valueProp = { type: [String, Number, Boolean] as PropType<SwitchValue>, default: undefined }
 
 export default {
   /** 当前双向绑定值。 */
-  modelValue: valueProp,
+  modelValue: choiceValueProp,
   /** 受控值，modelValue 优先。 */
-  value: valueProp,
+  value: choiceValueProp,
   /** 未受控时的初始值。 */
-  defaultValue: valueProp,
+  defaultValue: choiceValueProp,
   /** 开启值和关闭值，默认为布尔值。 */
   customValue: {
     type: Array as unknown as PropType<NonNullable<SwitchProps['customValue']>>,
