@@ -181,3 +181,19 @@ test('nested configuration updates image tiles and the open modal while an expli
   expect(await width(add)).toBeLessThan(big)
   expect(await width(override)).toBe(small)
 })
+
+test('wildcards still require an image and only an absent MIME may fall back to its suffix', async ({ page }) => {
+  await page.getByText('允许所有图片格式').click()
+  const transfer = await page.evaluateHandle(bytes => {
+    const data = new DataTransfer()
+    for (const [name, type] of [['wrong.PNG', 'text/plain'], ['missing.txt', ''], ['ok.WeBp', ''], ['photo', 'image/jpeg']]) {
+      data.items.add(new File([new Uint8Array(bytes)], name, { type }))
+    }
+    return data
+  }, Array.from(png))
+  await page.locator('#gallery .ym-image-upload').dispatchEvent('drop', { dataTransfer: transfer })
+  await transfer.dispose()
+  await expect(page.locator('#rejected')).toHaveText('wrong.PNG type,missing.txt type')
+  await expect(page.locator('#gallery-files')).toContainText('ok.WeBp|waiting')
+  await expect(page.locator('#gallery-files')).toContainText('photo|waiting')
+})

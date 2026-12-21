@@ -1,7 +1,7 @@
 import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
 import { computed, nextTick, onScopeDispose, ref, shallowReactive, shallowRef, toRaw, useId, watchEffect, type EmitFn, type Ref } from 'vue'
-import { acceptsFile, finishFile, hasSource, maxBytes, requestFile, resolveRequest, toUploadFile } from './request'
+import { acceptsFile, acceptTokens, finishFile, hasSource, maxBytes, requestFile, resolveRequest, toUploadFile } from './request'
 import type { SharedUploadProps, UploadFile, UploadFileEvent, UploadValidation } from './types'
 
 export type UploadEvents = {
@@ -15,7 +15,7 @@ export type UploadEvents = {
 }
 
 interface UploadBehavior {
-  acceptsFile?: (file: File, accept: string) => boolean
+  acceptsFile?: typeof acceptsFile
   replaceSingle?: boolean
   noun?: '图片' | '文件'
 }
@@ -32,6 +32,8 @@ export function useUpload(props: SharedUploadProps, emit: EmitFn<UploadEvents>, 
   const message = ref('')
   const dragDepth = ref(0)
   const accepts = behavior.acceptsFile ?? acceptsFile
+  const tokens = computed(() => acceptTokens(props.accept))
+  const byteLimit = computed(() => maxBytes(props.sizeLimit))
   const noun = behavior.noun ?? '文件'
   const prefix = useId()
   let sequence = 0
@@ -131,18 +133,20 @@ export function useUpload(props: SharedUploadProps, emit: EmitFn<UploadEvents>, 
     if (disabled.value || !selection.length) return
     const base = replace.value ? [] : files.value
     const added: UploadFile[] = []
+    let remaining = limit.value - base.length
     message.value = ''
     for (const raw of selection) {
       let reason: UploadValidation['reason'] | undefined
-      if (!accepts(raw, props.accept ?? '')) reason = 'type'
-      else if (raw.size > maxBytes(props.sizeLimit)) reason = 'size'
-      else if (base.length + added.length >= limit.value) reason = 'max'
+      if (!accepts(raw.name.toLowerCase(), raw.type.toLowerCase(), tokens.value)) reason = 'type'
+      else if (raw.size > byteLimit.value) reason = 'size'
+      else if (remaining <= 0) reason = 'max'
       if (reason) {
         if (reason === 'max') message.value = `最多可选择 ${limit.value} ${noun === '图片' ? '张图片' : '个文件'}`
         else message.value = raw.name + (reason === 'type' ? ` 的${noun}格式不支持` : ' 超过大小限制')
         emit('validate', { file: raw, reason })
         continue
       }
+      remaining--
       added.push({ ...toUploadFile(raw), id: `${prefix}-${++sequence}` })
     }
     if (!added.length) return

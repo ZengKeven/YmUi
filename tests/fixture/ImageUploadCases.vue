@@ -5,6 +5,7 @@ import { ConfigProvider, YmImageUpload, type ImageUploadFile, type ImageUploadPr
 const pixel = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMInbkKAALfAZkmGEfvAAAAAElFTkSuQmCC'
 const existing: ImageUploadFile[] = [{ name: '原图.png', url: pixel }]
 const local = ref<ImageUploadFile[]>([])
+const galleryAccept = ref('.png,image/jpeg')
 const gallery = ref<ImageUploadFile[]>([])
 const manual = ref<ImageUploadFile[]>([])
 const sent = ref<ImageUploadFile[]>([])
@@ -50,11 +51,12 @@ function summary(files: ImageUploadFile[]) {
     <output id="events">{{ events.join(',') }}</output>
   </section>
   <section id="gallery">
-    <YmImageUpload v-model="gallery" multiple draggable :max="2" :size-limit="{ size: 1, unit: 'KB' }" accept=".png,image/jpeg"
+    <YmImageUpload v-model="gallery" multiple draggable :max="2" :size-limit="{ size: 1, unit: 'KB' }" :accept="galleryAccept"
       :disabled="disabled" :show-image-file-name="showNames" @validate="({ file, reason }) => rejected.push(file.name + ' ' + reason)" />
     <output id="gallery-files">{{ summary(gallery) }}</output>
     <output id="rejected">{{ rejected.join(',') }}</output>
   </section>
+  <button @click="galleryAccept = '*/*'">允许所有图片格式</button>
   <label><input type="checkbox" v-model="disabled" />禁用图库</label>
   <label><input type="checkbox" v-model="showNames" />显示文件名</label>
   <section id="manual">

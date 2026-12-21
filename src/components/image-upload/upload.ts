@@ -6,9 +6,10 @@ const imageTypes: Record<string, string> = {
   ico: 'image/x-icon', tif: 'image/tiff', tiff: 'image/tiff', heic: 'image/heic', heif: 'image/heif',
 }
 
-export function acceptsImage(file: File, accept: string) {
-  const extension = file.name.match(/\.([^.]+)$/)?.[1].toLowerCase() ?? ''
-  const mime = file.type.toLowerCase() || (Object.hasOwn(imageTypes, extension) ? imageTypes[extension] : '')
-  if (!mime.startsWith('image/')) return false
-  return acceptsFile({ name: file.name, type: mime }, accept)
+export function acceptsImage(name: string, mime: string, tokens: readonly string[]) {
+  if (!mime) {
+    const extension = name.match(/\.([^.]+)$/)?.[1]
+    if (extension && Object.hasOwn(imageTypes, extension)) mime = imageTypes[extension]
+  }
+  return mime.startsWith('image/') && acceptsFile(name, mime, tokens)
 }

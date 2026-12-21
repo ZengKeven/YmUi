@@ -1,9 +1,10 @@
 import type { SharedUploadProps, UploadFile, UploadFilesOptions, UploadRequestContext, UploadRequestOptions, UploadResponse, UploadResult } from './types'
 
-export function acceptsFile(file: Pick<File, 'name' | 'type'>, accept: string) {
-  const tokens = accept.toLowerCase().split(',').map(token => token.trim()).filter(Boolean)
-  const name = file.name.toLowerCase()
-  const mime = file.type.toLowerCase()
+export function acceptTokens(accept = '') {
+  return accept.toLowerCase().split(',').map(token => token.trim()).filter(Boolean)
+}
+
+export function acceptsFile(name: string, mime: string, tokens: readonly string[]) {
   return !tokens.length || tokens.some(token => {
     if (token === '*/*') return true
     if (token.startsWith('.')) return name.endsWith(token)
@@ -103,11 +104,12 @@ export async function requestFile(file: SourceFile, send: SendFile, context: Upl
 }
 
 export function finishFile(file: UploadFile, result: UploadResult, percent: number): UploadFile {
-  if (result?.status !== 'success' || result.error || result.response?.error) {
-    const error = result?.error || result?.response?.error || '上传失败'
-    return { ...file, status: 'fail', percent, response: { ...result?.response, error } }
+  const response = result?.response
+  const error = result?.error || response?.error
+  if (result?.status !== 'success' || error) {
+    return { ...file, status: 'fail', percent, response: { ...response, error: error || '上传失败' } }
   }
-  return { ...file, status: 'success', percent: 100, response: result.response, url: result.response?.url || file.url }
+  return { ...file, status: 'success', percent: 100, response, url: response?.url || file.url }
 }
 
 /** 上传单个或多个文件，按传入顺序返回每个文件的结果。 */

@@ -264,6 +264,38 @@ test('long names and errors keep retry and remove in view, with focus on the ret
   }
 })
 
+test('updated accept and byte limits apply to the next selection including the exact boundary', async ({ page }) => {
+  const input = page.locator('#single input[type=file]')
+  await page.getByText('切换文件规则').click()
+  await input.setInputFiles(file('old.csv', 'text/csv', '123'))
+  await input.setInputFiles(file('too-big.XlS', '', '12345'))
+  await input.setInputFiles(file('ok.XLS', '', '1234'))
+  await input.setInputFiles(file('mime.dat', 'text/plain', '1234'))
+  const events = page.locator('#events')
+  await expect(events).toContainText('invalid old.csv type')
+  await expect(events).toContainText('invalid too-big.XlS size')
+  await expect(events).toContainText('start ok.XLS')
+  await expect(events).toContainText('start mime.dat')
+})
+
+test('a successful transport can carry errors and top-level failures take precedence', async ({ page }) => {
+  const results = await page.evaluate(async () => {
+    const files = ['top', 'nested', 'fallback', 'ok'].map(name => new File([name], name))
+    const rows = await window.uploadForTest(files, {
+      requestMethod: async file => {
+        if (file.name === 'top') return { status: 'success', error: '外层', response: { error: '内层' } }
+        if (file.name === 'nested') return { status: 'success', response: { error: '内层' } }
+        if (file.name === 'fallback') return { status: 'fail' }
+        return { status: 'success', response: { url: '/uploaded' } }
+      },
+    })
+    return rows.map(row => [row.status, row.response?.error ?? row.url, row.percent])
+  })
+  expect(results).toEqual([
+    ['fail', '外层', 0], ['fail', '内层', 0], ['fail', '上传失败', 0], ['success', '/uploaded', 100],
+  ])
+})
+
 test('names keep only short final extensions separate and same-name files have distinct removal targets', async ({ page }) => {
   const upload = page.locator('#multiple')
   const input = upload.locator('input[type=file]')

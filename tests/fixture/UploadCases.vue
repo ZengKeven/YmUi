@@ -2,6 +2,8 @@
 import { ref } from 'vue'
 import { ConfigProvider, YmUpload, type UploadFile, type UploadProps, type UploadResult } from 'ym-ui-vapor'
 
+const accept = ref('.csv')
+const bytes = ref(20)
 const single = ref<UploadFile[]>([])
 const multiple = ref<UploadFile[]>([])
 const disabled = ref(false)
@@ -33,11 +35,12 @@ const primary = ref('#264c7c')
 
 <template>
   <section id="single">
-    <YmUpload v-model="single" accept=".csv" :size-limit="{ size: 20, unit: 'B' }" :request-method="upload"
+    <YmUpload v-model="single" :accept="accept" :size-limit="{ size: bytes, unit: 'B' }" :request-method="upload"
       @validate="({ file, reason }) => events.push('invalid ' + file.name + ' ' + reason)"
       @success="({ file }) => events.push('success ' + file.name)" />
     <output>{{ summary(single) }}</output>
   </section>
+  <button @click="accept = ' .XLS, text/PLAIn '; bytes = 4">切换文件规则</button>
   <button @click="finish('first.csv')">完成旧文件</button>
   <button @click="finish('second.csv')">完成新文件</button>
   <section id="controlled">
