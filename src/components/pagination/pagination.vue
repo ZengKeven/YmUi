@@ -26,6 +26,9 @@ const pageCount = computed(() => pagesFor(perPage.value))
 const active = computed(() => Number.isFinite(current.value)
   ? Math.max(1, Math.min(pageCount.value, Math.trunc(current.value))) : 1)
 
+const canGoBack = computed(() => !props.disabled && active.value > 1)
+const canGoForward = computed(() => !props.disabled && active.value < pageCount.value)
+
 watch([current, active], ([requested, visible]) => {
   if (requested !== visible) current.value = visible
 }, { immediate: true })
@@ -67,11 +70,11 @@ function changePageSize(size: SelectValue) {
       :options="options" :disabled="props.disabled" @update:model-value="changePageSize" />
     <div class="ym-pagination__pages">
       <YmButton shape="square" variant="text" aria-label="首页" title="首页"
-        :disabled="props.disabled || active === 1" @click="selectPage(1)">
+        :disabled="!canGoBack" @click="selectPage(1)">
         <template #icon><YmIcon name="first-page" /></template>
       </YmButton>
       <YmButton shape="square" variant="text" aria-label="上一页" title="上一页"
-        :disabled="props.disabled || active === 1" @click="selectPage(active - 1)">
+        :disabled="!canGoBack" @click="selectPage(active - 1)">
         <template #icon><YmIcon name="chevron-left" /></template>
       </YmButton>
       <template v-for="page in pages" :key="page">
@@ -83,11 +86,11 @@ function changePageSize(size: SelectValue) {
       </template>
       <span class="ym-pagination__count" aria-live="polite">/ {{ pageCount }}</span>
       <YmButton shape="square" variant="text" aria-label="下一页" title="下一页"
-        :disabled="props.disabled || active === pageCount" @click="selectPage(active + 1)">
+        :disabled="!canGoForward" @click="selectPage(active + 1)">
         <template #icon><YmIcon name="chevron-right" /></template>
       </YmButton>
       <YmButton shape="square" variant="text" aria-label="尾页" title="尾页"
-        :disabled="props.disabled || active === pageCount" @click="selectPage(pageCount)">
+        :disabled="!canGoForward" @click="selectPage(pageCount)">
         <template #icon><YmIcon name="last-page" /></template>
       </YmButton>
     </div>

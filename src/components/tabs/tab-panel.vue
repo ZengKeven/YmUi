@@ -13,14 +13,16 @@ const { active, tablist, actions, register, select } = tabs
 onScopeDispose(register(props))
 const selected = computed(() => props.value === active.value)
 const id = useId()
+const panelId = `${id}-panel`
+const tabId = `${id}-tab`
 </script>
 
 <template>
-  <div :id="`${id}-panel`" class="ym-tabs__panel" role="tabpanel" :aria-labelledby="`${id}-tab`"
+  <div :id="panelId" class="ym-tabs__panel" role="tabpanel" :aria-labelledby="tabId"
     :hidden="!selected" tabindex="0">
     <Teleport v-if="tablist" :to="tablist">
-      <YmButton :id="`${id}-tab`" class="ym-tabs__tab" role="tab" variant="text"
-        :aria-controls="`${id}-panel`" :aria-selected="selected" :tabindex="selected ? 0 : -1"
+      <YmButton :id="tabId" class="ym-tabs__tab" role="tab" variant="text"
+        :aria-controls="panelId" :aria-selected="selected" :tabindex="selected ? 0 : -1"
         @click="select(props.value)">
         <slot name="label">{{ props.label ?? props.value }}</slot>
       </YmButton>

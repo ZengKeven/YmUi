@@ -45,11 +45,11 @@ function revealActive() {
   const item = tab.getBoundingClientRect()
   if (item.left < area.left) list.scrollLeft += item.left - area.left
   else if (item.right > area.right) list.scrollLeft += item.right - area.right
+  return tab
 }
 
 function focusActive() {
-  revealActive()
-  currentTab()?.focus({ preventScroll: true })
+  revealActive()?.focus({ preventScroll: true })
 }
 defineExpose({ focusActive })
 
@@ -85,18 +85,14 @@ function adjacent(delta: number) {
 
 function moveFocus(event: KeyboardEvent) {
   if (event.altKey || event.ctrlKey || event.metaKey) return
+  const { key } = event
+  if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'Home' && key !== 'End') return
   const list = event.currentTarget as HTMLElement
   const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>(':scope > [role="tab"]'))
   const index = tabs.indexOf(event.target as HTMLButtonElement)
   if (index === -1) return
-  let next: number
-  switch (event.key) {
-    case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break
-    case 'ArrowRight': next = (index + 1) % tabs.length; break
-    case 'Home': next = 0; break
-    case 'End': next = tabs.length - 1; break
-    default: return
-  }
+  const next = key === 'Home' ? 0 : key === 'End' ? tabs.length - 1
+    : (index + (key === 'ArrowLeft' ? -1 : 1) + tabs.length) % tabs.length
   event.preventDefault()
   tabs[next].focus()
   tabs[next].click()

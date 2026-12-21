@@ -115,6 +115,9 @@ test('keyboard selection moves focus and exposes the selected panel relationship
   const home = list.getByRole('tab', { name: '首页' })
   await expect(home).toHaveAttribute('tabindex', '0')
   await home.focus()
+  await page.keyboard.press('a')
+  await expect(home).toBeFocused()
+  await expect(home).toHaveAttribute('aria-selected', 'true')
   for (const [key, name] of [
     ['ArrowRight', '日程'], ['End', '事项'], ['ArrowRight', '首页'],
     ['ArrowLeft', '事项'], ['Home', '首页'],
@@ -171,4 +174,10 @@ test('tab headers inherit live provider palette, mode, radius and size with a lo
   await expect(tabs.last()).toHaveCSS('border-radius', '0px')
   await cases.getByLabel('选项卡局部尺寸').check()
   await expect(active).toHaveCSS('height', '32px')
+})
+
+test('a tab panel mounted without tabs identifies its required parent', async ({ page }) => {
+  const error = page.waitForEvent('pageerror')
+  await page.goto('/tests/fixture/isolated-child.html?child=tab')
+  expect((await error).message).toContain('YmTabPanel 需要放在 YmTabs 内')
 })

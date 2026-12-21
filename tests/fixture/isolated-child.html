@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head><meta charset="utf-8"><title>单独挂载子项</title></head>
+  <body>
+    <div id="app"></div>
+    <script type="module">
+      import { createVaporApp } from 'vue'
+      import { YmTabPanel, YmSwiperItem } from 'ym-ui-vapor'
+      const tab = new URLSearchParams(location.search).get('child') === 'tab'
+      createVaporApp(tab ? YmTabPanel : YmSwiperItem, tab ? { value: 0 } : {}).mount('#app')
+    </script>
+  </body>
+</html>
