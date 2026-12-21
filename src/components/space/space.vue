@@ -1,5 +1,6 @@
 <script setup lang="ts" vapor>
 import { computed, useTemplateRef } from 'vue'
+import { isControlSize } from '../config-provider/size'
 import spaceProps from './props'
 import { useSpaceSeparators } from './separators'
 import type { SpaceSize } from './types'
@@ -10,9 +11,9 @@ const slots = defineSlots<{ default?: () => unknown; separator?: () => unknown }
 const root = useTemplateRef<HTMLDivElement>('root')
 const wrapping = computed(() => props.breakLine && props.direction === 'horizontal')
 
-const presets = new Map([['extra-small', '4px'], ['small', '8px'], ['medium', '16px'], ['large', '24px']])
 function gapValue(size: SpaceSize) {
-  return typeof size === 'number' ? `${size}px` : presets.get(size) ?? size
+  if (typeof size === 'number') return `${size}px`
+  return isControlSize(size) ? `var(--ym-space-${size})` : size
 }
 const gap = computed(() => {
   const size = props.size

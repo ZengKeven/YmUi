@@ -41,8 +41,9 @@ export function useSpaceSeparators(
           hosts.add(host)
           separator = { id: nextId++, host, before: items[i - 1], after: item }
           byItem.set(item, separator)
+        } else {
+          separator.before = items[i - 1]
         }
-        separator.before = items[i - 1]
         if (separator.host.nextSibling !== item) parent.insertBefore(separator.host, item)
       }
       separators.value = [...byItem.values()]

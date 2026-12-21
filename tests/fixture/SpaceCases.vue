@@ -14,12 +14,15 @@ const items = ref(['甲', '乙'])
 
 <template>
   <label>全局间距尺寸
-    <select v-model="globalSize"><option>medium</option><option>large</option></select>
+    <select v-model="globalSize"><option>extra-small</option><option>small</option><option>medium</option><option>large</option></select>
   </label>
   <label>组件间距
     <select v-model="size">
       <option :value="undefined">继承</option>
       <option value="extra-small">极小</option>
+      <option value="small">小号</option>
+      <option value="medium">中号</option>
+      <option value="large">大号</option>
       <option :value="0">无间距</option>
       <option :value="['small', '1.5rem']">分轴</option>
     </select>
