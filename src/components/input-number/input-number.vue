@@ -35,7 +35,7 @@ onFormFieldReset(type => {
   draft.value = null
   local.value = type === 'initial' ? initial : null
 })
-const text = computed(() => draft.value ?? format.value.display(value.value))
+const text = computed(() => draft.value ?? format.value.display(normalized.value))
 const negative = computed(() => (draft.value === null ? normalized.value ?? 0 : Number(draft.value)) < 0)
 watch([value, readOnly, disabled], () => { draft.value = null })
 

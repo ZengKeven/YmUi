@@ -1,5 +1,6 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
 import inputProps from '../input/props'
+import { isDecimalPlaces } from '../integer'
 import type { InputNumberProps } from './types'
 
 const numericValue = { type: Number as PropType<number | null>, validator: Number.isFinite }
@@ -12,7 +13,7 @@ export default {
   /** 未受控时的初始数值。 */
   defaultValue: numericValue,
   /** 保留的小数位数，支持 0 到 20 位。 */
-  decimalPlaces: { type: Number, validator: (n: number) => Number.isInteger(n) && n >= 0 && n <= 20 },
+  decimalPlaces: { type: Number, validator: isDecimalPlaces },
   /** 数值下限。 */
   min: { type: Number, validator: Number.isFinite },
   /** 数值上限。 */

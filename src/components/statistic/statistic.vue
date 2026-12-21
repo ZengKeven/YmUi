@@ -1,7 +1,20 @@
 <!-- @fallthroughAttributes true -->
+<script lang="ts">
+const plain = new Intl.NumberFormat('en-US', { maximumFractionDigits: 20, useGrouping: false })
+function fractionDigits(value: number) {
+  return plain.formatToParts(value).find(part => part.type === 'fraction')?.value.length ?? 0
+}
+
+const colors = new Map([
+  ['black', 'var(--ym-color-text)'], ['blue', 'var(--ym-color-primary)'],
+  ['red', 'var(--ym-color-danger)'], ['orange', 'var(--ym-color-warning)'], ['green', 'var(--ym-color-success)'],
+])
+</script>
+
 <script setup lang="ts" vapor>
 import { computed } from 'vue'
 import { YmIcon } from '../icon'
+import { isDecimalPlaces } from '../integer'
 import { YmLoading } from '../loading'
 import { useStatisticAnimation } from './animation'
 import statisticProps from './props'
@@ -19,11 +32,7 @@ defineSlots<{
 const { displayValue, start } = useStatisticAnimation(props)
 defineExpose<StatisticInstance>({ start })
 
-const plain = new Intl.NumberFormat('en-US', { maximumFractionDigits: 20, useGrouping: false })
-function fractionDigits(value: number) {
-  return plain.formatToParts(value).find(part => part.type === 'fraction')?.value.length ?? 0
-}
-const fixedPlaces = computed(() => props.decimalPlaces !== undefined && statisticProps.decimalPlaces.validator(props.decimalPlaces)
+const fixedPlaces = computed(() => isDecimalPlaces(props.decimalPlaces)
   ? props.decimalPlaces : undefined)
 const formatter = computed(() => new Intl.NumberFormat('en-US', {
   minimumFractionDigits: fixedPlaces.value ?? 0,
@@ -35,10 +44,6 @@ const text = computed(() => {
   if (props.format) return props.format(value)
   return formatter.value.format(value).replaceAll(',', () => props.separator)
 })
-const colors = new Map([
-  ['black', 'var(--ym-color-text)'], ['blue', 'var(--ym-color-primary)'],
-  ['red', 'var(--ym-color-danger)'], ['orange', 'var(--ym-color-warning)'], ['green', 'var(--ym-color-success)'],
-])
 const contentColor = computed(() => colors.get(props.color ?? '') ?? props.color)
 const trendIcon = computed(() => props.trend === 'increase' ? 'trend-up' : 'trend-down')
 const trendLabel = computed(() => props.trend === 'increase' ? '上升' : '下降')
