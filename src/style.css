@@ -26,6 +26,7 @@
 @import './components/qrcode/index.css';
 @import './components/radio/index.css';
 @import './components/rate/index.css';
+@import './components/select/control.css';
 @import './components/select/index.css';
 @import './components/space/index.css';
 @import './components/statistic/index.css';
