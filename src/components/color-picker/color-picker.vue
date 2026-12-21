@@ -6,7 +6,7 @@ import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import { YmInput } from '../input'
 import { YmPopup } from '../popup'
-import { Color, getColorObject, initColorFormat, isValidColor } from './color'
+import { Color, getColorObject, initColorFormat, parseColor } from './color'
 import YmColorPickerPanel from './color-picker-panel.vue'
 import pickerProps from './props'
 import type { ColorObject, ColorPickerChangeContext } from './types'
@@ -30,7 +30,10 @@ const { value, changeValue } = useColorValue(props, (event, next) => {
   if (event === 'update:modelValue') emit('update:modelValue', next)
   else emit('update:value', next)
 })
-const preview = computed(() => isValidColor(value.value) ? new Color(value.value).css : undefined)
+const preview = computed(() => {
+  const parsed = parseColor(value.value)
+  return parsed ? new Color(parsed).css : undefined
+})
 const disabled = computed(() => formDisabled.value || props.popupProps?.disabled)
 const { recent, changeRecent } = useRecentColors(props, colors => {
   emit('update:recentColors', colors)

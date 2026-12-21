@@ -3,6 +3,7 @@ import { computed, nextTick, useTemplateRef } from 'vue'
 import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import { Color, genGradientPoint } from './color'
+import { clamp } from './color-conversion'
 import ChannelInput from './channel-input.vue'
 
 const props = defineProps<{
@@ -26,10 +27,6 @@ const activeStop = computed(() => props.color.gradientSelectedPoint)
 const activeIndex = computed(() => sortedStops.value.findIndex(point => point.id === props.color.gradientSelectedId))
 const trackColor = computed(() => `linear-gradient(90deg, ${sortedStops.value.map(p => `${p.color} ${p.left}%`).join(', ')})`)
 let dragStop: { id: string; pointer: number; startX: number } | null = null
-
-function clamp(value: number, max = 1) {
-  return Math.min(max, Math.max(0, value))
-}
 
 function pointAt(event: PointerEvent, start: boolean) {
   const field = event.currentTarget as HTMLElement

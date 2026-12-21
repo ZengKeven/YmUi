@@ -395,3 +395,26 @@ test('recent colors track pushes, index assignments, replacement and clearing', 
   await page.getByText('清空最近色数组').click()
   await expect(recent.getByRole('button')).toHaveCount(1)
 })
+
+test('invalid previews stay empty and controlled gray and gradient edits keep their state', async ({ page }) => {
+  const picker = page.locator('#picker')
+  const input = picker.getByRole('textbox', { name: '颜色值', exact: true })
+  const preview = picker.locator('.ym-color-picker__sample > span')
+  const panel = page.locator('.ym-color-picker__popup:popover-open')
+  await input.click()
+  for (const text of ['not-a-color', 'linear-gradient(90deg, red)', 'linear-gradient(to left, blue)', '']) {
+    await input.fill(text)
+    await expect.poll(() => preview.evaluate(node => (node as HTMLElement).style.background)).toBe('')
+  }
+  await input.fill('#888888')
+  const hue = panel.getByRole('slider', { name: '色相' })
+  await hue.press('ArrowRight')
+  await expect(hue).toHaveValue('1')
+  await expect(input).toHaveValue('#888888')
+  await input.fill('linear-gradient(0.25turn, red, blue)')
+  await expect(panel.getByRole('textbox', { name: '渐变角度' })).toHaveValue(/^90/)
+  const panelPreview = panel.locator('.ym-color-picker__preview > span')
+  const background = await preview.evaluate(node => getComputedStyle(node).backgroundImage)
+  expect(background).toContain('linear-gradient(90deg')
+  await expect(panelPreview).toHaveCSS('background-image', background)
+})

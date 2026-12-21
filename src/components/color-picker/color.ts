@@ -1,5 +1,5 @@
 import { clamp, hsvToHsl, hsvToRgb, parseSolid, rgbToCmyk, type Hsva } from './color-conversion'
-import { genGradientPoint, gradientColors2string, parseGradient, type GradientColorPoint } from './gradient'
+import { genGradientPoint, gradientColors2string, parseGradient, type Gradient, type GradientColorPoint } from './gradient'
 import type { ColorFormat, ColorObject } from './types'
 
 export { genGradientPoint, gradientColors2string, type GradientColorPoint }
@@ -28,8 +28,10 @@ function hexByte(number: number) {
   return Math.round(number).toString(16).padStart(2, '0')
 }
 
-export function isValidColor(value: string) {
-  return Boolean(parseSolid(value) || parseGradient(value))
+type ParsedColor = Hsva | Gradient
+
+export function parseColor(value: string): ParsedColor | undefined {
+  return parseSolid(value) ?? parseGradient(value)
 }
 
 export class Color {
@@ -40,26 +42,25 @@ export class Color {
   private degree = 90
   isGradient = false
 
-  constructor(input: string) {
+  constructor(input: string | ParsedColor) {
     this.update(input)
   }
 
-  update(input: string) {
-    const gradient = parseGradient(input)
-    if (gradient) {
+  update(input: string | ParsedColor) {
+    const parsed = typeof input === 'string' ? parseColor(input) : input
+    if (!parsed) return
+    if ('points' in parsed) {
       this.isGradient = true
-      this.degree = gradient.degree
-      this.points = gradient.points.map((point, i) => ({
+      this.degree = parsed.degree
+      this.points = parsed.points.map((point, i) => ({
         ...point, id: this.points[i]?.id ?? `point-${++this.nextPoint}`,
       }))
       this.gradientSelectedId = this.gradientSelectedPoint?.id ?? this.points[0].id
       return
     }
-    const solid = parseSolid(input)
-    if (solid) {
-      this.channels = solid
-      this.updateStop()
-    }
+    // 面板可以修改通道，不直接持有预设或最近色的解析结果。
+    this.channels = { ...parsed }
+    this.updateStop()
   }
 
   private updateStop() {
@@ -145,19 +146,8 @@ export class Color {
     const key = initColorFormat(format, enableAlpha).toLowerCase() as Lowercase<ColorFormat>
     return this[key]
   }
-  static isGradientColor(input: string) { return Boolean(parseGradient(input)) }
-  static isValid = isValidColor
-  static compare(first: string, second: string) {
-    const solid = parseSolid(first)
-    if (solid) {
-      const other = parseSolid(second)
-      if (!other) return false
-      const a = hsvToRgb(solid), b = hsvToRgb(other)
-      return a.r === b.r && a.g === b.g && a.b === b.b && hexByte(a.a * 255) === hexByte(b.a * 255)
-    }
-    const gradient = parseGradient(first), other = parseGradient(second)
-    return Boolean(gradient && other && gradientColors2string(gradient) === gradientColors2string(other))
-  }
+  get comparisonKey() { return this.isGradient ? this.linearGradient : this.hex8 }
+
   static object2color(values: Record<string, number>, format: NumericFormat) {
     const { r, g, b, h, s, l, v, a = 1, c, m, y, k } = values
     switch (format) {

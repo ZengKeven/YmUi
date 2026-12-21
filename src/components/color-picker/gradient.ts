@@ -1,7 +1,7 @@
 import { clamp, hsvToRgb, parseAngle, parseSolid } from './color-conversion'
 
 export interface GradientColorPoint { id: string; left: number; color: string }
-interface Gradient { points: Omit<GradientColorPoint, 'id'>[]; degree: number }
+export interface Gradient { points: Omit<GradientColorPoint, 'id'>[]; degree: number }
 
 let nextPointId = 0
 export function genGradientPoint(left: number, color: string, id?: string): GradientColorPoint {
@@ -43,9 +43,12 @@ export function parseGradient(input: string): Gradient | undefined {
     if (!Object.hasOwn(directions, direction)) return
     degree = directions[direction]
     tokens.shift()
-  } else if (/^[+-]?(?:\d|\.)/.test(first) && Number.isFinite(parseAngle(first))) {
-    degree = parseAngle(first)
-    tokens.shift()
+  } else {
+    const angle = parseAngle(first)
+    if (Number.isFinite(angle)) {
+      degree = angle
+      tokens.shift()
+    }
   }
   if (tokens.length < 2) return
   const points: Gradient['points'] = []

@@ -3,7 +3,7 @@ import { colorNames } from './color-names'
 export interface Hsva { h: number; s: number; v: number; a: number }
 export type Rgba = { r: number; g: number; b: number; a: number }
 
-export const clamp = (value: number, max: number) => Math.min(max, Math.max(0, value))
+export const clamp = (value: number, max = 1) => Math.min(max, Math.max(0, value))
 const unit = (value: number) => clamp(value, 1)
 const degrees = (value: number) => ((value % 360) + 360) % 360
 

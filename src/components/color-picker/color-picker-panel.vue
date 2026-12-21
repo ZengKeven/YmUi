@@ -1,7 +1,7 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
 import { useFormControlState } from '../form/control-state'
-import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
+import { computed, nextTick, reactive, ref, shallowRef, useId, watch } from 'vue'
 import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import { YmRadioGroup } from '../radio'
@@ -9,7 +9,7 @@ import { YmSelect, type SelectOption, type SelectValue } from '../select'
 import ChannelInput from './channel-input.vue'
 import ColorPalette from './color-palette.vue'
 import { Color, DEFAULT_COLOR, DEFAULT_LINEAR_GRADIENT, DEFAULT_SYSTEM_SWATCH_COLORS, getColorFormatInputs,
-  getColorChannels, getColorFormatOptions, getColorObject, initColorFormat } from './color'
+  getColorChannels, getColorFormatOptions, getColorObject, initColorFormat, parseColor } from './color'
 import { panelProps } from './props'
 import type { ColorFormat, ColorMode, ColorObject, ColorPickerChangeContext, ColorPickerChangeTrigger } from './types'
 import { useColorValue, useRecentColors } from './use-color-picker'
@@ -36,16 +36,15 @@ const { external, value, changeValue } = useColorValue(props, (event, next) => {
 })
 
 // 比较格式化结果，避免父级回写时重建正在拖动的色标或丢失灰色的色相。
-function applyValue(input: string) {
-  const valid = Color.isValid(input)
-  const gradient = valid && Color.isGradientColor(input)
-  const wantsGradient = modes.value.length === 1 ? modes.value[0] === 'linear-gradient' : gradient
+function applyValue(input: string, parsed = parseColor(input)) {
+  const gradient = parsed && 'points' in parsed ? parsed : undefined
+  const wantsGradient = modes.value.length === 1 ? modes.value[0] === 'linear-gradient' : !!gradient
   if (wantsGradient === color.isGradient && input === color.getFormattedColor(props.format, props.enableAlpha)) return
   if (wantsGradient) {
-    color.update(gradient ? input : DEFAULT_LINEAR_GRADIENT)
+    color.update(gradient ?? DEFAULT_LINEAR_GRADIENT)
   } else {
     color.isGradient = false
-    color.update(gradient ? new Color(input).rgba : valid ? input : DEFAULT_COLOR)
+    color.update(gradient?.points[0].color ?? parsed ?? DEFAULT_COLOR)
   }
 }
 watch([external, modes], () => applyValue(value.value), { immediate: true, deep: true })
@@ -115,9 +114,9 @@ function editChannel(key: string, value: string | number) {
   if (disabled.value) return
   if (key === 'a') color.alpha = Number(value) / 100
   else if (typeof value === 'string') {
-    if (!Color.isValid(value)) return
-    if (Color.isGradientColor(value) && !modes.value.includes('linear-gradient')) return
-    color.update(value)
+    const parsed = parseColor(value)
+    if (!parsed || ('points' in parsed && !modes.value.includes('linear-gradient'))) return
+    color.update(parsed)
   } else {
     const { numericFormat, values } = channelValues.value
     if (!numericFormat) return
@@ -132,33 +131,45 @@ const { recent, changeRecent } = useRecentColors(props, colors => {
   emit('update:recentColors', colors)
   emit('recent-colors-change', colors)
 })
-function visibleSwatches(colors: readonly string[]) {
-  return modes.value.length === 1 && modes.value[0] === 'linear-gradient' ? colors.filter(Color.isGradientColor) : colors
+function makeSwatch(value: string) {
+  const parsed = parseColor(value)
+  const sample = parsed && new Color(parsed)
+  return { value, parsed, sample, key: sample?.comparisonKey }
 }
-const recentSwatches = computed(() => visibleSwatches(recent.value || []))
-const presets = computed(() => visibleSwatches(props.swatchColors === undefined ? DEFAULT_SYSTEM_SWATCH_COLORS : props.swatchColors ?? []))
+type Swatch = ReturnType<typeof makeSwatch>
+function visibleSwatches(swatches: Swatch[]) {
+  return modes.value.length === 1 && modes.value[0] === 'linear-gradient'
+    ? swatches.filter(item => item.sample?.isGradient) : swatches
+}
+const recentItems = computed(() => (recent.value || []).map(makeSwatch))
+const recentSwatches = computed(() => visibleSwatches(recentItems.value))
+const savedKeys = computed(() => new Set(recentSwatches.value.map(item => item.key)))
+const presets = computed(() => {
+  const values = props.swatchColors === undefined ? DEFAULT_SYSTEM_SWATCH_COLORS : props.swatchColors ?? []
+  return visibleSwatches(values.map(makeSwatch))
+})
+const currentKey = computed(() => color.comparisonKey)
 const readoutId = useId()
-const hovered = ref<string>()
-const focused = ref<string>()
-const inspected = computed(() => hovered.value ?? focused.value ?? color.css)
-function focusSwatch(value: string) {
+const hovered = shallowRef<Swatch>()
+const focused = shallowRef<Swatch>()
+const inspected = computed(() => hovered.value ?? focused.value ?? { value: color.css, sample: color, key: currentKey.value })
+function focusSwatch(swatch: Swatch) {
   // 键盘切换时忽略原地指针，直到指针再次主动移入或移动。
   hovered.value = undefined
-  focused.value = value
+  focused.value = swatch
 }
-function swatchText(value: string) {
-  if (!Color.isValid(value) || Color.isGradientColor(value)) return value
-  const sample = new Color(value)
+function swatchText({ value, sample }: Pick<Swatch, 'value' | 'sample'>) {
+  if (!sample || sample.isGradient) return value
   return sample.getFormattedColor(editFormat.value, props.enableAlpha || sample.alpha < 1)
 }
-function saved(value: string) {
-  return recentSwatches.value.some(item => Color.compare(value, item))
+function saved({ key }: Pick<Swatch, 'key'>) {
+  return key !== undefined && savedKeys.value.has(key)
 }
-const activeRecent = computed(() => recent.value ? recent.value.findIndex(value => Color.compare(value, color.css)) : -1)
+const activeRecent = computed(() => recentItems.value.findIndex(item => item.key === currentKey.value))
 function addRecent() {
   if (disabled.value || !recent.value) return
-  const next = [color.css, ...recent.value.filter(value => !Color.compare(value, color.css))]
-  changeRecent(next.slice(0, 100))
+  const other = recentItems.value.filter(item => item.key !== currentKey.value).map(item => item.value)
+  changeRecent([color.css, ...other.slice(0, 99)])
 }
 function removeRecent(event: MouseEvent) {
   if (disabled.value || !recent.value || activeRecent.value < 0) return
@@ -166,9 +177,9 @@ function removeRecent(event: MouseEvent) {
   changeRecent(recent.value.filter((_, index) => index !== activeRecent.value))
   if (add instanceof HTMLElement) add.focus({ preventScroll: true })
 }
-function chooseSwatch(value: string, trigger: 'recent' | 'preset') {
-  if (disabled.value || !Color.isValid(value)) return
-  applyValue(value)
+function chooseSwatch({ value, parsed }: Swatch, trigger: 'recent' | 'preset') {
+  if (disabled.value || !parsed) return
+  applyValue(value, parsed)
   publish(trigger)
 }
 </script>
@@ -202,22 +213,22 @@ function chooseSwatch(value: string, trigger: 'recent' | 'preset') {
       </div>
       <div class="ym-color-picker__swatch-list">
         <button v-for="(swatch, i) in recentSwatches" :key="i" type="button" class="ym-color-picker__swatch ym-color-picker__checker"
-          :aria-label="swatch" :title="swatchText(swatch)" :aria-describedby="focused === swatch && inspected === swatch ? readoutId : undefined"
-          :aria-pressed="Color.compare(swatch, color.css)" :disabled="disabled"
+          :aria-label="swatch.value" :title="swatchText(swatch)" :aria-describedby="focused === swatch && inspected === swatch ? readoutId : undefined"
+          :aria-pressed="swatch.key === currentKey" :disabled="disabled"
           @pointermove="hovered = swatch" @pointerleave="hovered = undefined"
           @focus="focusSwatch(swatch)" @blur="focused = undefined"
-          @click="chooseSwatch(swatch, 'recent')"><span :style="{ background: swatch }" /></button>
+          @click="chooseSwatch(swatch, 'recent')"><span :style="{ background: swatch.value }" /></button>
       </div>
     </section>
     <section v-if="presets.length" class="ym-color-picker__swatches" aria-label="系统预设">
       <div class="ym-color-picker__swatch-heading">系统预设颜色</div>
       <div class="ym-color-picker__swatch-list">
         <button v-for="(swatch, i) in presets" :key="i" type="button" class="ym-color-picker__swatch ym-color-picker__checker"
-          :aria-label="swatch" :title="swatchText(swatch)" :aria-describedby="focused === swatch && inspected === swatch ? readoutId : undefined"
-          :aria-pressed="Color.compare(swatch, color.css)" :data-saved="saved(swatch) || undefined" :disabled="disabled"
+          :aria-label="swatch.value" :title="swatchText(swatch)" :aria-describedby="focused === swatch && inspected === swatch ? readoutId : undefined"
+          :aria-pressed="swatch.key === currentKey" :data-saved="saved(swatch) || undefined" :disabled="disabled"
           @pointermove="hovered = swatch" @pointerleave="hovered = undefined"
           @focus="focusSwatch(swatch)" @blur="focused = undefined" @click="chooseSwatch(swatch, 'preset')">
-          <span :style="{ background: swatch }" />
+          <span :style="{ background: swatch.value }" />
         </button>
       </div>
     </section>
