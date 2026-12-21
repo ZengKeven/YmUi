@@ -4,6 +4,11 @@ import type { FormResetType } from './types'
 
 type TextField = HTMLInputElement | HTMLTextAreaElement
 
+/** Chrome 在候选输入中按 Enter 可能发出 isComposing 为 false 的换行请求。 */
+export function preventCompositionLineBreak(event: InputEvent, composing: boolean) {
+  if (composing && event.inputType === 'insertLineBreak') event.preventDefault()
+}
+
 /** 文本同步完成后聚焦，外部禁用、隐藏或转移焦点时不改变选区。 */
 export function useAutofocus(field: Readonly<Ref<TextField | null>>, enabled: () => boolean) {
   watch([field, enabled], ([input, autofocus]) => {

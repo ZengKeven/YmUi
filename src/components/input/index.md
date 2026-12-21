@@ -36,7 +36,7 @@ category: 表单组件
 
 | 名称 | 参数 | 触发时机 |
 | --- | --- | --- |
-| update:modelValue | `value: string` | 用户编辑内容时同步新的字符串。使用中文输入法时，确认候选词后同步。 |
+| update:modelValue | `value: string` | 用户编辑内容时同步新的字符串。使用中文输入法时，确认候选词后同步。选词期间按回车不会提交表单。 |
 | change | `(value: string, context: { e: Event })` | 用户编辑产生新值时，传出文本和触发本次更新的事件。 |
 | clear | `context: { e: MouseEvent }` | 通过清空按钮请求清空时触发。清空值为空字符串，同时通过 `update:modelValue` 和 `change` 通知调用方。 |
 

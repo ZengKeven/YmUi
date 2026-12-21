@@ -39,7 +39,7 @@ category: 表单组件
 | --- | --- | --- |
 | update:modelValue | `value: TreeSelectValue` | 用户选择或取消节点时同步新的选中值。 |
 | change | `value: TreeSelectValue` | 用户更改选择时触发。单选返回节点值，多选返回已选节点值数组。 |
-| search | `query: string` | 用户输入过滤词时触发。 |
+| search | `query: string` | 用户输入过滤词时触发。使用输入法时在确认候选词后触发。 |
 
 ## 插槽
 

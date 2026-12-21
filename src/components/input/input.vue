@@ -3,7 +3,7 @@
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
-import { onNativeReset, useAutofocus } from '../form/native-input'
+import { onNativeReset, preventCompositionLineBreak, useAutofocus } from '../form/native-input'
 import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import inputProps from './props'
@@ -126,6 +126,7 @@ defineExpose({
       :type="props.type === 'password' && !revealed ? 'password' : 'text'"
       :value.attr="initialValue" :placeholder="props.placeholder" :name="props.name" :form="props.form"
       :autofocus="props.autofocus" :disabled="disabled" :readonly="readOnly"
+      @beforeinput="preventCompositionLineBreak($event, compositionStartValue !== undefined)"
       @input="onInput" @compositionstart="startComposition" @compositionend="finishComposition"
       @change="finishComposition" />
     <YmButton v-if="props.clearable && hasText && !disabled && !readOnly" class="ym-input__clear" type="button"

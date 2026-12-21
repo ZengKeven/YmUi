@@ -43,7 +43,7 @@ category: 表单组件
 
 | 名称 | 参数 | 触发时机 |
 | --- | --- | --- |
-| update:modelValue | `value: string` | 用户输入产生新值时同步文本，使用中文输入法时在确认候选词后同步。 |
+| update:modelValue | `value: string` | 用户输入产生新值时同步文本，使用中文输入法时在确认候选词后同步。选词期间按回车不会插入换行。 |
 | change | `(value: string, context: { e: Event })` | 用户编辑产生新值时，传出文本和触发本次更新的事件。 |
 | validate | `context: { error?: 'exceed-maximum' }` | 超限状态变化时触发。超限时 `error` 为 `exceed-maximum`，恢复到限制以内时为 `undefined`。 |
 

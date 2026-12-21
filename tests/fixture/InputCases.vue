@@ -11,6 +11,7 @@ const changes = ref<string[]>([])
 const clearable = ref(false)
 const clears = ref<string[]>([])
 const events = ref<string[]>([])
+const submissions = ref(0)
 const rejected = ref('')
 const type = ref<'text' | 'password'>('password')
 const passwordChanges = ref(0)
@@ -37,7 +38,7 @@ function setUnsupportedType() {
 
 <template>
   <section id="input-cases">
-    <form id="input-form" @submit.prevent>
+    <form id="input-form" @submit.prevent="submissions++">
       <label for="input-alias">账户别名</label>
       <YmInput id="input-alias" ref="field" v-model="text" value="旧别名" name="alias" required maxlength="12"
         class="alias-field" style="width: 240px" :clearable="clearable"
@@ -46,7 +47,9 @@ function setUnsupportedType() {
         @change="recordChange"
         @clear="clears.push($event.e.type)"
         @focus="recordEvent" @blur="recordEvent" @input="recordEvent" @keydown="recordEvent" />
+      <button type="submit" hidden>保存别名</button>
     </form>
+    <output hidden id="alias-submissions">{{ submissions }}</output>
     <YmInput aria-label="访问口令" :type="type" name="passcode" form="input-form" :disabled="disabled"
       default-value="initial" :clearable="clearable" autocomplete="current-password" @change="passwordChanges++" />
     <button type="reset" form="input-form">重置输入表单</button>

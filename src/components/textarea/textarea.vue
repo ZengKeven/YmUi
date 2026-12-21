@@ -3,7 +3,7 @@
 import { computed, nextTick, ref, useId, useTemplateRef, watch, type AriaAttributes } from 'vue'
 import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
-import { onNativeReset, useAutofocus } from '../form/native-input'
+import { onNativeReset, preventCompositionLineBreak, useAutofocus } from '../form/native-input'
 import { useTextareaAutosizeFallback } from './autosize'
 import { measureText, parseLimit } from './length'
 import textareaProps from './props'
@@ -108,6 +108,7 @@ defineExpose({ focus: () => field.value?.focus(), blur: () => field.value?.blur(
         :maxlength="!weighted && !props.allowInputOverMax ? limit : undefined"
         :aria-invalid="status === 'error' ? true : $attrs['aria-invalid'] as AriaAttributes['aria-invalid']"
         :aria-describedby="describedBy($attrs['aria-describedby'])"
+        @beforeinput="preventCompositionLineBreak($event, composing)"
         @input="commit" @compositionstart="composing = true" @compositionend="finishComposition" @change="finishComposition" />
       <span v-if="countText" class="ym-textarea__count-anchor">
         <span :id="countId" class="ym-textarea__count">{{ countText }}</span>

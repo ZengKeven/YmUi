@@ -1,5 +1,63 @@
 import { expect, test, type Locator } from '@playwright/test'
 
+// 让 Chromium 自己维护合成区，覆盖 keydown 后紧接原生 beforeinput 的顺序。
+async function startCandidate(input: Locator) {
+  const page = input.page()
+  const session = await page.context().newCDPSession(page)
+  await input.click()
+  await session.send('Input.imeSetComposition', { text: 'cang', selectionStart: 4, selectionEnd: 4 })
+  await expect(input).toHaveValue('cang')
+  await input.press('ArrowDown')
+  await input.press('Enter')
+  await expect(input).toHaveValue('cang')
+
+  return async () => {
+    await session.send('Input.insertText', { text: '仓' })
+    await session.detach()
+    await expect(input).toHaveValue('仓')
+  }
+}
+
+test('a candidate Enter does not publish the draft or submit the native form', async ({ page }) => {
+  await page.goto('/tests/fixture/')
+  const input = page.getByRole('textbox', { name: '账户别名', exact: true })
+  const submissions = page.locator('#alias-submissions')
+  const commit = await startCandidate(input)
+  await expect(submissions).toHaveText('0')
+  await expect(page.locator('#input-updates')).toHaveText('[]')
+  await commit()
+  await expect(page.locator('#input-updates')).toHaveText('["仓"]')
+  await input.press('Enter')
+  await expect(submissions).toHaveText('1')
+  await expect(page.locator('#input-changes')).toHaveText('["仓"]')
+})
+
+test('a candidate Enter only inserts a newline after composition ends', async ({ page }) => {
+  await page.goto('/tests/fixture/')
+  const notes = page.getByRole('textbox', { name: '订单备注', exact: true })
+  const commit = await startCandidate(notes)
+  await expect(page.locator('#textarea-updates')).toHaveText('[]')
+  await commit()
+  await expect(page.locator('#textarea-updates')).toHaveText('["仓"]')
+  await notes.press('Enter')
+  await expect(notes).toHaveValue('仓\n')
+})
+
+for (const [name, output] of [['按名称筛选', '#select-searches'], ['区域多选', '#tree-searches']]) {
+  test(name + ' searches once for the committed candidate and ignores composing navigation', async ({ page }) => {
+    await page.goto('/tests/fixture/')
+    const field = page.getByRole('combobox', { name })
+    const commit = await startCandidate(field)
+    await field.press('Escape')
+    await expect(field).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.locator(output)).toHaveText('[]')
+    await commit()
+    await expect(page.locator(output)).toHaveText('["仓"]')
+    await field.press('Escape')
+    await expect(field).toHaveAttribute('aria-expanded', 'false')
+  })
+}
+
 // 同时模拟标准组合标志和仅通过 229 表示候选输入的键盘事件。
 function composing(target: Locator, key: string, legacy: boolean) {
   return target.evaluate((element, params) => {

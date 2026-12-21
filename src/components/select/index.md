@@ -44,7 +44,7 @@ category: 表单组件
 | update:modelValue | `value: SelectValue` | 用户选择、移除或清空选项时，同步新的选中值。 |
 | change | `value: SelectValue` | 用户改变选择时触发，单选传出一个值，多选传出值数组。 |
 | clear | `context: { e: MouseEvent }` | 用户激活清空按钮时触发一次。 |
-| search | `query: string` | 用户输入搜索词时触发。清空已有搜索词时传出空字符串。 |
+| search | `query: string` | 用户输入搜索词时触发。使用输入法时在确认候选词后触发，清空已有搜索词时传出空字符串。 |
 
 ## 插槽
 
