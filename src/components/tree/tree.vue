@@ -4,7 +4,7 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { isComposingKey } from '../keyboard'
 import { YmIcon } from '../icon'
 import { YmInput } from '../input'
-import { buildTreeRows, visibleTreeRows, type TreeRow } from '../tree-select/tree-data'
+import { buildTreeRows, useTreeFilter, type TreeRow } from '../tree-data'
 import treeProps from './props'
 import type { TreeNode, TreeValue } from './types'
 
@@ -18,26 +18,14 @@ const emit = defineEmits<{
 
 const localValue = ref(props.defaultValue)
 const selected = computed(() => props.modelValue === undefined ? localValue.value : props.modelValue)
-const query = ref('')
-const filtering = computed(() => props.filterable && !!query.value.trim())
 const rows = computed(() => buildTreeRows(props.data, []))
 const expanded = ref(new Set(props.defaultExpanded))
-const foldedMatches = ref(new Set<TreeValue>())
-
-// 搜索展开命中路径，期间的折叠操作仅作用于当前搜索结果。
-const matches = computed(() => filtering.value ? visibleTreeRows(rows.value, expanded.value, query.value) : rows.value)
-const matchedBranches = computed(() => new Set(matches.value.flatMap(row => row.parent ? [row.parent.option.value] : [])))
-const openBranches = computed(() => filtering.value
-  ? new Set([...matchedBranches.value].filter(key => !foldedMatches.value.has(key)))
-  : expanded.value)
-const visible = computed(() => visibleTreeRows(matches.value, openBranches.value, ''))
-
-const selectedVisible = computed(() => visible.value.some(row => row.option.value === selected.value))
+const { query, filtering, openBranches, visible, isBranch, toggleBranch } = useTreeFilter(rows, expanded, () => props.filterable)
+const selectedRow = computed(() => visible.value.find(row => row.option.value === selected.value))
+const selectedVisible = computed(() => !!selectedRow.value)
 watch([query, selectedVisible], ([query, selectedVisible], [previousQuery]) => {
   if (query || previousQuery) emit('filter-change', { query, selectedVisible })
 })
-watch(query, () => foldedMatches.value.clear(), { flush: 'sync' })
-watch(() => props.filterable, enabled => { if (!enabled) query.value = '' })
 
 // 定位外部指定的分类。数据刷新但路径相同时，保留用户手动折叠的分支。
 const selectedPath = computed(() => {
@@ -49,15 +37,18 @@ const selectedPath = computed(() => {
   }
   return path
 })
+function expandAncestors(path: TreeValue[]) {
+  for (let i = 1; i < path.length; i++) expanded.value.add(path[i])
+}
 watch(selectedPath, (path, previous) => {
   if (filtering.value || (previous?.length === path.length && path.every((key, i) => key === previous[i]))) return
-  for (const key of path.slice(1)) expanded.value.add(key)
+  expandAncestors(path)
 }, { immediate: true })
 
 const list = useTemplateRef<HTMLElement>('list')
 const cursor = ref<TreeValue>()
 const tabStop = computed(() => visible.value.find(row => row.option.value === cursor.value)
-  ?? visible.value.find(row => row.option.value === selected.value) ?? visible.value[0])
+  ?? selectedRow.value ?? visible.value[0])
 
 function focusRow(row?: TreeRow) {
   if (!row) return
@@ -67,8 +58,8 @@ function focusRow(row?: TreeRow) {
 
 function revealSelected() {
   query.value = ''
-  for (const key of selectedPath.value.slice(1)) expanded.value.add(key)
-  nextTick(() => focusRow(visible.value.find(row => row.option.value === selected.value)))
+  expandAncestors(selectedPath.value)
+  nextTick(() => focusRow(selectedRow.value))
 }
 defineExpose({ revealSelected })
 
@@ -79,14 +70,8 @@ watch(visible, items => {
   }
 })
 
-function isBranch(row: TreeRow) {
-  return filtering.value ? matchedBranches.value.has(row.option.value) : row.hasChildren
-}
 function toggle(row: TreeRow) {
-  const key = row.option.value
-  const keys = filtering.value ? foldedMatches.value : expanded.value
-  if (keys.has(key)) keys.delete(key)
-  else keys.add(key)
+  toggleBranch(row.option.value)
   focusRow(row)
 }
 function activate(node: TreeNode) {

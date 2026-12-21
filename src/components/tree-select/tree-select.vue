@@ -11,7 +11,7 @@ import type { SelectKey } from '../select'
 import { YmTag } from '../tag'
 import { useSelection } from '../select/selection'
 import treeSelectProps from './props'
-import { buildTreeRows, visibleTreeRows, type TreeRow } from './tree-data'
+import { buildTreeRows, useTreeFilter, type TreeRow } from '../tree-data'
 import type { TreeSelectValue } from './types'
 
 defineOptions({ name: 'YmTreeSelect', inheritAttrs: false })
@@ -31,11 +31,11 @@ const editor = useTemplateRef<{ focus(): void }>('editor')
 const control = useTemplateRef<HTMLElement>('control')
 const tree = useTemplateRef<HTMLElement>('tree')
 const open = ref(false)
-const query = ref('')
 const expanded = ref(new Set<SelectKey>())
-const foldedMatches = ref(new Set<SelectKey>())
 const activeKey = ref<SelectKey | null>(null)
 const rows = computed(() => buildTreeRows(props.options, props.disabledLevels))
+const { query, directMatches, visible, openBranches, isBranch, toggleBranch: toggleKey } =
+  useTreeFilter(rows, expanded, () => props.filterable)
 const byKey = computed(() => new Map(rows.value.map(row => [row.option.value, row])))
 
 const { selection, selected, setLocal } = useSelection(props, control, () => setOpen(false))
@@ -43,18 +43,9 @@ const labelFor = (key: SelectKey) => byKey.value.get(key)?.option.label ?? Strin
 const singleLabel = computed(() => !props.multiple && selection.value.length ? labelFor(selection.value[0]) : '')
 const inputText = computed(() => open.value && props.filterable ? query.value : singleLabel.value)
 
-// 搜索使用自己的展开状态，清空关键词即可回到原来的树。
-const filtering = computed(() => Boolean(props.filterable && query.value.trim()))
-const matches = computed(() => filtering.value ? visibleTreeRows(rows.value, expanded.value, query.value) : rows.value)
-const matchedBranches = computed(() => new Set(matches.value.flatMap(row => row.parent ? [row.parent.option.value] : [])))
-const expandedKeys = computed(() => filtering.value
-  ? new Set([...matchedBranches.value].filter(key => !foldedMatches.value.has(key)))
-  : expanded.value)
-const visible = computed(() => visibleTreeRows(matches.value, expandedKeys.value, ''))
 const activeIndex = computed(() => visible.value.findIndex(row => row.option.value === activeKey.value))
 const activeRow = computed(() => visible.value[activeIndex.value])
 const nodeId = (row: TreeRow) => `${treeId}-node-${row.index}`
-const isBranch = (row: TreeRow) => filtering.value ? matchedBranches.value.has(row.option.value) : row.hasChildren
 
 function setOpen(next: boolean) {
   if (next && disabled.value) return
@@ -67,13 +58,10 @@ function setOpen(next: boolean) {
   if (!next) query.value = ''
 }
 watch(disabled, disabled => { if (disabled) setOpen(false) })
-watch(() => props.filterable, filterable => { if (!filterable) query.value = '' })
-watch(query, text => {
-  foldedMatches.value.clear()
-  const term = text.trim().toLocaleLowerCase()
-  if (!term) return
-  // 只将直接匹配的行视为候选。祖先保留在树中，但不能替代禁用的搜索结果。
-  const direct = matches.value.filter(row => row.option.label.toLocaleLowerCase().includes(term))
+watch(query, () => {
+  const direct = directMatches.value
+  if (!direct) return
+  // 祖先保留在树中，但不能替代禁用的搜索结果。
   const selectable = direct.filter(row => !row.disabled)
   if (selectable.length === 1) activeKey.value = selectable[0].option.value
   else if (!selectable.length) activeKey.value = direct[0]?.option.value ?? null
@@ -120,9 +108,7 @@ function choose(key: SelectKey) {
 function toggleBranch(row: TreeRow) {
   const key = row.option.value
   activeKey.value = key
-  const changed = filtering.value ? foldedMatches.value : expanded.value
-  if (changed.has(key)) changed.delete(key)
-  else changed.add(key)
+  toggleKey(key)
 }
 
 function scrollToActive() {
@@ -152,7 +138,7 @@ function keydown(event: KeyboardEvent) {
   else if (open.value && row && !query.value && (key === 'ArrowLeft' || key === 'ArrowRight')) {
     event.preventDefault()
     const right = key === 'ArrowRight'
-    if (isBranch(row) && expandedKeys.value.has(row.option.value) !== right) toggleBranch(row)
+    if (isBranch(row) && openBranches.value.has(row.option.value) !== right) toggleBranch(row)
     else {
       const next = right ? visible.value[activeIndex.value + 1] : row.parent
       if (next && (!right || next.parent === row)) activeKey.value = next.option.value
@@ -193,13 +179,13 @@ function keydown(event: KeyboardEvent) {
       <div :id="treeId" ref="tree" role="tree" :aria-label="props.placeholder" :aria-multiselectable="props.multiple || undefined">
         <div v-for="row in visible" :id="nodeId(row)" :key="row.option.value" class="ym-tree-select__node"
           role="treeitem" :aria-label="row.option.label" :aria-level="row.level" :aria-disabled="row.disabled || undefined"
-          :aria-expanded="isBranch(row) ? expandedKeys.has(row.option.value) : undefined"
+          :aria-expanded="isBranch(row) ? openBranches.has(row.option.value) : undefined"
           :aria-selected="selected.has(row.option.value)" :data-active="activeKey === row.option.value || undefined"
           :style="{ '--ym-tree-level': row.level }" @pointermove="activeKey = row.option.value"
           @mousedown.prevent @click="choose(row.option.value)">
           <button v-if="isBranch(row)" type="button" class="ym-tree-select__toggle" tabindex="-1" aria-disabled="false"
-            :aria-label="`${expandedKeys.has(row.option.value) ? '收起' : '展开'} ${row.option.label}`" @click.stop="toggleBranch(row)">
-            <YmIcon :name="expandedKeys.has(row.option.value) ? 'chevron-down' : 'chevron-right'" />
+            :aria-label="`${openBranches.has(row.option.value) ? '收起' : '展开'} ${row.option.label}`" @click.stop="toggleBranch(row)">
+            <YmIcon :name="openBranches.has(row.option.value) ? 'chevron-down' : 'chevron-right'" />
           </button>
           <span v-else class="ym-tree-select__toggle" aria-hidden="true" />
           <span v-if="props.multiple" @click.stop>
