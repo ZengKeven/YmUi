@@ -1,5 +1,6 @@
 <script setup lang="ts" vapor>
 import { computed, ref, watch } from 'vue'
+import { isComposingKey } from '../keyboard'
 import { YmInput, type InputProps } from '../input'
 
 const props = defineProps<{
@@ -33,7 +34,7 @@ function commit() {
 }
 
 function keydown(event: KeyboardEvent) {
-  if (event.isComposing || event.keyCode === 229) return
+  if (isComposingKey(event)) return
   if (event.key === 'Enter') {
     event.preventDefault()
     commit()

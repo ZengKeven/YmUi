@@ -16,6 +16,7 @@ function belongsTo(host: HTMLElement, target: EventTarget | null): boolean {
 
 <script setup lang="ts" vapor>
 import { computed, onScopeDispose, ref, shallowRef, useId, useTemplateRef, watch, type CSSProperties } from 'vue'
+import { isComposingKey } from '../keyboard'
 import { inheritPopupTheme, resolveAttachment } from './attachment'
 import { positionPanel } from './position'
 import popupProps from './props'
@@ -125,7 +126,7 @@ watch([panel, attachment], ([element], _, onCleanup) => {
     if (props.trigger === 'hover' && belongsTo(host, e.target)) clearTimeout(leaveTimer)
   }
   const escape = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && !e.defaultPrevented && stack.at(-1) === element) {
+    if (e.key === 'Escape' && !isComposingKey(e) && !e.defaultPrevented && stack.at(-1) === element) {
       e.preventDefault()
       close()
     }

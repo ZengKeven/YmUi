@@ -1,5 +1,6 @@
 <script setup lang="ts" vapor>
 import { computed, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef, watch, type CSSProperties } from 'vue'
+import { isComposingKey } from '../keyboard'
 import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import { inheritPopupTheme, resolveAttachment } from '../popup/attachment'
@@ -101,11 +102,12 @@ function confirm(e: Event = new Event('confirm')) { return act('confirm', e) }
 function cancel(e: Event = new Event('cancel')) { return act('cancel', e) }
 
 function keydown(e: KeyboardEvent) {
-  if (e.key === 'Escape' && (e.repeat || e.isComposing || e.keyCode === 229)) {
+  const composing = isComposingKey(e)
+  if (e.key === 'Escape' && (e.repeat || composing)) {
     e.preventDefault()
     return
   }
-  if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+  if (e.defaultPrevented || composing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
   if (e.key !== 'Enter' || !(e.target instanceof Element) || e.target.closest('dialog') !== panel.value) return
   // 按钮和链接保留原生激活行为，多行输入保留换行，下拉控件自行处理选项。
   if (e.target.closest('button, a[href], select, textarea, summary, input:is([type=submit],[type=button],[type=reset],[type=image]), [role="button"], [role="combobox"]')

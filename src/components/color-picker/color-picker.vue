@@ -1,6 +1,7 @@
 <script setup lang="ts" vapor>
 import { useFormControlState } from '../form/control-state'
 import { computed } from 'vue'
+import { isComposingKey } from '../keyboard'
 import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import { YmInput } from '../input'
@@ -56,7 +57,7 @@ function clear(e: MouseEvent) {
 }
 
 function openFromKeyboard(e: KeyboardEvent, visible: boolean) {
-  if (visible || disabled.value || (props.popupProps?.trigger ?? 'click') !== 'click' || e.isComposing) return
+  if (visible || disabled.value || (props.popupProps?.trigger ?? 'click') !== 'click' || isComposingKey(e)) return
   if (e.key === 'ArrowDown' || e.key === 'Enter') {
     e.preventDefault()
     const input = e.target as HTMLElement

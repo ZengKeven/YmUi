@@ -1,6 +1,7 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { isComposingKey } from '../keyboard'
 import { YmIcon } from '../icon'
 import { YmInput } from '../input'
 import { buildTreeRows, visibleTreeRows, type TreeRow } from '../tree-select/tree-data'
@@ -95,7 +96,7 @@ function activate(node: TreeNode) {
   emit('change', node.value, node)
 }
 function navigate(event: KeyboardEvent, row: TreeRow, index: number) {
-  if (event.target !== event.currentTarget || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return
+  if (event.target !== event.currentTarget || isComposingKey(event) || event.altKey || event.ctrlKey || event.metaKey) return
   const items = visible.value
   switch (event.key) {
     case 'ArrowUp': focusRow(items[index - 1]); break

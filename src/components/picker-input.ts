@@ -1,4 +1,5 @@
 import { nextTick, ref, type Ref } from 'vue'
+import { isComposingKey } from './keyboard'
 import type { TimePickerFormat } from './time-picker/types'
 
 type InputDraft = [start: string, end: string]
@@ -45,7 +46,7 @@ export function usePickerInput(
   }
 
   function handleInputKey(event: KeyboardEvent, end: boolean) {
-    if (event.isComposing || event.keyCode === 229) return
+    if (isComposingKey(event)) return
     if (event.key === 'Tab') {
       // 在起止框之间移动时保留草稿，离开最后一个输入框时跳过面板。
       if (typed.value && (!range.value || end !== event.shiftKey)) setVisible(false)
@@ -64,6 +65,7 @@ export function usePickerInput(
   }
 
   function escape(event: KeyboardEvent) {
+    if (isComposingKey(event)) return
     // 月份和年份下拉框打开时，Esc 只关闭最内层浮层。
     if (event.target instanceof Element && event.target.matches('[aria-haspopup="listbox"][aria-expanded="true"]')) return
     typed.value = undefined

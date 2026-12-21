@@ -2,6 +2,7 @@
 import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { isComposingKey } from '../keyboard'
 import { YmInput } from '../input'
 import { createNumberFormat } from './number'
 import inputNumberProps from './props'
@@ -74,7 +75,7 @@ function commit(e: Event) {
 }
 
 function onEnter(e: KeyboardEvent) {
-  if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return
+  if (e.key !== 'Enter' || isComposingKey(e)) return
   commit(e)
   const field = e.target as HTMLInputElement
   nextTick(() => { if (field === document.activeElement) field.select() })

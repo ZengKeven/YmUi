@@ -3,6 +3,7 @@ import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
 import type { FormResetType } from '../form/types'
 import { computed, nextTick, provide, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { isComposingKey } from '../keyboard'
 import { YmCheckbox } from '../checkbox'
 import { checkboxGroupKey } from '../checkbox/context'
 import { YmIcon } from '../icon'
@@ -138,7 +139,7 @@ function scrollToActive() {
 watch([tree, visible], () => nextTick(scrollToActive), { flush: 'post' })
 
 function keydown(event: KeyboardEvent) {
-  if (disabled.value || event.isComposing || event.keyCode === 229) return
+  if (disabled.value || isComposingKey(event)) return
   const { key } = event
   if (key === 'ArrowDown' || key === 'ArrowUp') {
     event.preventDefault()
