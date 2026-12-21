@@ -8,7 +8,7 @@ import { provideFieldReset } from './field-reset'
 import itemProps from './item-props'
 import type { FormItemMessage, FormStatusIconScope } from './types'
 import type { FormRule, FormRuleResult, FormValidateTrigger } from './rule-types'
-import { cloneField, emptyField, getField, matchesTrigger, setField, validateRules } from './validation'
+import { activeRuleKey, cloneField, emptyField, getField, matchesTrigger, setField, validateRules } from './validation'
 
 defineOptions({ name: 'YmFormItem' })
 const props = defineProps(itemProps)
@@ -36,7 +36,7 @@ const rules = computed<readonly FormRule[]>(() => {
   const inherited = props.name && form?.props.rules ? getField(form.props.rules, props.name) : undefined
   return Array.isArray(inherited) ? inherited : []
 })
-const required = computed(() => rules.value.some(rule => rule.required))
+const required = computed(() => rules.value.some(rule => activeRuleKey(rule) === 'required'))
 const showMark = computed(() => props.requiredMark ?? form?.props.requiredMark ?? required.value)
 const feedback = shallowRef<FormItemMessage>()
 const showMessageOverride = ref<boolean>()

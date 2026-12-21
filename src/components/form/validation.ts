@@ -104,6 +104,13 @@ export function matchesTrigger(rule: FormRule, trigger: FormValidateTrigger) {
   return trigger === 'all' || rule.trigger === 'all' || (rule.trigger ?? 'change') === trigger
 }
 
+// 校验和必填标记都只看对象中第一个启用的约束，0 是有效的数值边界。
+export function activeRuleKey(rule: FormRule) {
+  return (Object.keys(rule) as FormRuleKey[]).find(
+    key => Object.hasOwn(messages, key) && rule[key] != null && rule[key] !== false,
+  )
+}
+
 function testRule(key: FormRuleKey, rule: FormRule, value: unknown, context: FormRuleContext) {
   switch (key) {
     case 'required': return !isEmpty(value)
@@ -127,12 +134,8 @@ function testRule(key: FormRuleKey, rule: FormRule, value: unknown, context: For
 type ValidationContext = FormRuleContext & { label?: string; errorMessage?: FormErrorMessage }
 
 async function validateRule(value: unknown, rule: FormRule, context: ValidationContext): Promise<FormRuleResult> {
-  if (!rule.required && !rule.validator && isEmpty(value)) return { result: true }
-  // 与参考表单一致，每个规则对象选取第一个启用的条件，多项约束依次写入规则数组。
-  const key = (Object.keys(rule) as FormRuleKey[]).find(
-    key => Object.hasOwn(messages, key) && rule[key] != null && rule[key] !== false,
-  )
-  if (!key) return { result: true }
+  const key = activeRuleKey(rule)
+  if (!key || (key !== 'required' && key !== 'validator' && isEmpty(value))) return { result: true }
   let feedback: FormRuleFeedback
   try {
     const result = await testRule(key, rule, value, context)

@@ -4,6 +4,35 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/tests/fixture/form.html')
 })
 
+test('only the first enabled constraint determines empty-value handling and required state', async ({ page }) => {
+  const form = page.locator('#mixed-rules')
+  await form.getByText('静默检查混合约束').click()
+  await expect(form.locator('#mixed-result')).toHaveText('requiredFirst')
+  await expect(form.locator('#mixed-calls')).toHaveText('separate="",disabledFirst=""')
+  await expect(form.locator('[aria-invalid=true]')).toHaveCount(0)
+  await expect(form.locator('.ym-form__required')).toHaveCount(1)
+  await expect(form.locator('[aria-required=true]')).toHaveCount(1)
+  const required = form.locator('[data-name=requiredFirst] input')
+  await expect(required).toHaveAttribute('aria-required', 'true')
+  await form.getByText('提交混合约束').click()
+  await expect(required).toHaveAttribute('aria-invalid', 'true')
+  await expect(form.locator('#mixed-result')).toHaveText('requiredFirst')
+  await expect(form.locator('#mixed-calls')).toHaveText('separate="",disabledFirst="",separate="",disabledFirst=""')
+  await required.fill('A')
+  await form.getByText('提交混合约束').click()
+  await expect(form.locator('#mixed-result')).toHaveText('通过')
+})
+
+test('invalid patterns and failed validators keep the field error and message priority', async ({ page }) => {
+  const form = page.locator('#mixed-rules')
+  for (const field of ['requiredFirst', 'pattern', 'throws', 'rejects']) {
+    await form.locator('[data-name=' + field + '] input').fill('A')
+  }
+  await form.getByText('提交混合约束').click()
+  await expect(form.locator('#mixed-result')).toHaveText('pattern,throws,rejects')
+  await expect(form.locator('[data-status=error] .ym-form__message')).toHaveText(['请修正规则', '校验出错', '请稍后重试'])
+})
+
 test('native submit validates every field and Enter submits the updated models once', async ({ page }) => {
   const order = page.locator('#order')
   const email = order.getByRole('textbox', { name: '通知邮箱' })

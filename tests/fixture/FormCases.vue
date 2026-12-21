@@ -77,6 +77,37 @@ const examples: { name: string; rule: FormRule; valid: unknown; invalid: unknown
 const samples = reactive(Object.fromEntries(examples.map(({ name, valid }) => [name, valid])))
 const sampleRules = Object.fromEntries(examples.map(({ name, rule }) => [name, [rule]]))
 const failedSamples = ref('')
+const mixedForm = useTemplateRef<FormInstance>('mixedForm')
+const mixedResult = ref('')
+const calls = ref<string[]>([])
+const validator: NonNullable<FormRule['validator']> = (value, { name }) => {
+  calls.value.push(name + '=' + JSON.stringify(value))
+  return true
+}
+const mixedRules: Record<string, FormRule[]> = {
+  optional: [{ min: 3 }],
+  ignored: [{ min: 3, validator }],
+  separate: [{ min: 3 }, { validator }],
+  requiredFirst: [{ required: true, min: 3 }],
+  requiredLast: [{ min: 3, required: true }],
+  disabledFirst: [{ required: false, message: '略过禁用项', validator }],
+  zeroMin: [{ min: 0, required: true }],
+  pattern: [{ pattern: '[', message: '请修正规则' }],
+  throws: [{
+    validator(value) {
+      if (value) throw new Error('校验出错')
+      return true
+    },
+  }],
+  rejects: [{ validator: value => value ? Promise.reject(new Error('服务出错')) : true, message: '请稍后重试' }],
+}
+const mixedData = reactive(Object.fromEntries(Object.keys(mixedRules).map(name => [name, ''])))
+function reportMixed(result: true | object) {
+  mixedResult.value = result === true ? '通过' : Object.keys(result).join(',')
+}
+async function inspectMixed() {
+  reportMixed(await mixedForm.value!.validateOnly())
+}
 
 async function checkSamples() {
   const checked = await rulesForm.value!.validateOnly()
@@ -165,6 +196,15 @@ function reportSubmit(context: { e?: Event; validateResult: true | object; first
     <button type="button" @click="checkSamples">检查规则样本</button>
     <button type="button" @click="examples.forEach(item => samples[item.name] = item.invalid)">使用无效样本</button>
     <output id="samples">{{ failedSamples }}</output>
+    <YmForm ref="mixedForm" id="mixed-rules" :rules="mixedRules" :data="mixedData" @submit="reportMixed($event.validateResult)">
+      <YmFormItem v-for="(_, name) in mixedRules" :key="name" :name="name" :label="name">
+        <template #default="{ controlProps }"><YmInput v-bind="controlProps" v-model="mixedData[name]" /></template>
+      </YmFormItem>
+      <button type="button" @click="inspectMixed">静默检查混合约束</button>
+      <button type="submit">提交混合约束</button>
+      <output id="mixed-result">{{ mixedResult }}</output>
+      <output id="mixed-calls">{{ calls.join(',') }}</output>
+    </YmForm>
     <section id="empty-values">
       <YmForm ref="emptyForm" :data="emptyData">
         <YmFormItem name="num"><YmInputNumber v-model="emptyData.num" aria-label="数量" /></YmFormItem>
