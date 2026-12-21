@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { ConfigProvider, YmDatePicker, type DateRangePresets, type DateRangeValue } from 'ym-ui-vapor'
 
+const showBounds = ref(false)
 const selected = ref<string | null>('2026-10-01')
 const updates = ref<string[]>([])
 const changes = ref<string[]>([])
@@ -82,4 +83,10 @@ const disableSunday = (date: Date) => date.getDay() === 0
   <ConfigProvider size="extra-small" mode="dark" :radius="28">
     <div id="date-overlays"></div>
   </ConfigProvider>
+  <button @click="showBounds = true">展示年份边界</button>
+  <template v-if="showBounds">
+    <YmDatePicker aria-label="最早日期" model-value="0001-01-01" />
+    <YmDatePicker aria-label="最晚日期" model-value="9999-12-31" />
+    <YmDatePicker mode="range" aria-label="边界日期" :model-value="['0001-01-01', '9999-12-31']" />
+  </template>
 </template>

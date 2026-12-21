@@ -1,9 +1,8 @@
 <script setup lang="ts" vapor>
 import { computed, useAttrs, useTemplateRef } from 'vue'
 import { YmIcon } from '../icon'
+import type { Endpoint } from '../picker-input'
 import type { DateRangeValue } from './types'
-
-type Endpoint = 'start' | 'end'
 
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{

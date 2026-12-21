@@ -5,7 +5,7 @@ import { computed, inject, nextTick, onMounted, onScopeDispose, provide, ref, us
 import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import { YmSelect } from '../select'
-import { addDays, dateKey, inMonth, localDate, lunarLabel, parseDate } from './dates'
+import { addDays, dateKey, inMonth, isCalendarYear, localDate, lunarLabel, maxYear, minYear, parseDate } from './dates'
 import { holidayFor } from './holidays'
 import calendarProps from './props'
 import { calendarPairKey, calendarRangeKey } from './range'
@@ -64,13 +64,13 @@ function focus(date?: string) {
 }
 defineExpose({ focus })
 
+// 这里只接收已解析的日期、可用日期格或通过导航边界检查的日期。
 function placeCursor(date: Date, moveFocus = false) {
-  if (date.getFullYear() < 1 || date.getFullYear() > 9999) return
   cursor.value = date
   if (moveFocus) nextTick(focus)
 }
 function navigate(date: Date, moveFocus = false) {
-  if (date.getFullYear() < 1 || date.getFullYear() > 9999) return
+  if (!isCalendarYear(date.getFullYear())) return
   if (pair && dateKey(date).slice(0, 7) !== shownMonth.value) {
     pair.navigate(shownMonth.value, date, moveFocus)
   } else {
@@ -79,7 +79,7 @@ function navigate(date: Date, moveFocus = false) {
 }
 function monthAllowed(targetYear: number, targetMonth: number) {
   const date = localDate(targetYear, targetMonth, 1)
-  return date.getFullYear() >= 1 && date.getFullYear() <= 9999 && (pair?.allowsMonth(shownMonth.value, dateKey(date).slice(0, 7)) ?? true)
+  return isCalendarYear(date.getFullYear()) && (pair?.allowsMonth(shownMonth.value, dateKey(date).slice(0, 7)) ?? true)
 }
 watch(selected, value => {
   const date = parseDate(value)
@@ -91,8 +91,8 @@ watch(selected, value => {
 watch(shownMonth, value => emit('monthChange', value))
 
 const years = computed(() => {
-  const first = Math.max(1, year.value - 10)
-  const last = Math.min(9999, year.value + 10)
+  const first = Math.max(minYear, year.value - 10)
+  const last = Math.min(maxYear, year.value + 10)
   return Array.from({ length: last - first + 1 }, (_, i) => ({ value: first + i, label: `${first + i}${isCard.value ? '' : '年'}` }))
 })
 const months = computed(() => Array.from({ length: 12 }, (_, i) => ({
@@ -106,7 +106,7 @@ const weeks = computed(() => {
   return Array.from({ length: 6 }, (_, row) => Array.from({ length: 7 }, (_, column) => {
     const date = addDays(first, row * 7 + column - offset)
     const value = dateKey(date)
-    const outsideRange = date.getFullYear() < 1 || date.getFullYear() > 9999
+    const outsideRange = !isCalendarYear(date.getFullYear())
     const inMonth = date.getMonth() === month.value
     const spillover = !!pair && !inMonth
     const holiday = props.showHoliday ? holidayFor(value) : undefined

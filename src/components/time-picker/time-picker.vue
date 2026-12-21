@@ -6,7 +6,7 @@ import { computed, nextTick, ref, shallowRef, useId, useTemplateRef, watch } fro
 import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import { YmInput } from '../input'
-import { pickerInputText, selectPickerText, usePickerInput } from '../picker-input'
+import { orderedRange, pickerInputText, selectPickerText, usePickerInput } from '../picker-input'
 import { YmPopup } from '../popup'
 import pickerProps from './props'
 import TimeColumns from './time-columns.vue'
@@ -36,17 +36,13 @@ function validInput(text: string) {
   return text.length === props.format.length && formatTime(text) === text
 }
 
-function ordered(start: string, end: string): TimeRangeValue {
-  return start <= end ? [start, end] : [end, start]
-}
-
 const committed = computed<TimeRangeValue>(() => {
   const current = value.value
   if (!range.value) return [formatTime(current), '']
   if (!Array.isArray(current) || current.length !== 2) return ['', '']
   const start = formatTime(current[0])
   const end = formatTime(current[1])
-  return start && end ? ordered(start, end) : ['', '']
+  return start && end ? orderedRange(start, end) : ['', '']
 })
 const formValue = computed(() => range.value && committed.value[0] ? committed.value.join(' 至 ') : committed.value[0])
 const draft = ref<TimeRangeValue>(['', ''])
@@ -108,7 +104,7 @@ function pick(side: number, time: string) {
 
 const pendingRange = computed(() => {
   const [start, end] = displayed.value
-  return ordered(start || midnight.value, end || midnight.value)
+  return orderedRange(start || midnight.value, end || midnight.value)
 })
 
 function commit() {

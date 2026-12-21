@@ -3,6 +3,7 @@ import { nextTick, provide, ref, useTemplateRef, watch } from 'vue'
 import { YmCalendar, type CalendarCell, type CalendarProps } from '../calendar'
 import { dateKey, localDate, parseDate } from '../calendar/dates'
 import { calendarPairKey } from '../calendar/range'
+import type { Endpoint } from '../picker-input'
 import type { DateRangeValue } from './types'
 
 const props = defineProps<{
@@ -50,7 +51,9 @@ function navigate(fromMonth: string, date: Date, moveFocus: boolean) {
     if (month === '0001-01') cursors.value = [next, adjacentMonth(date, 1)]
     else cursors.value = [month <= otherMonth ? adjacentMonth(date, -1) : cursors.value[0], next]
   }
-  if (moveFocus) nextTick(() => focusDate(next, side))
+  if (moveFocus) nextTick(() => {
+    if (!focusMonth(next)) calendars.value?.[side].focus()
+  })
 }
 
 provide(calendarPairKey, {
@@ -60,19 +63,19 @@ provide(calendarPairKey, {
   },
 })
 
-function focusDate(date: string | undefined, side: 0 | 1) {
-  const matching = date && cursors.value.findIndex(cursor => cursor.slice(0, 7) === date.slice(0, 7))
-  if (matching === 0 || matching === 1) calendars.value?.[matching].focus(date)
-  else calendars.value?.[side].focus()
+function focusMonth(date: string) {
+  const month = date.slice(0, 7)
+  const index = cursors.value.findIndex(cursor => cursor.startsWith(month))
+  if (index === -1) return false
+  calendars.value?.[index].focus(date)
+  return true
 }
 
-function focus(endpoint: 'start' | 'end') {
+function focus(endpoint: Endpoint) {
   const side = endpoint === 'start' ? 0 : 1
   const endpointDate = props.value?.[side]
   if (endpointDate) {
-    const month = endpointDate.slice(0, 7)
-    if (cursors.value.some(cursor => cursor.startsWith(month))) focusDate(endpointDate, side)
-    else navigate(cursors.value[side].slice(0, 7), parseDate(endpointDate)!, true)
+    if (!focusMonth(endpointDate)) navigate(cursors.value[side].slice(0, 7), parseDate(endpointDate)!, true)
     return
   }
   const cursor = parseDate(cursors.value[side])!
@@ -80,13 +83,13 @@ function focus(endpoint: 'start' | 'end') {
     const first = localDate(cursor.getFullYear(), cursor.getMonth(), 1)
     while (first.getMonth() === cursor.getMonth()) {
       if (!props.disabledDate(first)) {
-        focusDate(dateKey(first), side)
+        calendars.value?.[side].focus(dateKey(first))
         return
       }
       first.setDate(first.getDate() + 1)
     }
   }
-  focusDate(cursors.value[side], side)
+  calendars.value?.[side].focus(cursors.value[side])
 }
 defineExpose({ focus })
 </script>

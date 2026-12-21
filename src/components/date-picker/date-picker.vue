@@ -9,7 +9,7 @@ import { parseDate } from '../calendar/dates'
 import { calendarRangeKey, type CalendarRange } from '../calendar/range'
 import { YmIcon } from '../icon'
 import { YmInput } from '../input'
-import { pickerInputText, selectPickerText, usePickerInput } from '../picker-input'
+import { orderedRange, pickerInputText, selectPickerText, usePickerInput, type Endpoint } from '../picker-input'
 import { YmPopup } from '../popup'
 import pickerProps from './props'
 import RangeField from './range-field.vue'
@@ -37,7 +37,6 @@ const committedRange = computed(() => {
   if (!isRange.value || !Array.isArray(dates) || dates.length !== 2 || !parseDate(dates[0]) || !parseDate(dates[1])) return null
   return orderedRange(dates[0], dates[1])
 })
-type Endpoint = 'start' | 'end'
 const active = ref<Endpoint>('start')
 const anchor = ref<string | null>(null)
 const preview = ref<string | null>(null)
@@ -63,10 +62,6 @@ const fields = computed(() => {
 const dialogId = `ym-date-picker-${useId()}`
 const calendar = useTemplateRef<{ focus(): void }>('calendar')
 const rangePanel = useTemplateRef<{ focus(endpoint: Endpoint): void }>('rangePanel')
-
-function orderedRange(first: string, second: string): DateRangeValue {
-  return first <= second ? [first, second] : [second, first]
-}
 
 function resetDraft() {
   presetUnavailable.value = false

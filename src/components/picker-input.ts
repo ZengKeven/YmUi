@@ -2,7 +2,14 @@ import { nextTick, ref, type Ref } from 'vue'
 import { isComposingKey } from './keyboard'
 import type { TimePickerFormat } from './time-picker/types'
 
+export type Endpoint = 'start' | 'end'
+
 type InputDraft = [start: string, end: string]
+
+/** 日期或时间在规范化且精度相同后，字典序即为时间顺序。 */
+export function orderedRange(start: string, end: string): InputDraft {
+  return start <= end ? [start, end] : [end, start]
+}
 
 export async function selectPickerText(event: FocusEvent) {
   const input = event.target

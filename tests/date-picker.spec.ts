@@ -689,3 +689,27 @@ test('Enter advances from a typed start date to the end date before committing t
   await page.keyboard.press('Enter')
   await expect(page.locator('#range-updates')).toHaveText('[["2026-10-02","2026-10-08"],["2026-10-05","2026-10-09"]]')
 })
+
+test('single and paired calendars keep focus within years 0001 through 9999', async ({ page }) => {
+  await page.getByText('展示年份边界').click()
+  const { start, end } = rangeFields(page, '边界日期')
+  for (const [label, side, date, button, key, arrow] of [
+    ['最早日期', start, '0001-01-01', '上个月', 'PageUp', 'ArrowLeft'],
+    ['最晚日期', end, '9999-12-31', '下个月', 'PageDown', 'ArrowRight'],
+  ] as const) {
+    for (const field of [page.getByRole('combobox', { name: label }), side]) {
+      await field.press('ArrowDown')
+      const dialog = page.getByRole('dialog')
+      const cell = dialog.getByRole('button', { name: date, exact: true })
+      await expect(cell).toBeFocused()
+      const calendar = dialog.locator('.ym-calendar').filter({ has: page.getByRole('button', { name: date, exact: true }) })
+      await expect(calendar.getByRole('button', { name: button })).toBeDisabled()
+      await cell.press(key)
+      await expect(cell).toBeFocused()
+      await cell.press(arrow)
+      await expect(cell).toBeFocused()
+      await cell.press('Escape')
+      await expect(dialog).toBeHidden()
+    }
+  }
+})

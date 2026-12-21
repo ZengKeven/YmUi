@@ -1,3 +1,10 @@
+export const minYear = 1
+export const maxYear = 9999
+
+export function isCalendarYear(year: number) {
+  return year >= minYear && year <= maxYear
+}
+
 // 按本地年月日运算，避免 UTC 解析、夏令时和 Date 构造器对两位年份的特殊处理。
 export function localDate(year: number, month: number, day: number) {
   const date = new Date(0)
@@ -17,7 +24,7 @@ export function parseDate(value: string | null | undefined) {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return
   const [year, month, day] = value.split('-').map(Number)
   const date = localDate(year, month - 1, day)
-  if (year > 0 && dateKey(date) === value) return date
+  if (isCalendarYear(year) && dateKey(date) === value) return date
 }
 
 export function addDays(date: Date, amount: number) {
