@@ -30,7 +30,8 @@ const primary = ref('#216143')
   <button @click="shift = null">重置工作时段</button>
   <label><input v-model="disabled" type="checkbox" />禁用工作时段</label>
   <label><input v-model="allowInput" type="checkbox" />允许手动输入</label>
-  <YmTimePicker mode="range" aria-label="值班时段" name="duty" form="schedule" :default-value="['08:15:00', '09:30:00']" />
+  <span id="time-hint">请填写时间</span>
+  <YmTimePicker id="time-start" tabindex="0" aria-describedby="time-hint" mode="range" aria-label="值班时段" name="duty" form="schedule" :default-value="['08:15:00', '09:30:00']" />
   <YmTimePicker model-value="12:00:00" aria-label="固定时间" />
   <YmTimePicker disabled borderless placeholder="暂不可选" aria-label="禁用时间" />
   <button type="button">其他操作</button>

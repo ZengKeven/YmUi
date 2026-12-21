@@ -1,4 +1,6 @@
 import { nextTick, watch, type Ref, type WatchSource } from 'vue'
+import { onFormFieldReset } from './field-reset'
+import type { FormResetType } from './types'
 
 type TextField = HTMLInputElement | HTMLTextAreaElement
 
@@ -35,4 +37,13 @@ export function onNativeReset<T extends TextField>(
       form.removeEventListener('reset', reset)
     })
   }, { flush: 'post' })
+}
+
+export function onSelectionReset(
+  control: Readonly<Ref<HTMLElement | null>>,
+  binding: WatchSource,
+  reset: (type: FormResetType) => void,
+) {
+  onFormFieldReset(reset)
+  onNativeReset(() => control.value?.querySelector('input'), binding, () => reset('initial'))
 }

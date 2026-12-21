@@ -1,6 +1,6 @@
 <script setup lang="ts" vapor generic="Mode extends DatePickerMode = 'single'">
 import { useFormControlState } from '../form/control-state'
-import { onFormFieldReset } from '../form/field-reset'
+import { onSelectionReset } from '../form/native-input'
 import type { FormResetType } from '../form/types'
 import { computed, nextTick, provide, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { YmButton } from '../button'
@@ -193,17 +193,7 @@ function resetSelection(type: FormResetType) {
   open.value = false
   resetDraft()
 }
-onFormFieldReset(resetSelection)
-watch([trigger, () => props.form, isRange], ([element], _, onCleanup) => {
-  const form = element?.querySelector('input')?.form
-  if (!form) return
-  const reset = (event: Event) => nextTick(() => {
-    if (event.defaultPrevented || trigger.value !== element) return
-    resetSelection('initial')
-  })
-  form.addEventListener('reset', reset)
-  onCleanup(() => form.removeEventListener('reset', reset))
-}, { flush: 'post' })
+onSelectionReset(trigger, () => [props.form, isRange.value], resetSelection)
 </script>
 
 <template>

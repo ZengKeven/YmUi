@@ -1,12 +1,12 @@
 <script setup lang="ts" vapor generic="Mode extends TimePickerMode = 'single'">
 import { useFormControlState } from '../form/control-state'
-import { onFormFieldReset } from '../form/field-reset'
+import { onSelectionReset } from '../form/native-input'
 import type { FormResetType } from '../form/types'
 import { computed, nextTick, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import { YmInput } from '../input'
-import { orderedRange, pickerInputText, selectPickerText, usePickerInput } from '../picker-input'
+import { orderedRange, pickerInputText, rangeInputAttrs, selectPickerText, usePickerInput } from '../picker-input'
 import { YmPopup } from '../popup'
 import pickerProps from './props'
 import TimeColumns from './time-columns.vue'
@@ -49,7 +49,9 @@ const draft = ref<TimeRangeValue>(['', ''])
 const field = useTemplateRef<HTMLElement>('field')
 const dialog = useTemplateRef<HTMLElement>('dialog')
 const { open, typed, setVisible, handleInputKey, escape, dismissOnLeave } = usePickerInput(field, dialog, range, validInput, commit)
-const incomplete = computed(() => typed.value && (!validInput(typed.value[0]) || (range.value && !validInput(typed.value[1]))))
+const typedValid = computed(() => typed.value
+  ? [validInput(typed.value[0]), validInput(typed.value[1])] : [false, false])
+const incomplete = computed(() => typed.value && (!typedValid.value[0] || (range.value && !typedValid.value[1])))
 const activeSide = ref(0)
 const displayed = computed<TimeRangeValue>(() => {
   if (!open.value) return committed.value
@@ -57,7 +59,7 @@ const displayed = computed<TimeRangeValue>(() => {
   // 手动录入时保留原文，时间列只预览格式完整的值。
   if (typed.value) {
     const [first, last] = typed.value
-    return [validInput(first) ? first : start, validInput(last) ? last : end]
+    return [typedValid.value[0] ? first : start, typedValid.value[1] ? last : end]
   }
   return range.value ? [start || end, end || start] : draft.value
 })
@@ -141,17 +143,7 @@ function resetSelection(type: FormResetType) {
   typed.value = undefined
   draft.value = ['', '']
 }
-onFormFieldReset(resetSelection)
-watch([field, () => props.form, range], ([element], _, onCleanup) => {
-  const form = element?.querySelector('input')?.form
-  if (!form) return
-  const reset = (event: Event) => nextTick(() => {
-    if (event.defaultPrevented || field.value !== element) return
-    resetSelection('initial')
-  })
-  form.addEventListener('reset', reset)
-  onCleanup(() => form.removeEventListener('reset', reset))
-}, { flush: 'post' })
+onSelectionReset(field, () => [props.form, range.value], resetSelection)
 </script>
 
 <template>
@@ -167,9 +159,8 @@ watch([field, () => props.form, range], ([element], _, onCleanup) => {
           <template v-for="(name, side) in names" :key="name">
             <span v-if="side === 1" aria-hidden="true">–</span>
             <input class="ym-input__control" type="text" :readonly="inputReadOnly" role="combobox" :aria-label="name" aria-haspopup="dialog"
-              :id="side === 0 ? ($attrs.id as string | undefined) : undefined" :tabindex="$attrs.tabindex as number | undefined"
-              :aria-describedby="$attrs['aria-describedby'] as string | undefined" :aria-expanded="open" :aria-controls="open ? dialogId : undefined"
-              :data-active="open && activeSide === side || undefined" v-bind="{ defaultValue: committed[side] }" :value="inputValues[side]"
+              v-bind="rangeInputAttrs($attrs, side, committed[side])" :aria-expanded="open" :aria-controls="open ? dialogId : undefined"
+              :data-active="open && activeSide === side || undefined" :value="inputValues[side]"
               :placeholder="props.placeholder ?? name" :form="props.form" :disabled="nativeDisabled"
               @focus="typed && (activeSide = side)" @input="typeTime(side, $event)" @keydown="keydown($event, side)" />
           </template>

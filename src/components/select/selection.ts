@@ -1,6 +1,5 @@
 import { computed, shallowRef, type Ref } from 'vue'
-import { onFormFieldReset } from '../form/field-reset'
-import { onNativeReset } from '../form/native-input'
+import { onSelectionReset } from '../form/native-input'
 import type { FormResetType } from '../form/types'
 import type { SelectProps, SelectValue } from './types'
 
@@ -22,8 +21,7 @@ export function useSelection(
     local.value = type === 'initial' ? initial : null
     close()
   }
-  onFormFieldReset(reset)
-  onNativeReset(() => control.value?.querySelector('input'), () => props.form, () => reset('initial'))
+  onSelectionReset(control, () => props.form, reset)
 
   function setLocal(value: SelectValue) {
     if (props.modelValue === undefined) local.value = value

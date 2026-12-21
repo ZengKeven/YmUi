@@ -423,3 +423,21 @@ test('Enter selects the existing end time and a second Enter commits it unchange
   await expect(page.locator('#range-changes')).toHaveText('[["17:30","18:30"]]')
   expect(await formValue(page, 'shift')).toBe('17:30 至 18:30')
 })
+
+test('both time endpoints have distinct labels and share the description and tab order', async ({ page }) => {
+  const group = page.getByRole('group', { name: '值班时段', exact: true })
+  const start = group.getByRole('combobox', { name: '开始时间' })
+  const end = group.getByRole('combobox', { name: '结束时间' })
+  await expect(page.locator('#time-start')).toHaveCount(1)
+  await expect(start).toHaveId('time-start')
+  await expect(group).not.toHaveAttribute('tabindex')
+  for (const field of [start, end]) {
+    await expect(field).toHaveAttribute('tabindex', '0')
+    await expect(field).toHaveAccessibleDescription('请填写时间')
+  }
+  await start.focus()
+  await start.press('Tab')
+  await expect(end).toBeFocused()
+  await end.press('Shift+Tab')
+  await expect(start).toBeFocused()
+})

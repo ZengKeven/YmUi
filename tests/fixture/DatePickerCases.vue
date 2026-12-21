@@ -63,7 +63,8 @@ const disableSunday = (date: Date) => date.getDay() === 0
     <button @click="range = ['2027-01-05', '2027-01-09']">外部设置范围</button>
     <button @click="range = null">外部重置范围</button>
     <label><input v-model="rangeDisabled" type="checkbox" />禁用范围</label>
-    <YmDatePicker mode="range" aria-label="默认范围" :default-value="['2026-10-01', '2026-10-03']" form="order" />
+    <span id="date-hint">请填写日期</span>
+    <YmDatePicker id="date-start" tabindex="0" aria-describedby="date-hint" mode="range" aria-label="默认范围" :default-value="['2026-10-01', '2026-10-03']" form="order" />
     <YmDatePicker mode="range" aria-label="固定范围" :model-value="['2026-10-01', '2026-10-03']" />
     <YmDatePicker :mode="switchMode" aria-label="切换模式的日期" :presets="presets" :allow-input="false" />
     <button @click="switchMode = switchMode === 'single' ? 'range' : 'single'">切换选择模式</button>

@@ -11,6 +11,17 @@ export function orderedRange(start: string, end: string): InputDraft {
   return start <= end ? [start, end] : [end, start]
 }
 
+/** 标识只关联起点，描述和键盘次序由两个输入框共享。 */
+export function rangeInputAttrs(attrs: Record<string, unknown>, side: number, defaultValue: string) {
+  const { id, tabindex, 'aria-describedby': description } = attrs
+  return {
+    defaultValue,
+    id: side === 0 && typeof id === 'string' ? id : undefined,
+    tabindex: typeof tabindex === 'number' || typeof tabindex === 'string' ? tabindex : undefined,
+    'aria-describedby': typeof description === 'string' ? description : undefined,
+  }
+}
+
 export async function selectPickerText(event: FocusEvent) {
   const input = event.target
   if (!(input instanceof HTMLInputElement)) return

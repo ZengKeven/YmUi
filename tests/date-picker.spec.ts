@@ -713,3 +713,21 @@ test('single and paired calendars keep focus within years 0001 through 9999', as
     }
   }
 })
+
+test('both date endpoints have distinct labels and share the description and tab order', async ({ page }) => {
+  const group = page.getByRole('group', { name: '默认范围', exact: true })
+  const start = group.getByRole('combobox', { name: '开始日期' })
+  const end = group.getByRole('combobox', { name: '结束日期' })
+  await expect(page.locator('#date-start')).toHaveCount(1)
+  await expect(start).toHaveId('date-start')
+  await expect(group).not.toHaveAttribute('tabindex')
+  for (const field of [start, end]) {
+    await expect(field).toHaveAttribute('tabindex', '0')
+    await expect(field).toHaveAccessibleDescription('请填写日期')
+  }
+  await start.focus()
+  await start.press('Tab')
+  await expect(end).toBeFocused()
+  await end.press('Shift+Tab')
+  await expect(start).toBeFocused()
+})
