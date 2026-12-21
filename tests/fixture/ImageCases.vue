@@ -11,6 +11,7 @@ const shape = ref<ImageProps['shape']>()
 const dark = ref(false)
 const square = ref(false)
 const surface = ref('#f0f4f8')
+const length = ref(' 12 ')
 const events = ref<string[]>([])
 const sources = { 'image/svg+xml': '/image-case/chosen.svg' }
 const cached = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="150"/%3E'
@@ -62,5 +63,7 @@ function pick(e: Event) {
       </ConfigProvider>
     </ConfigProvider>
     <output id="events">{{ events.join(' | ') }}</output>
+    <label>图片边长 <input v-model="length" /></label>
+    <YmImage id="sized-image" :src="cached" :width="length" :height="length" />
   </main>
 </template>

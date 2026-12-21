@@ -19,7 +19,7 @@ category: 基础组件
 | src | `string` 或 `File` | — | 图片地址，也可传入文件选择器返回的本地图片。 |
 | alt | `string` | 空字符串 | 图片的替代文本。能传达信息的图片应描述其内容。 |
 | preview | `boolean` | `false` | 图片加载成功后允许点击预览。预览显示当前已加载的图片，包括成功加载的备用图。 |
-| width / height | `number` 或 `string` | 原图尺寸 | 设置展示区域的宽和高，数字按像素计算，字符串支持 CSS 长度。图片最大宽度为容器宽度。 |
+| width / height | `number` 或 `string` | 原图尺寸 | 数字和纯数字字符串按像素计算，忽略前后空白。也支持 CSS 长度，空白字符串表示未设置。图片最大宽度为容器宽度。 |
 | fit | `fill / contain / cover / none / scale-down` | `fill` | `contain` 保留完整画面，`cover` 等比裁剪以填满区域，`fill` 拉伸到指定尺寸。 |
 | position | `string` | `center` | 图片在展示区域内的对齐位置，支持 `object-position` 的值，例如 `top` 或 `50% 25%`。 |
 | shape | `round / square / circle` | `round` | `round` 跟随全局圆角，`square` 显示直角。使用相同宽高和 `circle` 可展示圆形头像。 |

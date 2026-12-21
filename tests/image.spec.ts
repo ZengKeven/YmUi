@@ -11,6 +11,20 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/tests/fixture/image.html')
 })
 
+test('image lengths trim numbers, preserve CSS units and clear stale dimensions', async ({ page }) => {
+  const field = page.getByLabel('图片边长')
+  const image = page.locator('#sized-image')
+  await expect(image).toHaveCSS('width', '12px')
+  await expect(image).toHaveCSS('height', '12px')
+  for (const [value, length] of [
+    ['12', '12px'], ['0', '0px'], ['50%', '50%'], ['', ''], ['2rem', '2rem'], ['  ', ''],
+    ['calc(100% - 8px)', 'calc(100% - 8px)'], ['var(--edge)', 'var(--edge)'],
+  ]) {
+    await field.fill(value)
+    await expect.poll(() => image.evaluate(el => [el.style.width, el.style.height])).toEqual([length, length])
+  }
+})
+
 test('an ordinary image becomes keyboard-previewable only when preview is enabled', async ({ page }) => {
   const main = page.locator('#main-image')
   const picture = main.getByRole('img', { name: '送货凭证' })

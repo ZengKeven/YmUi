@@ -80,8 +80,9 @@ function openPreview() {
 }
 
 function cssLength(value?: string | number) {
-  if (value == null || value === '') return undefined
-  return Number.isFinite(Number(value)) ? `${value}px` : value
+  if (value == null || (typeof value === 'string' && !value.trim())) return undefined
+  const length = Number(value)
+  return Number.isFinite(length) ? `${length}px` : value
 }
 </script>
 
