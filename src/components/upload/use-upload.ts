@@ -183,7 +183,7 @@ export function useUpload(props: SharedUploadProps, emit: EmitFn<UploadEvents>, 
     }
   }
   return {
-    disabled, files, entries, limit, configured, canChoose, canUpload, message, dragDepth, keyFor,
+    disabled, files, entries, configured, canChoose, canUpload, message, dragDepth,
     upload, uploadFiles, choose, changeInput, dragEvent, remove,
   }
 }

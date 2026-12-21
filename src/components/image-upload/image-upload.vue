@@ -17,7 +17,7 @@ defineSlots<{ trigger?: () => unknown }>()
 
 const input = useTemplateRef<HTMLInputElement>('input')
 const {
-  disabled, files, entries, configured, canChoose, canUpload, message, dragDepth, keyFor,
+  disabled, files, entries, configured, canChoose, canUpload, message, dragDepth,
   upload, uploadFiles, choose, changeInput, dragEvent, remove,
 } = useUpload(props, emit, input, { acceptsFile: acceptsImage, replaceSingle: false, noun: '图片' })
 
@@ -62,8 +62,8 @@ async function retry(event: MouseEvent, file: ImageUploadFile) {
   target?.focus({ preventScroll: true })
 }
 
-function preview(file: ImageUploadFile, index: number) {
-  activeKey.value = keyFor(file)
+function preview({ file, key }: typeof cards.value[number], index: number) {
+  activeKey.value = key
   emit('preview', { file, index })
 }
 defineExpose({ choose, uploadFiles })
@@ -84,7 +84,7 @@ defineExpose({ choose, uploadFiles })
           <span v-else-if="!card.url" class="ym-image-upload__status"><YmIcon name="file-image" /></span>
           <span v-if="card.status === 'waiting' && configured" class="ym-image-upload__waiting">待上传</span>
           <button v-if="props.preview && card.url" type="button" class="ym-image-upload__open" :aria-label="'预览 ' + card.name"
-            @click="preview(card.file, index)"><YmIcon name="show-password" /></button>
+            @click="preview(card, index)"><YmIcon name="show-password" /></button>
           <span v-if="!disabled" class="ym-image-upload__actions">
             <YmButton v-if="card.status === 'fail' && card.file.raw && configured" variant="text" shape="square"
               class="ym-image-upload__retry" :aria-describedby="feedbackId + '-' + index"

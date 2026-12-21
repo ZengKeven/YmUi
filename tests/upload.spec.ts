@@ -263,3 +263,23 @@ test('long names and errors keep retry and remove in view, with focus on the ret
     await row.getByRole('button', { name: '删除 ' + fileName }).click()
   }
 })
+
+test('names keep only short final extensions separate and same-name files have distinct removal targets', async ({ page }) => {
+  const upload = page.locator('#multiple')
+  const input = upload.locator('input[type=file]')
+  const rows = upload.getByRole('listitem')
+  const names = upload.locator('.ym-upload__name')
+  for (const [name, stem] of [
+    ['.profile', '.profile'], ['README', 'README'], ['a.b.csv', 'a.b'],
+    ['report.abcdefghijkl', 'report.abcdefghijkl'],
+  ]) {
+    await input.setInputFiles([file(name, 'text/plain'), file(name, 'text/plain', 'second')])
+    await expect(names).toHaveText([name, name])
+    await expect(names.locator('span')).toHaveText([stem, stem])
+    await expect(upload.getByRole('link')).toHaveCount(0)
+    await rows.last().getByRole('button').click()
+    await expect(rows).toHaveCount(1)
+    await rows.first().getByRole('button').click()
+    await expect(rows).toHaveCount(0)
+  }
+})
