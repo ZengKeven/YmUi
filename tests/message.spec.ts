@@ -3,6 +3,20 @@ import { expect, test } from '@playwright/test'
 const fixture = '/tests/fixture/message.html'
 const stack = '.ym-message__stack'
 
+test('closeAll closes the whole snapshot before reporting synchronous callback errors', async ({ page }) => {
+  await page.goto(fixture)
+  for (const [button, error] of [['单个关闭异常', 'original'], ['多个关闭异常', 'aggregate']]) {
+    await page.getByRole('button', { name: button }).click()
+    await expect(page.locator('#api-events')).toHaveText('A,B,' + error)
+    await expect(page.locator(stack)).toHaveCount(1)
+    await expect(page.locator(stack)).toHaveText('C')
+    await page.getByRole('button', { name: '关闭首条' }).click()
+    await page.getByRole('button', { name: '全部关闭' }).click()
+    await expect(page.locator(stack)).toHaveCount(0)
+    await expect(page.locator('#api-events')).toHaveText('A,B,' + error)
+  }
+})
+
 test('inline slots override their fallback and the keyboard close button emits each event once', async ({ page }) => {
   await page.goto(fixture)
   const warning = page.locator('#slotted').getByRole('alert')

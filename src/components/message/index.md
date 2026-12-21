@@ -71,7 +71,7 @@ import 'ym-ui-vapor/style.css'
 </template>
 ```
 
-需要自行关闭时，保存调用返回的句柄。可用 `Message.closeAll()` 一次关闭所有命令式提示。
+需要自行关闭时，保存调用返回的句柄。`Message.closeAll()` 关闭调用时已有的命令式提示，回调中新建的提示会保留。即使某条提示的 `onClose` 同步抛错，其余提示仍会关闭。整批处理完成后，单个异常原样抛出，多个异常按发生顺序放入 `AggregateError.errors`。
 
 ```ts
 import { Message } from 'ym-ui-vapor'

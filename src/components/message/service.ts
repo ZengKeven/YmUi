@@ -89,7 +89,16 @@ export const Message = {
   loading: shortcut('loading'),
   closeAll() {
     // 回调中可能发出新提示，本次只关闭调用时已经存在的消息。
-    const current = [...stacks].flatMap(stack => stack.entries.slice())
-    for (const entry of current) entry.dismiss({ trigger: 'api' })
+    const current = [...stacks].flatMap(stack => stack.entries)
+    const errors: unknown[] = []
+    for (const entry of current) {
+      try {
+        entry.dismiss({ trigger: 'api' })
+      } catch (error) {
+        errors.push(error)
+      }
+    }
+    if (errors.length === 1) throw errors[0]
+    if (errors.length > 1) throw new AggregateError(errors, '提示的关闭回调执行失败')
   },
 }

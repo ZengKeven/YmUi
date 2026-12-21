@@ -31,6 +31,29 @@ function tracked() {
   }, 800)
 }
 
+function closeWithErrors(multiple: boolean) {
+  apiEvents.value = []
+  const firstError = new TypeError('A')
+  const secondError = new Error('B')
+  first = Message.info({ content: 'A', duration: 0, onClose() {
+    apiEvents.value.push('A')
+    Message.success('C', 0)
+    throw firstError
+  } })
+  Message.open({ content: 'B', duration: 0, placement: 'bottom-right', onClose() {
+    apiEvents.value.push('B')
+    if (multiple) throw secondError
+  } })
+  try {
+    Message.closeAll()
+  } catch (error) {
+    if (error === firstError) apiEvents.value.push('original')
+    else if (error instanceof AggregateError && error.errors.length === 2
+      && error.errors[0] === firstError && error.errors[1] === secondError) apiEvents.value.push('aggregate')
+    else throw error
+  }
+}
+
 function external() {
   if (!source.value) return
   Message.info({ content: '外部挂载', source: source.value, duration: 0 })
@@ -57,6 +80,8 @@ function external() {
     <button @click="tracked">限时反馈</button>
     <button @click="first?.close()">关闭首条</button>
     <button @click="Message.closeAll()">全部关闭</button>
+    <button @click="closeWithErrors(false)">单个关闭异常</button>
+    <button @click="closeWithErrors(true)">多个关闭异常</button>
     <output id="api-events">{{ apiEvents.join(',') }}</output>
     <button @click="external">打开指定来源的提示</button>
     <label>消息尺寸 <select v-model="size"><option v-for="s in ['extra-small','small','medium','large']" :key="s">{{ s }}</option></select></label>
