@@ -1,7 +1,6 @@
 <script setup lang="ts" vapor>
 import { useModel } from 'vue'
 import LayoutAside from './aside.vue'
-import LayoutHeader from './header.vue'
 import LayoutContent from './content.vue'
 import layoutProps from './props'
 
@@ -27,7 +26,7 @@ const collapsed = useModel(props, 'collapsed')
       <slot name="aside" :collapsed="collapsed" />
     </LayoutAside>
     <div class="ym-layout__body">
-      <LayoutHeader><slot name="header" /></LayoutHeader>
+      <header class="ym-layout__header"><slot name="header" /></header>
       <LayoutContent :show-watermark="props.showWatermark" :watermark-text="props.watermarkText ?? (props.systemName?.trim() || undefined)">
         <slot name="content" />
       </LayoutContent>

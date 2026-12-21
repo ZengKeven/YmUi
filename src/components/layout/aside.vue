@@ -3,9 +3,10 @@ import { useId } from 'vue'
 import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import { YmTooltip } from '../tooltip'
+import type { LayoutProps } from './types'
 
 defineOptions({ name: 'YmLayoutAside' })
-const props = defineProps<{ logo?: string; systemName?: string; shortName?: string; collapsed: boolean }>()
+const props = defineProps<Pick<LayoutProps, 'logo' | 'systemName' | 'shortName'> & { collapsed: boolean }>()
 const emit = defineEmits<{ toggle: [] }>()
 const asideId = useId()
 </script>

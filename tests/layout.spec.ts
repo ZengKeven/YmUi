@@ -55,6 +55,29 @@ test('the sidebar collapses to its configured width and the content fills the re
   await expect(aside.getByText('完整导航')).toBeVisible()
 })
 
+test('the header keeps its landmark, keyboard order and height with or without slot content', async ({ page }) => {
+  await page.goto('/tests/fixture/')
+  const layout = page.locator('#layout')
+  const toggle = layout.locator('aside').getByRole('button')
+  const header = layout.locator('.ym-layout__body > header.ym-layout__header')
+  const link = header.getByRole('link', { name: '工作台' })
+  await expect(header).toHaveRole('banner')
+  await toggle.press('Enter')
+  await expect(toggle).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(link).toBeFocused()
+  await page.setViewportSize({ width: 930, height: 720 })
+  await expect(link).toBeFocused()
+  await expectAreas(layout, 56, 48)
+  await link.press('Shift+Tab')
+  await expect(toggle).toBeFocused()
+
+  const empty = page.locator('#controlled-layout .ym-layout__body > header.ym-layout__header')
+  await expect(empty).toHaveRole('banner')
+  await expect(empty).toHaveText('')
+  await expect(empty).toHaveCSS('height', '64px')
+})
+
 test('a controlled sidebar requests each change once and follows its parent and custom dimensions', async ({ page }) => {
   await page.goto('/tests/fixture/')
   const layout = page.locator('#controlled-layout')
