@@ -1,5 +1,5 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
-import type { LoadingProps } from './type'
+import type { LoadingProps } from './types'
 
 export default {
   /** 加载提示的挂载位置，接受选择器、元素或返回挂载点的函数。 */

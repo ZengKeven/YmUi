@@ -1,8 +1,8 @@
 import type { PublicProps } from 'vue'
 import ButtonComponent from './button.vue'
-import type { ButtonProps } from './type'
+import type { ButtonProps } from './types'
 
-export type { ButtonProps } from './type'
+export type { ButtonProps } from './types'
 
 type ButtonPublicProps = PublicProps & ButtonProps
 

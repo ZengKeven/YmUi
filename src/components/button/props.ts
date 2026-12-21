@@ -1,6 +1,6 @@
 import type { ComponentObjectPropsOptions, PropType } from 'vue'
 import { controlSizeProp } from '../config-provider/size'
-import type { ButtonProps } from './type'
+import type { ButtonProps } from './types'
 
 export default {
   /** 是否占满容器宽度。 */
