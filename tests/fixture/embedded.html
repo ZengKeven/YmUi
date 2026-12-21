@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head><meta charset="utf-8"><title>内嵌组件</title></head>
+  <body>
+    <div id="target"></div>
+    <iframe title="嵌入页" width="720" height="450"></iframe>
+    <script type="module">
+      import { createVaporApp } from 'vue'
+      import css from 'ym-ui-vapor/style.css?inline'
+      import App from './EmbeddedCases.vue'
+
+      const doc = document.querySelector('iframe').contentDocument
+      const style = doc.createElement('style')
+      style.textContent = css
+      doc.head.append(style)
+      const root = doc.createElement('main')
+      doc.body.append(root)
+      createVaporApp(App).mount(root)
+    </script>
+  </body>
+</html>

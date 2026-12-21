@@ -1,6 +1,7 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
 import { computed, ref, shallowRef, useTemplateRef, watch, watchPostEffect, type CSSProperties } from 'vue'
+import { observeTheme, resolveTarget } from '../attachment'
 import { YmIcon } from '../icon'
 import loadingProps from './props'
 
@@ -12,8 +13,9 @@ const visible = ref(false)
 const wrapped = computed(() => !props.fullscreen && Boolean(slots.default || props.default || props.content))
 
 watch([() => props.loading, () => props.delay], ([loading, delay], _, onCleanup) => {
-  visible.value = loading && !(delay > 0)
-  if (loading && delay > 0) {
+  const delayed = loading && delay > 0
+  visible.value = loading && !delayed
+  if (delayed) {
     const timer = setTimeout(() => { visible.value = true }, delay)
     onCleanup(() => clearTimeout(timer))
   }
@@ -24,9 +26,8 @@ const target = computed(() => {
   const doc = origin.value.ownerDocument
   const attach = props.attach
   if (!attach) return props.fullscreen ? doc.body : null
-  if (typeof attach === 'string') return doc.querySelector(attach)
-  const node = typeof attach === 'function' ? attach(origin.value) : attach
-  return node instanceof Document ? node.body : node
+  const node = resolveTarget(attach, origin.value)
+  return node && 'documentElement' in node ? node.body : node
 })
 
 // 外部挂载点可能位于另一个 Provider 下，使用源位置的字体、图标尺寸、圆角与配色。
@@ -37,8 +38,8 @@ watchPostEffect(onCleanup => {
     portalStyle.value = undefined
     return
   }
-  const sync = () => {
-    const style = getComputedStyle(source)
+  onCleanup(observeTheme(source, () => {
+    const style = (source.ownerDocument.defaultView ?? window).getComputedStyle(source)
     portalStyle.value = {
       colorScheme: style.colorScheme,
       fontFamily: style.fontFamily,
@@ -50,18 +51,7 @@ watchPostEffect(onCleanup => {
       '--ym-color-primary': style.getPropertyValue('--ym-color-primary'),
       '--ym-color-surface': style.getPropertyValue('--ym-color-surface'),
     }
-  }
-  sync()
-  const observer = new MutationObserver(sync)
-  for (let el: Element | null = source; el; el = el.parentElement) {
-    observer.observe(el, { attributes: true })
-  }
-  const preference = window.matchMedia('(prefers-color-scheme: dark)')
-  preference.addEventListener('change', sync)
-  onCleanup(() => {
-    observer.disconnect()
-    preference.removeEventListener('change', sync)
-  })
+  }))
 })
 </script>
 

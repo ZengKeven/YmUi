@@ -1,6 +1,7 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
 import { computed, ref, shallowRef, useTemplateRef, watch, watchPostEffect } from 'vue'
+import { observeTheme } from '../attachment'
 import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import { YmLoading } from '../loading'
@@ -40,28 +41,22 @@ watch([root, () => props.icon], ([element, src], _, onCleanup) => {
 // Canvas 位图和独立 SVG 都需要实际颜色。运行时同步祖先主题、系统模式与显示尺寸。
 watch(root, (element, _, onCleanup) => {
   if (!element) return
+  const view = element.ownerDocument.defaultView ?? window
   const sync = () => {
-    const css = getComputedStyle(element)
+    const css = view.getComputedStyle(element)
     ink.value = css.color
     paper.value = css.backgroundColor
     if (element.clientWidth) displaySize.value = element.clientWidth
-    pixelRatio.value = window.devicePixelRatio || 1
+    pixelRatio.value = view.devicePixelRatio || 1
   }
-  sync()
-  const resize = new ResizeObserver(sync)
+  const stopTheme = observeTheme(element, sync, ['style', 'class', 'data-theme', 'data-ym-palette', 'data-size'])
+  const resize = new view.ResizeObserver(sync)
   resize.observe(element)
-  const theme = new MutationObserver(sync)
-  for (let node: Element | null = element; node; node = node.parentElement) {
-    theme.observe(node, { attributes: true, attributeFilter: ['style', 'class', 'data-theme', 'data-ym-palette', 'data-size'] })
-  }
-  const preference = window.matchMedia('(prefers-color-scheme: dark)')
-  preference.addEventListener('change', sync)
-  window.addEventListener('resize', sync)
+  view.addEventListener('resize', sync)
   onCleanup(() => {
     resize.disconnect()
-    theme.disconnect()
-    preference.removeEventListener('change', sync)
-    window.removeEventListener('resize', sync)
+    stopTheme()
+    view.removeEventListener('resize', sync)
   })
 }, { flush: 'post' })
 
