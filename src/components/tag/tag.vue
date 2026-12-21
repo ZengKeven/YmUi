@@ -1,6 +1,7 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
 import { computed, useId } from 'vue'
+import { pixelLength } from '../length'
 import { YmButton } from '../button'
 import { YmIcon } from '../icon'
 import tagProps from './props'
@@ -14,8 +15,7 @@ const id = useId()
 const maxWidth = computed(() => {
   const width = props.maxWidth
   if (width == null || width === '') return undefined
-  const pixels = Number(width)
-  const length = Number.isFinite(pixels) ? `${pixels}px` : width
+  const length = pixelLength(width) ?? width
   return `min(100%, ${length})`
 })
 </script>

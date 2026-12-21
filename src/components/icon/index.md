@@ -15,7 +15,7 @@ category: 基础组件
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | name | `IconName` | 必填 | 内置图标的英文名，例如 `user`、`print`、`approve`、`warehouse`、`product`。可在交互示例中按中文或英文名查找。 |
-| size | `string / number` | 继承 | 支持 `extra-small / small / medium / large`、CSS 长度和像素数值。独立使用时跟随文字大小或最近设置的全局尺寸，按钮中的图标默认跟随按钮字号。 |
+| size | `string / number` | 继承 | 支持 `extra-small / small / medium / large`、CSS 长度和像素数值。设置 20 像素可用 `:size="20"` 或 `size="20px"`，非预设字符串按 CSS 字号处理。独立使用时跟随文字大小或最近设置的全局尺寸，按钮中的图标默认跟随按钮字号。 |
 | color | `string` | `currentColor` | 默认跟随文字颜色，可传 CSS 颜色或主题变量。 |
 | onClick | `(context: { e: MouseEvent }) => void` | — | 点击回调，也可通过 `@click` 监听。 |
 

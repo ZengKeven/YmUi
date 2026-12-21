@@ -1,6 +1,7 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
 import { computed, ref, useId, useTemplateRef, watch } from 'vue'
+import { pixelLength } from '../length'
 import { YmIcon } from '../icon'
 import { resolveProgressColor } from './colors'
 import progressProps from './props'
@@ -16,11 +17,11 @@ const statusIcon = computed(() => props.status && props.status !== 'active' && p
 const statusText = { active: '进行中', success: '成功', warning: '警告', error: '错误' }
 const color = computed(() => resolveProgressColor(props.color))
 const gradientId = `ym-progress-gradient-${useId()}`
-const diameter = computed(() => props.size != null && Number.isFinite(Number(props.size)) ? `${Math.max(0, Number(props.size))}px` : undefined)
+const diameter = computed(() => pixelLength(props.size, 0))
 const stroke = computed(() => {
   const value = props.strokeWidth
   if (value == null || value === '') return undefined
-  return Number.isFinite(Number(value)) ? `${Math.max(0, Number(value))}px` : value
+  return pixelLength(value, 0) ?? value
 })
 
 const fill = useTemplateRef<HTMLElement>('fill')

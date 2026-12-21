@@ -1,4 +1,18 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { cssLength, pixelLength } from '../src/components/length'
+
+test('lengths distinguish signed offsets, nonnegative widths and CSS expressions', () => {
+  for (const [value, offset, width] of [
+    [0, '0px', '0px'], [' 12 ', '12px', '12px'], [-8, '-8px', '0px'], ['2rem', '2rem', '2rem'],
+    ['', undefined, undefined], [' ', undefined, undefined], [undefined, undefined, undefined],
+    ['calc(100% - 2px)', 'calc(100% - 2px)', 'calc(100% - 2px)'],
+  ] as const) {
+    expect(cssLength(value)).toBe(offset)
+    expect(cssLength(value, 0)).toBe(width)
+  }
+  expect(pixelLength('medium')).toBeUndefined()
+  expect(pixelLength('2rem')).toBeUndefined()
+})
 
 test.use({ colorScheme: 'light' })
 test.beforeEach(async ({ page }) => {

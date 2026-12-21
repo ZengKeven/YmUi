@@ -1,6 +1,7 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
 import { computed } from 'vue'
+import { cssLength } from '../length'
 import { isPositiveInteger } from '../grid'
 import descriptionsProps from './props'
 
@@ -8,12 +9,7 @@ defineOptions({ name: 'YmDescriptions' })
 const props = defineProps(descriptionsProps)
 defineSlots<{ default?: () => unknown }>()
 
-const labelWidth = computed(() => {
-  const width = typeof props.labelWidth === 'string' ? props.labelWidth.trim() : props.labelWidth
-  if (width == null || width === '') return undefined
-  const pixels = Number(width)
-  return Number.isFinite(pixels) ? `${Math.max(0, pixels)}px` : width
-})
+const labelWidth = computed(() => cssLength(props.labelWidth, 0))
 </script>
 
 <template>

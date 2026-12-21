@@ -1,6 +1,7 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
 import { computed } from 'vue'
+import { pixelLength } from '../length'
 import badgeProps from './props'
 
 defineOptions({ name: 'YmBadge' })
@@ -14,8 +15,7 @@ const displayCount = computed(() => {
 })
 
 function offsetLength(value: number | string | undefined) {
-  if (value == null) return undefined
-  return Number.isFinite(Number(value)) ? `${Number(value)}px` : value
+  return pixelLength(value) ?? value
 }
 </script>
 

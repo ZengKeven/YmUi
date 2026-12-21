@@ -1,6 +1,7 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { cssLength } from '../length'
 import { YmIcon } from '../icon'
 import ImagePreview from '../image-upload/image-preview.vue'
 import { YmLoading } from '../loading'
@@ -79,11 +80,6 @@ function openPreview() {
   previewOpen.value = true
 }
 
-function cssLength(value?: string | number) {
-  if (value == null || (typeof value === 'string' && !value.trim())) return undefined
-  const length = Number(value)
-  return Number.isFinite(length) ? `${length}px` : value
-}
 </script>
 
 <template>
