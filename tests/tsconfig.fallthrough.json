@@ -9,6 +9,7 @@
     "types/select.vue",
     "types/dropdown.vue",
     "types/events.vue",
-    "types/event-props.tsx"
+    "types/event-props.tsx",
+    "types/extensions.vue"
   ]
 }

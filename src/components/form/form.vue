@@ -2,10 +2,10 @@
 <script setup lang="ts" vapor>
 import { computed, onScopeDispose, provide, ref, useTemplateRef, watch } from 'vue'
 import { positiveIntegerOr } from '../integer'
-import { formKey, type FormField } from './context'
+import { formKey, type FormField, type FormStatusIconSlot } from './context'
 import { formControlKey } from './control-state'
 import formProps, { defaultColumn } from './props'
-import type { FormInstance, FormItemMessage, FormResetOptions, FormStatusIconScope, FormSubmitContext, FormValidateContext, FormValidateOptions } from './types'
+import type { FormInstance, FormItemMessage, FormResetOptions, FormSubmitContext, FormValidateContext, FormValidateOptions } from './types'
 
 defineOptions({ name: 'YmForm' })
 const props = defineProps(formProps)
@@ -16,7 +16,7 @@ const emit = defineEmits<{
 }>()
 const slots = defineSlots<{
   default?: (scope: { disabled: boolean; readonly: boolean }) => unknown
-  statusIcon?: (scope: FormStatusIconScope) => unknown
+  statusIcon?: FormStatusIconSlot
 }>()
 const form = useTemplateRef<HTMLFormElement>('form')
 const columns = ref(defaultColumn)

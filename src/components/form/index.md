@@ -111,7 +111,7 @@ const rules: FormRules = {
 | YmForm.statusIcon | 统一自定义字段反馈图标，接收 `{ status, name }`。 |
 | YmFormItem.default | 放置字段控件。将 `controlProps` 绑定到控件即可关联标签、必填状态及说明文字，也可以单独使用插槽中的 `id`。 |
 | YmFormItem.label / help / tips | 自定义标签、说明或提示，优先于对应属性。 |
-| YmFormItem.statusIcon | 自定义该项的反馈图标，接收 `{ status, name }`，优先于表单级图标。 |
+| YmFormItem.statusIcon | 自定义该项的反馈图标，接收 `{ status, name }`。有内容时优先使用该插槽，内容为空时回退到表单配置。设置 `:status-icon="false"` 会隐藏该项图标。 |
 
 ## 使用指南
 

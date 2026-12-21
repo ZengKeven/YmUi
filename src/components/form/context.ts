@@ -1,6 +1,8 @@
 import type { InjectionKey } from 'vue'
 import type { FormItemMessage, FormProps, FormResetType, FormRuleResult, FormStatusIconScope, FormValidateTrigger } from './types'
 
+export type FormStatusIconSlot = (scope: FormStatusIconScope) => unknown
+
 export interface FormField {
   readonly name: string
   readonly element: HTMLElement | null
@@ -14,5 +16,5 @@ export const formKey: InjectionKey<{
   props: Readonly<FormProps>
   register(field: FormField): () => void
   invalidateSubmission(): void
-  statusIcon?: (scope: FormStatusIconScope) => any
+  statusIcon?: FormStatusIconSlot
 }> = Symbol('YmForm')

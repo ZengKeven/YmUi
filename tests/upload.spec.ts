@@ -83,15 +83,21 @@ test('multiple selection appends arbitrary files, limits capacity and retries in
 })
 
 test('the standalone single-file upload sends the original bytes and maps the response', async ({ page }) => {
-  await page.route('**/api/file-case', route => route.fulfill({ json: { download: '/downloads/part.bin' } }))
+  await page.route('**/api/file-case', route => route.fulfill({ json: { download: '/downloads/part.bin', receiptId: 12 } }))
   const sending = page.waitForRequest('**/api/file-case')
   const completed = page.evaluate(async () => {
     const source = new File([new Uint8Array([0, 1, 254, 255])], 'part.bin', { type: 'application/octet-stream' })
     const results = await window.uploadForTest(source, {
       action: '/api/file-case', name: 'attachment', headers: { 'X-File-Case': 'package-api' },
-      formatResponse: body => ({ url: (body as { download: string }).download }),
+      formatResponse: body => {
+        const { download, receiptId } = body as { download: string; receiptId: unknown }
+        return { url: download, receiptId }
+      },
     })
-    return results.map(item => ({ name: item.name, status: item.status, url: item.url, original: item.raw === source }))
+    return results.map(item => ({
+      name: item.name, status: item.status, url: item.url, original: item.raw === source,
+      receiptId: item.response?.receiptId,
+    }))
   })
   const request = await sending
   expect(request.method()).toBe('POST')
@@ -102,7 +108,7 @@ test('the standalone single-file upload sends the original bytes and maps the re
   const uploaded = multipart.get('attachment') as File
   expect(uploaded.name).toBe('part.bin')
   expect(Array.from(new Uint8Array(await uploaded.arrayBuffer()))).toEqual([0, 1, 254, 255])
-  expect(await completed).toEqual([{ name: 'part.bin', status: 'success', url: '/downloads/part.bin', original: true }])
+  expect(await completed).toEqual([{ name: 'part.bin', status: 'success', url: '/downloads/part.bin', original: true, receiptId: 12 }])
 })
 
 test('text responses, formatter exceptions and HTTP failures stay scoped to the file', async ({ page }) => {

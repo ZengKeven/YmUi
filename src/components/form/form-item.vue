@@ -1,9 +1,9 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
-import { computed, defineVaporComponent, inject, onScopeDispose, ref, shallowRef, useId, useTemplateRef, watch, type InputHTMLAttributes } from 'vue'
+import { computed, defineVaporComponent, inject, onScopeDispose, ref, shallowRef, useId, useTemplateRef, watch, type InputHTMLAttributes, type VaporRenderResult } from 'vue'
 import { gridSpan } from '../grid'
 import { YmIcon } from '../icon'
-import { formKey, type FormField } from './context'
+import { formKey, type FormField, type FormStatusIconSlot } from './context'
 import { provideFieldReset } from './field-reset'
 import itemProps from './item-props'
 import type { FormItemMessage, FormResetType, FormStatusIconScope } from './types'
@@ -18,7 +18,7 @@ const slots = defineSlots<{
   label?: () => unknown
   help?: () => unknown
   tips?: () => unknown
-  statusIcon?: (scope: FormStatusIconScope) => unknown
+  statusIcon?: FormStatusIconSlot
 }>()
 const form = inject(formKey, undefined)
 const notifyReset = provideFieldReset()
@@ -56,9 +56,11 @@ const controlProps = computed<ControlAttrs>(() => ({
 }))
 const showIcon = computed(() => props.statusIcon !== false && (slots.statusIcon || props.statusIcon
   || form?.statusIcon || form?.props.statusIcon))
-const FormStatusIcon = defineVaporComponent((scope: FormStatusIconScope) => form?.statusIcon?.(scope), {
-  props: ['status', 'name'], inheritAttrs: false,
-})
+// 模板插槽保留公开的 unknown 返回值，仅在 Vapor 渲染入口收窄。
+const FormStatusIcon = defineVaporComponent(
+  (scope: FormStatusIconScope) => form?.statusIcon?.(scope) as VaporRenderResult | undefined,
+  { props: ['status', 'name'], inheritAttrs: false },
+)
 
 let initial = cloneField(value.value)
 let generation = 0
@@ -161,7 +163,8 @@ onScopeDispose(() => { generation++; unregister?.() })
       <div class="ym-form__controls">
         <slot :id="id" :control-props="controlProps" />
         <span v-if="showIcon" class="ym-form__status-icon">
-          <slot name="statusIcon" :status="status" :name="props.name">
+          <!-- name 是 slot 的保留属性，字段名随作用域对象传递。 -->
+          <slot name="statusIcon" v-bind="{ status, name: props.name }">
             <FormStatusIcon v-if="form?.statusIcon && !props.statusIcon" :status="status" :name="props.name" />
             <YmIcon v-else-if="status" :name="status" />
           </slot>

@@ -5,6 +5,8 @@ import {
   YmInputNumber, YmRate, YmSwitch, type ControlSize, type FormInstance, type FormRule,
 } from 'ym-ui-vapor'
 
+const showFeedback = ref(false)
+
 const form = useTemplateRef<FormInstance>('form')
 const emptyForm = useTemplateRef<FormInstance>('emptyForm')
 const emptyData = reactive<{ num?: number | null; choice?: number; enabled?: boolean; score?: number }>({})
@@ -233,6 +235,20 @@ function reportSubmit(context: { e?: Event; validateResult: true | object; first
       <YmRadioGroup name="delivery" :options="['快递', '自提']" default-value="快递" />
       <YmColorPicker :input-props="{ name: 'color' }" default-value="#112233" />
       <YmSelect name="explicit" :disabled="false" default-value="sh" :options="locations" />
+    </YmForm>
+    <YmForm id="icon-slots">
+      <template #statusIcon="{ name, status }">{{ name }} / {{ status }}</template>
+      <YmFormItem name="shared" status="success" />
+      <YmFormItem name="local" status="error">
+        <template #statusIcon="{ status, name }"><strong>{{ name }} / {{ status }}</strong></template>
+      </YmFormItem>
+      <YmFormItem name="empty" status="warning">
+        <template #statusIcon><span v-if="showFeedback">提示</span></template>
+      </YmFormItem>
+      <YmFormItem name="hidden" status="error" :status-icon="false">
+        <template #statusIcon>隐藏的反馈</template>
+      </YmFormItem>
+      <button type="button" @click="showFeedback = !showFeedback">切换反馈内容</button>
     </YmForm>
   </main>
 </template>

@@ -4,6 +4,21 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/tests/fixture/form.html')
 })
 
+test('form feedback slots accept inherited text, local nodes and empty content', async ({ page }) => {
+  const form = page.locator('#icon-slots')
+  const icons = form.locator('.ym-form__status-icon')
+  await expect(icons).toHaveCount(3)
+  await expect(form.locator('[data-name="hidden"] .ym-form__status-icon')).toHaveCount(0)
+  await expect(icons.nth(0)).toHaveText('shared / success')
+  await expect(icons.nth(1).locator('strong')).toHaveText('local / error')
+  const toggle = form.getByRole('button', { name: '切换反馈内容' })
+  await expect(icons.nth(2)).toHaveText('empty / warning')
+  await toggle.click()
+  await expect(icons.nth(2)).toHaveText('提示')
+  await toggle.click()
+  await expect(icons.nth(2)).toHaveText('empty / warning')
+})
+
 test('only the first enabled constraint determines empty-value handling and required state', async ({ page }) => {
   const form = page.locator('#mixed-rules')
   await form.getByText('静默检查混合约束').click()
