@@ -1,6 +1,6 @@
 <script setup lang="ts" vapor>
 import { ref } from 'vue'
-import { ConfigProvider, YmTreeSelect } from 'ym-ui-vapor'
+import { ConfigProvider, YmCheckbox, YmCheckboxGroup, YmSelect, YmTreeSelect } from 'ym-ui-vapor'
 
 const options = [
   { value: 'east', label: '华东大区', children: [
@@ -21,6 +21,9 @@ const searches = ref<string[]>([])
 const dark = ref(false)
 const compact = ref(false)
 const surface = ref('#f5f0e0')
+const regions = [{ value: 'east', label: '华东' }, { value: 'south', label: '华南' }]
+const grouped = ref(false)
+const groupEvents = ref<string[]>([])
 </script>
 
 <template>
@@ -40,6 +43,17 @@ const surface = ref('#f5f0e0')
     <form id="tree-form"><button type="reset">重置区域表单</button></form>
     <YmTreeSelect aria-label="表单区域" form="tree-form" name="region" multiple filterable
       :options="options" :default-value="['east']" />
+    <button @click="grouped = true">显示嵌套选择器</button>
+    <form v-if="grouped" id="nested-selects">
+      <YmCheckboxGroup name="outer" :default-value="['fixed']" @change="groupEvents.push('outer')">
+        <YmCheckbox value="fixed" label="固定选项" />
+        <YmTreeSelect aria-label="组内树选择" name="tree" multiple :options="regions" :default-value="['east']"
+          @update:model-value="groupEvents.push('update')" @change="groupEvents.push('change')" />
+        <YmSelect aria-label="组内列表选择" name="list" multiple :options="regions" :default-value="['east']" />
+      </YmCheckboxGroup>
+      <button type="reset">重置嵌套选择器</button>
+      <output>{{ groupEvents.join(',') }}</output>
+    </form>
 
     <label>树面板浅色背景 <input v-model="surface" type="color" /></label>
     <label><input v-model="dark" type="checkbox" /> 树选择器深色模式</label>

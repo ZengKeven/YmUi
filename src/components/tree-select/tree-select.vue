@@ -2,8 +2,9 @@
 import { useFormControlState } from '../form/control-state'
 import { onFormFieldReset } from '../form/field-reset'
 import type { FormResetType } from '../form/types'
-import { computed, nextTick, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, provide, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { YmCheckbox } from '../checkbox'
+import { checkboxGroupKey } from '../checkbox/context'
 import { YmIcon } from '../icon'
 import { YmInput } from '../input'
 import { YmPopup } from '../popup'
@@ -16,6 +17,8 @@ import type { TreeSelectValue } from './types'
 defineOptions({ name: 'YmTreeSelect', inheritAttrs: false })
 const props = defineProps(treeSelectProps)
 const { disabled, nativeDisabled, readOnly } = useFormControlState(props, 'choice')
+// 节点的勾选只由树选择器管理，隔离外层复选框组。
+provide(checkboxGroupKey, undefined)
 type Choice = Multiple extends true ? Key[] : Key
 const emit = defineEmits<{
   'update:modelValue': [value: Choice]
