@@ -1,8 +1,6 @@
 <script setup lang="ts" vapor generic="Option extends SelectOption = SelectOption, Multiple extends boolean = false, Clearable extends boolean = false">
 import { useFormControlState } from '../form/control-state'
-import { onFormFieldReset } from '../form/field-reset'
-import type { FormResetType } from '../form/types'
-import { computed, nextTick, provide, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, provide, ref, useId, useTemplateRef, watch } from 'vue'
 import { isComposingKey } from '../keyboard'
 import { YmButton } from '../button'
 import { YmCheckbox } from '../checkbox'
@@ -12,6 +10,7 @@ import { YmInput } from '../input'
 import { YmLoading } from '../loading'
 import { YmPopup } from '../popup'
 import { YmTag } from '../tag'
+import { useSelection } from './selection'
 import { useSelectOptions } from './options'
 import selectProps from './props'
 import type { SelectKey, SelectOption, SelectValue } from './types'
@@ -41,14 +40,7 @@ const query = ref('')
 const searchable = computed(() => Boolean(props.filterable || props.filter || props.remoteMethod))
 const { options, status, remoteOptions } = useSelectOptions(props, open, query)
 const canResetSearch = computed(() => query.value && status.value === 'ready' && !options.value.length)
-const initial = props.defaultValue ?? null
-const local = shallowRef<SelectValue>(initial)
-const selection = computed(() => {
-  const value = props.modelValue === undefined ? local.value : props.modelValue
-  if (Array.isArray(value)) return props.multiple ? value : value.slice(0, 1)
-  return value == null ? [] : [value]
-})
-const selected = computed(() => new Set(selection.value))
+const { selection, selected, setLocal } = useSelection(props, control, () => setOpen(false))
 const atLimit = computed(() => props.multiple && props.max > 0 && selected.value.size >= props.max)
 
 // 仅缓存当前选中的选项，切换远程结果后仍可回显标签。
@@ -66,16 +58,20 @@ const lockedValues = computed(() => props.multiple ? selectedItems.value.filter(
 const hasRemovableValue = computed(() => selection.value.length > lockedValues.value.length)
 const showClear = computed(() => props.clearable && !disabled.value && (hasRemovableValue.value || query.value.length > 0))
 
-function blocked(option: SelectOption) {
-  return Boolean(option.disabled || (atLimit.value && !selected.value.has(option.value)))
+function optionState(option: SelectOption) {
+  const checked = selected.value.has(option.value)
+  const reason = option.disabled ? option.disabledReason || '不可用'
+    : atLimit.value && !checked ? '已达上限' : undefined
+  return { option, checked, blocked: reason !== undefined, reason }
 }
-const enabled = computed(() => options.value.filter(option => !blocked(option)))
+const rows = computed(() => options.value.map(optionState))
+const enabled = computed(() => rows.value.filter(row => !row.blocked))
 const active = ref<SelectKey | null>(null)
 const activeIndex = computed(() => options.value.findIndex(option => option.value === active.value))
 watch([open, enabled], ([isOpen, items]) => {
   if (!isOpen) active.value = null
-  else if (!items.some(item => item.value === active.value)) {
-    active.value = (items.find(item => selected.value.has(item.value)) ?? items[0])?.value ?? null
+  else if (!items.some(row => row.option.value === active.value)) {
+    active.value = (items.find(row => row.checked) ?? items[0])?.option.value ?? null
   }
 }, { flush: 'sync' })
 
@@ -85,24 +81,6 @@ function setOpen(next: boolean) {
 }
 watch(disabled, disabled => { if (disabled) setOpen(false) })
 watch(searchable, allowed => { if (!allowed) query.value = '' })
-
-function resetSelection(type: FormResetType) {
-  local.value = type === 'initial' ? initial : null
-  setOpen(false)
-}
-onFormFieldReset(resetSelection)
-watch([control, () => props.form], ([element], _, onCleanup) => {
-  const form = element?.querySelector('input')?.form
-  if (!form) return
-  const reset = (event: Event) => {
-    nextTick(() => {
-      if (event.defaultPrevented || control.value !== element) return
-      resetSelection('initial')
-    })
-  }
-  form.addEventListener('reset', reset)
-  onCleanup(() => form.removeEventListener('reset', reset))
-}, { flush: 'post' })
 
 function activate(toggle: boolean) {
   if (disabled.value) return
@@ -133,7 +111,7 @@ function beforeInput(e: Event) {
 }
 
 function updateSelection(next: SelectValue) {
-  if (props.modelValue === undefined) local.value = next
+  setLocal(next)
   emit('update:modelValue', next as Choice)
   emit('change', next as Choice)
 }
@@ -158,8 +136,9 @@ function keepEditorFocus(e: MouseEvent) {
 }
 
 function choose(option: SelectOption) {
-  if (disabled.value || blocked(option)) return
-  const exists = selected.value.has(option.value)
+  if (disabled.value) return
+  const { checked: exists, blocked } = optionState(option)
+  if (blocked) return
   if (props.multiple || !exists) {
     let next: SelectValue = option.value
     if (props.multiple) next = exists ? selection.value.filter(value => value !== option.value) : [...selection.value, option.value]
@@ -171,9 +150,9 @@ function choose(option: SelectOption) {
 function move(direction: number) {
   const items = enabled.value
   if (!items.length) return
-  const index = items.findIndex(item => item.value === active.value)
+  const index = items.findIndex(row => row.option.value === active.value)
   const start = index < 0 && direction < 0 ? 0 : index
-  active.value = items[(start + direction + items.length) % items.length].value
+  active.value = items[(start + direction + items.length) % items.length].option.value
   nextTick(scrollToActive)
 }
 
@@ -190,7 +169,7 @@ function keydown(e: KeyboardEvent) {
     if (open.value) move(e.key === 'ArrowDown' ? 1 : -1)
     else {
       setOpen(true)
-      if (e.key === 'ArrowUp') active.value = enabled.value.at(-1)?.value ?? null
+      if (e.key === 'ArrowUp') active.value = enabled.value.at(-1)?.option.value ?? null
     }
   } else if (e.key === 'Enter' || (e.key === ' ' && !searchable.value)) {
     e.preventDefault()
@@ -237,21 +216,21 @@ function keydown(e: KeyboardEvent) {
       </div>
       <div :id="listId" ref="list" role="listbox" :aria-multiselectable="props.multiple || undefined"
         :aria-busy="status === 'loading' || undefined" :aria-label="props.placeholder">
-        <div v-for="(item, index) in options" :id="`${listId}-${index}`" :key="item.value" role="option"
-          class="ym-select__option" :data-active="active === item.value || undefined"
+        <div v-for="(row, index) in rows" :id="`${listId}-${index}`" :key="row.option.value" role="option"
+          class="ym-select__option" :data-active="active === row.option.value || undefined"
           :aria-labelledby="`${listId}-${index}-label`"
-          :aria-describedby="blocked(item) ? `${listId}-${index}-reason` : undefined"
-          :aria-selected="selected.has(item.value)" :aria-disabled="blocked(item) || undefined"
-          @pointermove="!blocked(item) && (active = item.value)" @mousedown.prevent @click="choose(item)">
+          :aria-describedby="row.blocked ? `${listId}-${index}-reason` : undefined"
+          :aria-selected="row.checked" :aria-disabled="row.blocked || undefined"
+          @pointermove="!row.blocked && (active = row.option.value)" @mousedown.prevent @click="choose(row.option)">
           <span v-if="props.multiple" class="ym-select__option-check" @click.stop>
-            <YmCheckbox :model-value="selected.has(item.value)" :disabled="blocked(item)" :tabindex="-1"
-              :aria-labelledby="`${listId}-${index}-label`" @update:model-value="choose(item)" />
+            <YmCheckbox :model-value="row.checked" :disabled="row.blocked" :tabindex="-1"
+              :aria-labelledby="`${listId}-${index}-label`" @update:model-value="choose(row.option)" />
           </span>
           <span :id="`${listId}-${index}-label`" class="ym-select__option-label">
-            <slot name="option" :option="item as Option" :index="index" :selected="selected.has(item.value)" :disabled="blocked(item)">{{ item.label }}</slot>
+            <slot name="option" :option="row.option as Option" :index="index" :selected="row.checked" :disabled="row.blocked">{{ row.option.label }}</slot>
           </span>
-          <span v-if="blocked(item)" :id="`${listId}-${index}-reason`" class="ym-select__reason">
-            {{ item.disabled ? item.disabledReason || '不可用' : '已达上限' }}
+          <span v-if="row.blocked" :id="`${listId}-${index}-reason`" class="ym-select__reason">
+            {{ row.reason }}
           </span>
         </div>
       </div>

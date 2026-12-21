@@ -28,7 +28,10 @@ function filterByCode(query: string, option: SelectOption) {
 async function remoteSearch(query: string): Promise<SelectOption[]> {
   // 此服务不支持取消，允许测试精确控制响应顺序。
   const response = await fetch('/select-remote?query=' + encodeURIComponent(query))
-  if (!response.ok) throw new Error('查询失败')
+  if (!response.ok) {
+    remoteCompleted.value = query
+    throw new Error('查询失败')
+  }
   const result = await response.json()
   remoteCompleted.value = query
   return result

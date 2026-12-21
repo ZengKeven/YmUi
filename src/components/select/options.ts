@@ -5,8 +5,10 @@ export function useSelectOptions(props: Readonly<SelectProps>, open: Ref<boolean
   const remoteOptions = shallowRef<readonly SelectOption[]>([])
   const status = ref<'ready' | 'loading' | 'error'>('ready')
   watch([open, query, () => props.remoteMethod], async ([visible, keyword, search], _, onCleanup) => {
-    status.value = 'ready'
-    if (!visible || !search) return
+    if (!visible || !search) {
+      status.value = 'ready'
+      return
+    }
     const controller = new AbortController()
     onCleanup(() => controller.abort())
     remoteOptions.value = []

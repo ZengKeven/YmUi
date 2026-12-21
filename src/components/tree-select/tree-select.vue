@@ -1,8 +1,6 @@
 <script setup lang="ts" vapor generic="Key extends SelectKey = SelectKey, Multiple extends boolean = false">
 import { useFormControlState } from '../form/control-state'
-import { onFormFieldReset } from '../form/field-reset'
-import type { FormResetType } from '../form/types'
-import { computed, nextTick, provide, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, provide, ref, useId, useTemplateRef, watch } from 'vue'
 import { isComposingKey } from '../keyboard'
 import { YmCheckbox } from '../checkbox'
 import { checkboxGroupKey } from '../checkbox/context'
@@ -11,6 +9,7 @@ import { YmInput } from '../input'
 import { YmPopup } from '../popup'
 import type { SelectKey } from '../select'
 import { YmTag } from '../tag'
+import { useSelection } from '../select/selection'
 import treeSelectProps from './props'
 import { buildTreeRows, visibleTreeRows, type TreeRow } from './tree-data'
 import type { TreeSelectValue } from './types'
@@ -39,14 +38,7 @@ const activeKey = ref<SelectKey | null>(null)
 const rows = computed(() => buildTreeRows(props.options, props.disabledLevels))
 const byKey = computed(() => new Map(rows.value.map(row => [row.option.value, row])))
 
-const initial = props.defaultValue ?? null
-const local = shallowRef<TreeSelectValue>(initial)
-const selection = computed(() => {
-  const value = props.modelValue === undefined ? local.value : props.modelValue
-  if (Array.isArray(value)) return props.multiple ? value : value.slice(0, 1)
-  return value == null ? [] : [value]
-})
-const selected = computed(() => new Set(selection.value))
+const { selection, selected, setLocal } = useSelection(props, control, () => setOpen(false))
 const labelFor = (key: SelectKey) => byKey.value.get(key)?.option.label ?? String(key)
 const singleLabel = computed(() => !props.multiple && selection.value.length ? labelFor(selection.value[0]) : '')
 const inputText = computed(() => open.value && props.filterable ? query.value : singleLabel.value)
@@ -118,7 +110,7 @@ function choose(key: SelectKey) {
   if (props.multiple || !exists) {
     let next: TreeSelectValue = key
     if (props.multiple) next = exists ? selection.value.filter(value => value !== key) : [...selection.value, key]
-    if (props.modelValue === undefined) local.value = next
+    setLocal(next)
     emit('update:modelValue', next as Choice)
     emit('change', next as Choice)
   }
@@ -168,22 +160,6 @@ function keydown(event: KeyboardEvent) {
     nextTick(scrollToActive)
   }
 }
-
-function resetSelection(type: FormResetType) {
-  local.value = type === 'initial' ? initial : null
-  setOpen(false)
-}
-onFormFieldReset(resetSelection)
-watch([control, () => props.form], ([element], _, onCleanup) => {
-  const form = element?.querySelector('input')?.form
-  if (!form) return
-  const reset = (event: Event) => nextTick(() => {
-    if (event.defaultPrevented || control.value !== element) return
-    resetSelection('initial')
-  })
-  form.addEventListener('reset', reset)
-  onCleanup(() => form.removeEventListener('reset', reset))
-}, { flush: 'post' })
 </script>
 
 <template>
