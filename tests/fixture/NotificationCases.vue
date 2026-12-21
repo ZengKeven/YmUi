@@ -1,10 +1,12 @@
 <script setup lang="ts" vapor>
 import { ref, useTemplateRef } from 'vue'
-import { ConfigProvider, Message, Notification, YmNotification, type ControlSize, type NotificationHandle } from 'ym-ui-vapor'
+import { ConfigProvider, Message, Notification, YmForm, YmMessage, YmNotification, type ControlSize, type NotificationHandle } from 'ym-ui-vapor'
 
 const events = ref<string[]>([])
 const actions = ref(0)
 const timed = ref(false)
+const inline = ref(false)
+const duration = ref(0)
 const size = ref<ControlSize>('medium')
 const dark = ref(false)
 const square = ref(false)
@@ -78,5 +80,11 @@ function showFromSource() {
         </div>
       </ConfigProvider>
     </ConfigProvider>
+    <button @click="inline = !inline">切换内联反馈</button>
+    <button @click="duration = 500">改为半秒关闭</button>
+    <YmForm v-if="inline" id="inline-feedback" disabled>
+      <YmMessage close-btn :duration="duration" @close="events.push('提示' + $event.trigger)">提示内容</YmMessage>
+      <YmNotification :duration="duration" @close="events.push('通知' + $event.trigger)">通知内容</YmNotification>
+    </YmForm>
   </main>
 </template>

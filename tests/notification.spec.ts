@@ -229,3 +229,34 @@ test('detached notifications track live nested provider settings and honor a loc
     await expect(local).toHaveCSS('font-size', '12px')
   }
 })
+
+test('inline feedback remains dismissible in a disabled form and cancels timers on unmount', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T12:01:00Z'))
+  await page.goto(fixture)
+  const toggle = page.getByText('切换内联反馈')
+  const form = page.locator('#inline-feedback')
+  const events = page.locator('#events')
+  await toggle.click()
+  await page.clock.runFor(5000)
+  await form.getByRole('button', { name: '关闭提示' }).click()
+  await form.getByRole('button', { name: '关闭通知' }).click()
+  await expect(events).toHaveText('提示close-click,通知close-click')
+
+  await toggle.click()
+  await toggle.click()
+  await page.getByText('改为半秒关闭').click()
+  await page.mouse.move(0, 0)
+  await page.clock.runFor(400)
+  await expect(form.getByRole('button')).toHaveCount(2)
+  await toggle.click()
+  await page.clock.runFor(1000)
+  await expect(events).toHaveText('提示close-click,通知close-click')
+  await toggle.click()
+  await page.mouse.move(0, 0)
+  await page.clock.runFor(510)
+  await expect(form.getByRole('button')).toHaveCount(0)
+  expect((await events.innerText()).split(',').sort()).toEqual([
+    '提示close-click', '通知close-click', '提示duration-end', '通知duration-end',
+  ].sort())
+})

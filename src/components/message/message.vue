@@ -1,8 +1,8 @@
 <!-- @fallthroughAttributes true -->
 <script setup lang="ts" vapor>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { YmButton } from '../button'
-import { runCloseCallbacks } from '../feedback/close'
+import { useFeedback } from '../feedback/use-feedback'
 import { YmIcon } from '../icon'
 import { YmLoading } from '../loading'
 import messageProps from './props'
@@ -15,37 +15,14 @@ const emit = defineEmits<{
   'close-btn-click': [context: { e: MouseEvent }]
   'duration-end': []
 }>()
-defineSlots<{
+const slots = defineSlots<{
   default?: () => unknown
   icon?: () => unknown
   closeBtn?: () => unknown
 }>()
 
-const visible = ref(true)
-const mounted = ref(false)
-const hovered = ref(false)
-const focused = ref(false)
+const { visible, hovered, focused, iconOnly, close, focusOut } = useFeedback(props, slots, emit)
 const iconName = computed(() => props.theme === 'question' ? 'help' : props.theme)
-
-function close(context: MessageCloseContext) {
-  if (!visible.value) return
-  visible.value = false
-  runCloseCallbacks(() => {
-    if (context.e) emit('close-btn-click', { e: context.e })
-    if (context.trigger === 'duration-end') emit('duration-end')
-  }, () => emit('close', context))
-}
-
-onMounted(() => { mounted.value = true })
-watch([mounted, visible, hovered, focused, () => props.duration], ([ready, open, hover, focus, duration], _, onCleanup) => {
-  if (!ready || !open || hover || focus || !Number.isFinite(duration) || duration <= 0) return
-  const timer = setTimeout(() => close({ trigger: 'duration-end' }), duration)
-  onCleanup(() => clearTimeout(timer))
-}, { flush: 'sync' })
-
-function focusOut(event: FocusEvent) {
-  focused.value = (event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)
-}
 </script>
 
 <template>
@@ -60,9 +37,9 @@ function focusOut(event: FocusEvent) {
     </span>
     <span class="ym-message__content"><slot>{{ props.content }}</slot></span>
     <YmButton v-if="props.closeBtn || $slots.closeBtn" class="ym-message__close" variant="text"
-      :shape="props.closeBtn === true && !$slots.closeBtn ? 'square' : 'rectangle'" :disabled="false"
-      :aria-label="props.closeBtn === true && !$slots.closeBtn ? '关闭提示' : undefined"
-      @click="close({ trigger: 'close-click', e: $event })">
+      :shape="iconOnly ? 'square' : 'rectangle'" :disabled="false"
+      :aria-label="iconOnly ? '关闭提示' : undefined"
+      @click="close($event)">
       <slot name="closeBtn">
         <template v-if="typeof props.closeBtn === 'string'">{{ props.closeBtn }}</template>
         <YmIcon v-else name="close" />
