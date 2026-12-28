@@ -1,6 +1,14 @@
 # ym-ui-vapor
 
-基于 Vue `3.6.0-rc.20` 的 Vapor 组件库，使用 Node.js `>=26.0.0` 和 npm。包入口导出 `YmButton`、`YmIcon`、`YmLoading`、`ConfigProvider`、`version` 及其公开类型，主题样式从 `ym-ui-vapor/style.css` 引入。
+基于 Vue `3.6.0-rc.20` 的 Vapor 组件库，使用 Node.js `>=26.0.0` 和 npm。包入口导出 `YmButton`、`YmIcon`、`YmLoading`、`ConfigProvider` 等组件，以及 `version` 和公开类型。
+
+## 安装
+
+```sh
+npm install --save-exact ym-ui-vapor vue@3.6.0-rc.20
+```
+
+在应用入口引入 `import 'ym-ui-vapor/style.css'`。如果项目直接依赖 `@vue/compiler-sfc` 或 `@vue/compiler-core`，请同样固定为 `3.6.0-rc.20`。
 
 ## 本地开发
 
@@ -124,7 +132,7 @@ category: 基础组件
 在库项目运行 `npm pack`，再在业务项目安装打出的文件和匹配的 Vue 版本。将示例中的相对路径替换为实际位置。
 
 ```sh
-npm install --save-exact ../YmUi/ym-ui-vapor-0.1.0-alpha.0.tgz vue@3.6.0-rc.20
+npm install --save-exact ../YmUi/ym-ui-vapor-0.1.0.tgz vue@3.6.0-rc.20
 ```
 
 ```ts
@@ -134,14 +142,14 @@ import 'ym-ui-vapor/style.css'
 
 ## 发布到 npm
 
-初始版本为 `0.1.0-alpha.0`，默认发布到公共 npm registry 的 `next` 标签。包中包含 `dist/`、各组件的使用说明、`package.json` 和本说明。许可证字段初始设为 `UNLICENSED`，可按实际授权方式设置。
+首个稳定版本为 `0.1.0`，默认发布到公共 npm registry 的 `latest` 标签。包中包含 `dist/`、各组件的使用说明、第三方许可文件、`package.json` 和本说明。
 
-准备正式执行预发布时，使用拥有包发布权限的 npm 账号运行以下命令。`prepack` 会自动重新检查类型并构建。
+更新版本号并通过浏览器测试后，使用拥有包发布权限的 npm 账号运行以下命令。`prepack` 会自动重新检查类型并构建。
 
 ```sh
 npm login
 npm pack --dry-run
-npm publish --tag next --access public
+npm publish --tag latest --access public
 ```
 
-发布后，业务项目可以使用 `npm install --save-exact ym-ui-vapor@next vue@3.6.0-rc.20` 安装。发布稳定版时，将版本号及 `publishConfig.tag` 更新为对应的稳定版本和 `latest`。
+发布后，使用 `npm view ym-ui-vapor@latest version` 核对版本号。
