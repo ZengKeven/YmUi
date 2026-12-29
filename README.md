@@ -10,6 +10,39 @@ npm install --save-exact ym-ui-vapor vue@3.6.0-rc.20
 
 在应用入口引入 `import 'ym-ui-vapor/style.css'`。如果项目直接依赖 `@vue/compiler-sfc` 或 `@vue/compiler-core`，请同样固定为 `3.6.0-rc.20`。
 
+### 全局注册
+
+从 `0.2.0` 开始，在 `main.ts` 中安装默认导出的 `YmUI` 插件，所有页面就可以直接使用 `<YmButton>`、`<YmInput>`、`<ConfigProvider>` 等组件。插件按包的导出名注册所有 `Ym*` 组件和 `ConfigProvider`，并提供 TypeScript 全局组件声明。
+
+```ts
+import { createVaporApp, reactive } from 'vue'
+import YmUI, { type YmUIOptions } from 'ym-ui-vapor'
+import 'ym-ui-vapor/style.css'
+import App from './App.vue'
+
+const options = reactive<YmUIOptions>({
+  mode: 'auto',
+  size: 'medium',
+  radius: 6,
+  theme: {
+    light: { primary: '#28664c', onAccent: '#ffffff' },
+    dark: { primary: '#83d3ac', onAccent: '#112b20' },
+  },
+})
+
+createVaporApp(App).use(YmUI, options).mount('#app')
+```
+
+插件会将配置应用到当前应用的挂载元素，无需再包裹 `ConfigProvider`。固定配置可直接传普通对象。使用上面的响应式对象时，修改 `options.mode = 'dark'` 或 `options.size = 'small'` 即可切换。
+
+如果已在 `App.vue` 根节点使用 `ConfigProvider`，调用 `app.use(YmUI)` 只注册组件，继续在根节点统一配置即可。
+
+已有普通 Vue 应用可保留 `createApp`，从 `vue` 导入 `createApp` 和 `vaporInteropPlugin`，将上例的挂载语句换为 `createApp(App).use(vaporInteropPlugin).use(YmUI, options).mount('#app')`。
+
+### 按需导入
+
+只使用部分组件时，无需安装插件。在组件中使用 `import { YmButton, ConfigProvider } from 'ym-ui-vapor'`，样式仍需引入一次。完整示例见下方 [YmButton](#ymbutton)。
+
 ## 本地开发
 
 在项目根目录执行以下命令。使用 nvm 时，可先运行 `nvm install` 加载 `.nvmrc` 指定的 Node.js 26。
@@ -32,7 +65,7 @@ npm run dev
 
 ## YmButton
 
-YmButton 的接口和文件组织参考 TDesign Vue Next。业务应用通过 Vite 等浏览器构建器加载组件，并用 `createVaporApp` 挂载入口。该 Vue RC 的原生 Node.js 入口缺少 `template` 等 Vapor 运行时导出。[上游 Button 目录](https://github.com/Tencent/tdesign-vue-next/tree/develop/packages/components/button)
+YmButton 的接口和文件组织参考 TDesign Vue Next。请通过 Vite 等浏览器构建器加载组件。该 Vue RC 的原生 Node.js 入口缺少 `template` 等 Vapor 运行时导出。[上游 Button 目录](https://github.com/Tencent/tdesign-vue-next/tree/develop/packages/components/button)
 
 按钮正文可以通过 `content` 字符串属性或默认插槽传入。两种写法都会显示“保存”。
 
@@ -65,7 +98,7 @@ const theme = { light: { primary: '#28664c', onAccent: '#ffffff' }, dark: { prim
 
 ### 主题与全局配置
 
-`ConfigProvider` 将配置应用到所在的 DOM 子树。嵌套时可单独覆盖一个尺寸、圆角或颜色。组件的显式 `size` 优先，默认尺寸为 `medium`。圆角接受像素数值（包括 `0`）或 CSS 长度，`round` 和 `circle` 保持各自的形状。
+插件选项与根节点 [`ConfigProvider`](./src/components/config-provider/index.md) 使用相同的 `mode`、`theme`、`size` 和 `radius`。控件默认尺寸为 `medium`，单个控件可显式指定 `size`。圆角接受像素数值（包括 `0`）或 CSS 长度，`round` 和 `circle` 保持各自的形状。
 
 `mode` 支持 `light`、`dark`、`auto`，其中 `auto` 随系统配色实时切换。通过 `theme.light` 和 `theme.dark` 分别设置 `primary`、`success`、`warning`、`danger`、`surface`、`text`、`border` 和 `onAccent`。按钮的悬停、按下和键盘焦点样式使用这些颜色。也可在容器上直接覆盖 `--ym-color-primary`、`--ym-control-height`、`--ym-radius` 等 CSS 变量。
 
@@ -82,7 +115,7 @@ const theme = { light: { primary: '#28664c', onAccent: '#ffffff' }, dark: { prim
 
 ## 添加组件
 
-在 `src/components/` 下添加使用 `<script setup lang="ts" vapor>` 的单文件组件，通过 `src/index.ts` 导出。库构建将 Vue 设为外部依赖，由消费应用提供运行时。升级 Vue RC 时，同步更新 `peerDependencies.vue`、`devDependencies.vue`、`@vue/compiler-core`、`@vue/compiler-sfc` 及锁文件。
+在 `src/components/` 下添加使用 `<script setup lang="ts" vapor>` 的单文件组件，并在 `src/exports.ts` 中以 `Ym` 开头的名称导出。包入口和全局注册插件共用这份清单。库构建将 Vue 设为外部依赖，由消费应用提供运行时。升级 Vue RC 时，同步更新 `peerDependencies.vue`、`devDependencies.vue`、`@vue/compiler-core`、`@vue/compiler-sfc` 及锁文件。
 
 基础样式集中在 `src/style.css`。已有主题容器可继续使用 `ym-theme` 类和 `data-theme="light"`、`dark` 或 `auto` 设置配色。
 
@@ -132,7 +165,7 @@ category: 基础组件
 在库项目运行 `npm pack`，再在业务项目安装打出的文件和匹配的 Vue 版本。将示例中的相对路径替换为实际位置。
 
 ```sh
-npm install --save-exact ../YmUi/ym-ui-vapor-0.1.0.tgz vue@3.6.0-rc.20
+npm install --save-exact ../YmUi/ym-ui-vapor-0.2.0.tgz vue@3.6.0-rc.20
 ```
 
 ```ts

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head><meta charset="utf-8" /><title>组件库全局安装</title></head>
+  <body>
+    <button id="change">修改设置</button>
+    <button id="provider">改用根配置</button>
+    <button id="replace">改为按需挂载</button>
+    <output id="registration"></output>
+    <div id="app" style="--ym-radius: 3px"></div>
+    <script type="module">
+      import { createVaporApp, reactive } from 'vue'
+      import YmUI, * as library from 'ym-ui-vapor'
+      import 'ym-ui-vapor/style.css'
+      import App from './PluginCases.vue'
+
+      const options = reactive({
+        mode: 'dark', size: 'large', radius: 8,
+        theme: { light: { primary: '#225588' }, dark: { primary: '#88bbee', onAccent: '#112233' } },
+      })
+      let app = createVaporApp(App).use(YmUI, options)
+      const mismatches = Object.keys(library).filter(name => {
+        const isComponent = name === 'ConfigProvider' || name.startsWith('Ym')
+        return app.component(name) !== (isComponent ? library[name] : undefined)
+      })
+      document.querySelector('#registration').textContent = mismatches.join(', ') || 'ok'
+      app.mount('#app')
+
+      document.querySelector('#change').onclick = () => {
+        options.mode = 'light'
+        options.size = 'extra-small'
+        options.radius = '0.25rem'
+        options.theme.light.primary = '#345678'
+      }
+      document.querySelector('#provider').onclick = () => {
+        app.unmount()
+        app = createVaporApp(App, { provider: true }).use(YmUI)
+        app.mount(document.querySelector('#app'))
+      }
+      document.querySelector('#replace').onclick = () => {
+        app.unmount()
+        app = createVaporApp(library.YmButton, { content: '按需引入' })
+        app.mount('#app')
+      }
+    </script>
+  </body>
+</html>
