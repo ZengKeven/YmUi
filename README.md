@@ -1,14 +1,16 @@
 # ym-ui-vapor
 
-基于 Vue `3.6.0-rc.20` 的 Vapor 组件库，使用 Node.js `>=26.0.0` 和 npm。包入口导出 `YmButton`、`YmIcon`、`YmLoading`、`ConfigProvider` 等组件，以及 `version` 和公开类型。
+基于 Vue `3.6.0-rc.21` 的 Vapor 组件库，使用 Node.js `>=26.0.0` 和 npm。包入口导出 `YmButton`、`YmIcon`、`YmLoading`、`ConfigProvider` 等组件，以及 `version` 和公开类型。
 
 ## 安装
 
+`ym-ui-vapor@0.2.1` 使用 Vue `3.6.0-rc.21` 编译。在业务项目中一起安装这两个版本。
+
 ```sh
-npm install --save-exact ym-ui-vapor vue@3.6.0-rc.20
+npm install --save-exact ym-ui-vapor@0.2.1 vue@3.6.0-rc.21
 ```
 
-在应用入口引入 `import 'ym-ui-vapor/style.css'`。如果项目直接依赖 `@vue/compiler-sfc` 或 `@vue/compiler-core`，请同样固定为 `3.6.0-rc.20`。
+在应用入口引入 `import 'ym-ui-vapor/style.css'`。如果项目直接依赖 `@vue/compiler-sfc` 或 `@vue/compiler-core`，请同样固定为 `3.6.0-rc.21`。仍使用 Vue `3.6.0-rc.20` 的项目请固定使用 `ym-ui-vapor@0.2.0`。
 
 ### 全局注册
 
@@ -149,12 +151,14 @@ category: 基础组件
 
 ## 从业务项目试装
 
-**从 Vue `rc.16` 升级时，请同步更新组件包、业务项目的 Vue 运行时和模板编译器，再重新构建应用。** 如果业务项目直接依赖 `@vue/compiler-sfc` 或 `@vue/compiler-core`，也应将它们固定到与 `vue` 相同的版本。
+[Vue rc.21 的升级说明](https://github.com/vuejs/core/blob/v3.6.0-rc.21/CHANGELOG.md#breaking-changes)指出，Vapor 编译器和运行时传递属性的方式已改变。升级时请同步更新组件包、业务项目的 Vue 运行时和模板编译器，再重新构建应用。直接调用 `createVaporApp(App, props)` 时，根属性应传实际值，函数会作为函数本身传入。
 
 使用 `YmSelect` 搜索仓库，并通过自定义选项插槽显示仓库代码和选中状态时，实测结果如下。
 
 | 组件库构建版本 | 业务模板编译器 | Vue 运行时 | 实测结果 |
 | --- | --- | --- | --- |
+| `rc.21` | `rc.21` | `rc.21` | 普通 Vue 和 Vapor 项目均通过搜索、键盘选择、自定义选项插槽及保存验证。 |
+| `rc.20` | `rc.21` | `rc.21` | 构建失败，旧产物引用的 `createSlotProps`、`createDynamicSlotProps` 和 `listenerGetters` 已移除。 |
 | `rc.20` | `rc.20` | `rc.20` | 搜索、键盘选择、自定义选项和保存均正常。 |
 | `rc.20` | `rc.16` 或 `rc.20` | `rc.16` | 构建失败，运行时缺少 `createSlotProps`、`listenerGetters` 等导出。 |
 | `rc.20` | `rc.16` | `rc.20` | 能显示仓库名称，但自定义选项插槽里的仓库代码和选中状态消失。 |
@@ -162,11 +166,13 @@ category: 基础组件
 | `rc.16` | `rc.20` | `rc.16` | 构建失败，运行时缺少 `createDynamicSlots` 导出。 |
 | `rc.16` | `rc.16` | `rc.16` | 旧版对照组的操作均正常。 |
 
-在库项目运行 `npm pack`，再在业务项目安装打出的文件和匹配的 Vue 版本。将示例中的相对路径替换为实际位置。
+本地试装时，先在组件库根目录运行 `npm ci` 和 `npm pack`，再在业务项目中安装生成的压缩包。以下示例假设两个项目在同一目录下。
 
 ```sh
-npm install --save-exact ../YmUi/ym-ui-vapor-0.2.0.tgz vue@3.6.0-rc.20
+npm install --save-exact ../YmUi/ym-ui-vapor-0.2.1.tgz vue@3.6.0-rc.21
 ```
+
+在应用入口检查组件库版本并引入样式。
 
 ```ts
 import { version } from 'ym-ui-vapor'

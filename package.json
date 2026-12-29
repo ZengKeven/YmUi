@@ -1,6 +1,6 @@
 {
   "name": "ym-ui-vapor",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "基于 Vue 3.6 Vapor 的 UI 组件库",
   "license": "UNLICENSED",
   "type": "module",
@@ -38,19 +38,19 @@
     "prepack": "npm run typecheck && npm run build"
   },
   "peerDependencies": {
-    "vue": "3.6.0-rc.20"
+    "vue": "3.6.0-rc.21"
   },
   "devDependencies": {
     "@babel/types": "7.29.14",
     "@playwright/test": "1.65.1",
     "@types/node": "26.6.6",
     "@vitejs/plugin-vue": "6.0.11",
-    "@vue/compiler-core": "3.6.0-rc.20",
-    "@vue/compiler-sfc": "3.6.0-rc.20",
+    "@vue/compiler-core": "3.6.0-rc.21",
+    "@vue/compiler-sfc": "3.6.0-rc.21",
     "typescript": "5.9.3",
     "vite": "8.3.8",
     "vitepress": "2.0.0-alpha.21",
-    "vue": "3.6.0-rc.20",
+    "vue": "3.6.0-rc.21",
     "vue-tsc": "3.3.14"
   }
 }

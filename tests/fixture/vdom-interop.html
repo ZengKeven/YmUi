@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head><meta charset="utf-8" /><title>普通 Vue 应用接入</title></head>
+  <body>
+    <div id="app"></div>
+    <script type="module">
+      import { createApp, vaporInteropPlugin } from 'vue'
+      import YmUI from 'ym-ui-vapor'
+      import 'ym-ui-vapor/style.css'
+      import App from './VdomInterop.vue'
+
+      createApp(App).use(vaporInteropPlugin).use(YmUI).mount('#app')
+    </script>
+  </body>
+</html>
