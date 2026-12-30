@@ -1,0 +1,107 @@
+.ym-drawer__theme { display: contents; }
+:is(html, body):has(.ym-drawer[open][data-lock]) { overflow: hidden; }
+.ym-drawer {
+  --ym-drawer-padding: calc(var(--ym-control-padding) + .5em);
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  overflow: hidden;
+  pointer-events: none;
+  background: transparent;
+  color: var(--ym-color-text);
+  font-family: inherit;
+  font-size: var(--ym-control-font-size);
+  line-height: 1.5;
+  text-align: start;
+}
+.ym-drawer[data-local] { position: absolute; border-radius: var(--ym-radius); }
+.ym-drawer::backdrop { background: transparent; }
+.ym-drawer__mask {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  background: rgb(0 0 0 / .4);
+}
+.ym-drawer__panel {
+  position: absolute;
+  container: ym-drawer / size;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  background: var(--ym-color-surface);
+  box-shadow: 0 8px 32px rgb(0 0 0 / .2);
+}
+.ym-drawer:is([data-placement='left'], [data-placement='right']) > .ym-drawer__panel {
+  top: 0;
+  width: var(--ym-drawer-size, 300px);
+  height: 100%;
+}
+.ym-drawer:is([data-placement='top'], [data-placement='bottom']) > .ym-drawer__panel {
+  left: 0;
+  width: 100%;
+  height: var(--ym-drawer-size, 300px);
+}
+.ym-drawer[data-placement='left'] > .ym-drawer__panel { left: 0; border-radius: 0 var(--ym-radius) var(--ym-radius) 0; }
+.ym-drawer[data-placement='right'] > .ym-drawer__panel { right: 0; border-radius: var(--ym-radius) 0 0 var(--ym-radius); }
+.ym-drawer[data-placement='top'] > .ym-drawer__panel { top: 0; border-radius: 0 0 var(--ym-radius) var(--ym-radius); }
+.ym-drawer[data-placement='bottom'] > .ym-drawer__panel { bottom: 0; border-radius: var(--ym-radius) var(--ym-radius) 0 0; }
+.ym-drawer__header, .ym-drawer__footer {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: .75em;
+  padding: var(--ym-control-padding) var(--ym-drawer-padding);
+}
+.ym-drawer__header { border-bottom: 1px solid var(--ym-color-border); }
+.ym-drawer__title { font-size: 1.15em; font-weight: 600; overflow-wrap: anywhere; }
+.ym-drawer__close { flex: none; margin-inline-start: auto; }
+.ym-drawer__body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--ym-drawer-padding);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.ym-drawer__footer {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--ym-color-border);
+}
+.ym-drawer[data-placement='right'] > .ym-drawer__panel > .ym-drawer__footer { justify-content: flex-start; }
+/* 矮面板收紧上下留白，给正文至少留出一行。空间更小时可滚动整个面板。 */
+@container ym-drawer (height < 16rem) {
+  .ym-drawer__header, .ym-drawer__footer { padding-block: .375em; }
+  .ym-drawer__body { min-height: 2.5em; padding-block: .5em; overscroll-behavior: auto; }
+}
+.ym-drawer__panel[data-dragging] { user-select: none; }
+.ym-drawer__resize {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+}
+.ym-drawer__resize[aria-orientation='vertical'] { inset-block: 0; width: 12px; cursor: col-resize; }
+.ym-drawer__resize[aria-orientation='horizontal'] { inset-inline: 0; height: 12px; cursor: row-resize; }
+.ym-drawer[data-placement='right'] > .ym-drawer__panel > .ym-drawer__resize { left: 0; }
+.ym-drawer[data-placement='left'] > .ym-drawer__panel > .ym-drawer__resize { right: 0; }
+.ym-drawer[data-placement='bottom'] > .ym-drawer__panel > .ym-drawer__resize { top: 0; }
+.ym-drawer[data-placement='top'] > .ym-drawer__panel > .ym-drawer__resize { bottom: 0; }
+.ym-drawer__resize::before { content: ''; width: 3px; height: 2.5em; background: var(--ym-color-border); border-radius: var(--ym-radius); }
+.ym-drawer__resize[aria-orientation='horizontal']::before { width: 2.5em; height: 3px; }
+.ym-drawer__resize:is(:hover, :focus-visible, :active)::before { background: var(--ym-color-primary); }
+.ym-drawer__resize:focus-visible { outline: 2px solid var(--ym-color-primary); outline-offset: -2px; }

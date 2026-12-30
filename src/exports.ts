@@ -24,6 +24,10 @@ export {
   type DialogPlacement, type DialogProps,
 } from './components/dialog'
 export {
+  YmDrawer, type DrawerCloseContext, type DrawerEventSource, type DrawerFooterButton, type DrawerMode,
+  type DrawerPlacement, type DrawerProps, type DrawerSizeDragContext, type DrawerSizeDragLimit,
+} from './components/drawer'
+export {
   YmDropdown, type DropdownItemTheme, type DropdownOption, type DropdownProps, type DropdownTrigger,
 } from './components/dropdown'
 export {
