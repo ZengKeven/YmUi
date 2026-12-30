@@ -83,9 +83,13 @@
 }
 .ym-drawer[data-placement='right'] > .ym-drawer__panel > .ym-drawer__footer { justify-content: flex-start; }
 /* 矮面板收紧上下留白，给正文至少留出一行。空间更小时可滚动整个面板。 */
-@container ym-drawer (height < 16rem) {
+@container ym-drawer (height < 20rem) {
   .ym-drawer__header, .ym-drawer__footer { padding-block: .375em; }
   .ym-drawer__body { min-height: 2.5em; padding-block: .5em; overscroll-behavior: auto; }
+}
+@container ym-drawer (width < 16rem) {
+  .ym-drawer__header, .ym-drawer__body, .ym-drawer__footer { padding-inline: .75rem; }
+  .ym-drawer__footer { gap: .5em; }
 }
 .ym-drawer__panel[data-dragging] { user-select: none; }
 .ym-drawer__resize {

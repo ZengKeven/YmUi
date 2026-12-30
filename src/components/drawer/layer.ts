@@ -12,20 +12,24 @@ function motion(element: HTMLElement) {
   return { duration: reduce ? 0 : 220, easing: 'cubic-bezier(.2, .7, .2, 1)' }
 }
 
-// 移动同级内容而非整个定位容器，保持局部抽屉贴边，也不改写宿主原有样式。
-export function pushContent(panel: HTMLElement, placement: DrawerPlacement) {
+// 局部抽屉要给同级内容留出重新排版的空间，视口抽屉则平移原有页面。
+export function pushContent(panel: HTMLElement, placement: DrawerPlacement, local: boolean) {
   const host = panel.closest('.ym-drawer__theme')?.parentElement
   if (!host) return () => {}
   const siblings = Array.from(host.children).filter(el => !el.matches('.ym-drawer__theme, [hidden]'))
   const options = motion(panel)
   const animations = siblings.map(el => el.animate([], { ...options, fill: 'forwards', composite: 'add' }))
+  const margin = { left: 'marginLeft', right: 'marginRight', top: 'marginTop', bottom: 'marginBottom' }[placement]
   function sync() {
-    const { offsetWidth: width, offsetHeight: height } = panel
-    const x = placement === 'left' ? width : placement === 'right' ? -width : 0
-    const y = placement === 'top' ? height : placement === 'bottom' ? -height : 0
+    const horizontal = placement === 'left' || placement === 'right'
+    const size = horizontal ? panel.offsetWidth : panel.offsetHeight
+    const shift = (placement === 'right' || placement === 'bottom' ? -size : size) + 'px'
+    const frames = local
+      ? [{ [margin]: '0px' }, { [margin]: size + 'px' }]
+      : [{ translate: '0px' }, { translate: horizontal ? shift : '0px ' + shift }]
     for (const animation of animations) {
       const effect = animation.effect as KeyframeEffect
-      effect.setKeyframes([{ translate: '0px' }, { translate: x + 'px ' + y + 'px' }])
+      effect.setKeyframes(frames)
     }
   }
   sync()

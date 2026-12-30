@@ -63,6 +63,90 @@ test('the dropdown preview manages open tabs and copies the configured menu', as
   expect(source).toContain('取消固定当前页签')
 })
 
+async function dragDrawerEdge(page: Page, dx: number, dy: number) {
+  const grip = page.getByRole('separator', { name: /^调整抽屉/ })
+  await grip.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  const box = (await grip.boundingBox())!
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + dx, y + dy, { steps: 3 })
+  await page.mouse.up()
+}
+
+test('the drawer preview keeps the selected size in sync with pointer and keyboard resizing', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/drawer/')
+  const edit = page.getByRole('button', { name: '编辑配送备注' })
+  const panel = page.locator('.ym-drawer__panel')
+  const size = page.getByLabel('面板尺寸')
+  const selected = size.locator('option:checked')
+  await page.getByRole('switch', { name: '拖拽调节尺寸' }).check()
+  await edit.click()
+  await expect(panel).toHaveCSS('width', '300px')
+  await dragDrawerEdge(page, -120, 0)
+  await expect(selected).toHaveText('420 px')
+  await expect(panel).toHaveCSS('width', '420px')
+  await page.keyboard.press('Escape')
+  await expect(selected).toHaveText('420 px')
+  expect(await copyPreview(page)).toContain(':size="420"')
+  await edit.click()
+  await expect(panel).toHaveCSS('width', '420px')
+  await page.getByRole('separator', { name: '调整抽屉宽度' }).press('ArrowRight')
+  await expect(selected).toHaveText('410 px')
+  await expect(panel).toHaveCSS('width', '410px')
+  await page.keyboard.press('Escape')
+  await size.selectOption('medium')
+  await edit.click()
+  await expect(panel).toHaveCSS('width', '500px')
+})
+
+test('the drawer preview keeps the delivery details and editor visible in local push mode', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/drawer/')
+  await page.getByRole('switch', { name: '局部显示' }).check()
+  await page.getByRole('switch', { name: '拖拽调节尺寸' }).check()
+  await page.getByLabel('展开方式').selectOption('push')
+  await page.getByLabel('控件尺寸').selectOption('large')
+  const preview = page.locator('.drawer-preview')
+  const panel = preview.locator('.ym-drawer__panel')
+  for (const placement of ['top', 'bottom', 'left', 'right']) {
+    await page.getByLabel('滑出方向').selectOption(placement)
+    await page.getByLabel('面板尺寸').selectOption('50%')
+    await preview.getByRole('button', { name: '编辑配送备注' }).click()
+    await expect(panel).toBeVisible()
+    const checkLayout = () => expect.poll(() => preview.evaluate((el, side) => {
+      const host = el.getBoundingClientRect()
+      const drawer = el.querySelector('.ym-drawer__panel')!.getBoundingClientRect()
+      const body = el.querySelector('.ym-drawer__body')!
+      const field = body.querySelector('textarea')!
+      const top = side === 'top' ? drawer.bottom : host.top
+      const bottom = side === 'bottom' ? drawer.top : host.bottom
+      const left = side === 'left' ? drawer.right : host.left
+      const right = side === 'right' ? drawer.left : host.right
+      if (body.scrollHeight > body.clientHeight + 1 || field.scrollHeight > field.clientHeight + 1) return false
+      return ['dl', 'button'].every(tag => {
+        const rect = el.querySelector('.drawer-summary ' + tag)!.getBoundingClientRect()
+        return rect.height > 0 && rect.top >= top - 1 && rect.bottom <= bottom + 1
+          && rect.left >= left - 1 && rect.right <= right + 1
+      })
+    }, placement)).toBe(true)
+    await checkLayout()
+    const vertical = placement === 'top' || placement === 'bottom'
+    const axis = vertical ? 'height' : 'width'
+    const initial = Math.round((await panel.boundingBox())![axis])
+    const delta = vertical ? 40 : -10
+    await dragDrawerEdge(page, placement === 'left' ? delta : placement === 'right' ? -delta : 0,
+      placement === 'top' ? delta : placement === 'bottom' ? -delta : 0)
+    await expect(panel).toHaveCSS(axis, initial + delta + 'px')
+    await checkLayout()
+    await page.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+  }
+})
+
 test('the drawer preview saves delivery notes, discards edits and copies the panel settings', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/button/')

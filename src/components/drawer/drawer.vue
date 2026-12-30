@@ -97,9 +97,10 @@ function escape(e: KeyboardEvent) {
 }
 
 useDrawerLayer(root, visible, modal, attachment, () => props.placement, escape, () => { leaving.value = false })
-watch([panel, visible, attachment, () => props.mode, () => props.placement], ([element, open, , mode, placement], _, onCleanup) => {
-  if (open && element && mode === 'push') onCleanup(pushContent(element, placement))
-}, { flush: 'post' })
+watch([panel, visible, attachment, () => props.mode, () => props.placement, () => props.showInAttachedElement],
+  ([element, open, , mode, placement, local], _, onCleanup) => {
+    if (open && element && mode === 'push') onCleanup(pushContent(element, placement, local))
+  }, { flush: 'post' })
 
 const { draggedSize, dragging, horizontal, range, start, move, end, cancel: cancelDrag, keydown } = useDrawerResize(
   props, visible, panel, context => emit('size-drag-end', context),
