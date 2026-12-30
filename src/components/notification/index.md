@@ -19,7 +19,7 @@ category: 反馈组件
 | title | `string` | — | 通知标题，可通过 `#title` 自定义。 |
 | content | `string` | — | 正文，支持换行，也可通过插槽传入。 |
 | footer | `string` | — | 底部补充文字，可通过 `#footer` 放入操作按钮。 |
-| theme | `info / success / warning / error` | `info` | 通知类型，对应信息、成功、警告和错误图标。 |
+| theme | `info / success / warning / error` | `info` | 决定通知的背景色、边框和状态图标。隐藏图标时仍保留类型配色。 |
 | duration | `number` | `3000` | 自动关闭的等待时间，单位为毫秒。传入 `0` 时持续显示。 |
 | icon | `boolean` | `true` | 显示类型图标，支持 `#icon` 自定义。 |
 | closeBtn | `boolean \| string` | `true` | 默认显示关闭图标。传入字符串指定按钮文字，传入 `false` 可隐藏按钮。 |

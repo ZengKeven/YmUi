@@ -12,7 +12,7 @@ export interface MessageCloseContext {
 }
 
 export interface MessageProps {
-  /** 提示类型，决定状态图标及其颜色。 */
+  /** 提示类型，决定背景色、边框和状态图标。 */
   theme?: MessageTheme
   /** 提示正文，默认插槽优先。 */
   content?: string

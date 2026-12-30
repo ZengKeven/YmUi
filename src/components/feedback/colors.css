@@ -1,0 +1,14 @@
+.ym-message { --ym-feedback-accent: var(--ym-message-accent); }
+.ym-notification { --ym-feedback-accent: var(--ym-notification-accent); }
+
+.ym-message,
+.ym-notification {
+  border: 1px solid color-mix(in srgb, var(--ym-feedback-accent) 42%, var(--ym-color-surface));
+  background-color: color-mix(in srgb, var(--ym-feedback-accent) 16%, var(--ym-color-surface));
+  color: var(--ym-color-text);
+}
+
+.ym-message__icon,
+.ym-notification__icon {
+  color: color-mix(in srgb, var(--ym-feedback-accent) 75%, var(--ym-color-text));
+}

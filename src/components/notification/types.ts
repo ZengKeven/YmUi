@@ -10,7 +10,7 @@ export interface NotificationProps {
   content?: string
   /** 底部文字，可通过 footer 插槽放置操作按钮。 */
   footer?: string
-  /** 通知类型，决定状态图标及其颜色。 */
+  /** 通知类型，决定背景色、边框和状态图标。 */
   theme?: NotificationTheme
   /** 是否显示类型图标。 */
   icon?: boolean

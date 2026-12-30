@@ -20,7 +20,12 @@ const icon = ref(true)
 const closeBtn = ref(true)
 const previewKey = ref(0)
 const notifications = new Set<NotificationHandle>()
-const themes = [['info', '信息'], ['success', '成功'], ['warning', '警告'], ['error', '错误']] as const
+const themes = [
+  ['info', '信息', '仓库已更新收货时间。'],
+  ['success', '成功', '收货预约已确认。'],
+  ['warning', '警告', '预约即将过期，请及时确认。'],
+  ['error', '错误', '预约提交失败，请稍后重试。'],
+] as const
 const placements = [['top-right', '右上'], ['top-left', '左上'], ['bottom-right', '右下'], ['bottom-left', '左下']] as const
 
 function showNotification(event: MouseEvent) {
@@ -74,5 +79,12 @@ onScopeDispose(closeNotifications)
       <YmButton size="small" variant="text" @click="closeNotifications">关闭已弹出的通知</YmButton>
       <YmButton size="small" variant="text" @click="previewKey++">重新显示卡片</YmButton>
     </template>
+    <section class="example-section">
+      <h3>通知类型对比</h3>
+      <div class="demo-row">
+        <YmNotification v-for="[value, label, detail] in themes" :key="value" :theme="value" style="flex: 1 1 18rem"
+          :title="label" :content="detail" :icon="icon" :size="size" :duration="0" :close-btn="false" />
+      </div>
+    </section>
   </PreviewFrame>
 </template>

@@ -200,6 +200,28 @@ test('command callbacks fire once and release the host after button or timeout d
   expect((await page.locator('#events').innerText()).split(',').sort()).toEqual(['click', 'close-click', 'duration-end', 'timeout'])
 })
 
+test('notifications without icons use the same four distinct backgrounds as messages', async ({ page }) => {
+  await page.goto(fixture)
+  await page.evaluate(() => {
+    const { Message, Notification } = window.feedbackForTest
+    for (const theme of ['info', 'success', 'warning', 'error'] as const) {
+      const options = { content: theme, icon: false, duration: 0 }
+      Message[theme](options)
+      Notification[theme](options)
+    }
+  })
+  const cards = page.locator(`${stack} .ym-notification`)
+  const messages = page.locator('.ym-message__stack .ym-message')
+  await expect(cards).toHaveCount(4)
+  await expect(cards.locator('.ym-notification__icon')).toHaveCount(0)
+  for (const dark of [false, true]) {
+    await page.getByLabel('深色模式').setChecked(dark)
+    const colors = await messages.evaluateAll(items => items.map(el => getComputedStyle(el).backgroundColor))
+    expect(new Set(colors).size).toBe(4)
+    for (const [index, color] of colors.entries()) await expect(cards.nth(index)).toHaveCSS('background-color', color)
+  }
+})
+
 test('detached notifications track live nested provider settings and honor a local size', async ({ page }) => {
   await page.goto(fixture)
   await page.getByRole('button', { name: '从指定区域发布' }).click()
@@ -208,18 +230,24 @@ test('detached notifications track live nested provider settings and honor a loc
   const local = page.locator(`${stack} .ym-notification`).filter({ hasText: '单独尺寸' })
   await expect(external).toBeVisible()
   expect(await external.evaluate(el => el.closest('#app') === null)).toBe(true)
+  const background = () => inline.evaluate(el => getComputedStyle(el).backgroundColor)
+  const initial = await background()
+  expect(initial).not.toBe('rgb(252, 248, 238)')
   for (const card of [inline, external]) {
     await expect(card).toHaveCSS('border-radius', '7px')
-    await expect(card).toHaveCSS('background-color', 'rgb(252, 248, 238)')
     await expect(card).toHaveCSS('color', 'rgb(48, 68, 98)')
   }
+  await expect(external).toHaveCSS('background-color', initial)
   await page.getByLabel('浅色表面').fill('#e8edd3')
-  await expect(external).toHaveCSS('background-color', 'rgb(232, 237, 211)')
+  await expect(inline).not.toHaveCSS('background-color', initial)
+  const updated = await background()
+  await expect(external).toHaveCSS('background-color', updated)
   await page.getByLabel('深色模式').check()
+  await expect(inline).not.toHaveCSS('background-color', updated)
+  await expect(external).toHaveCSS('background-color', await background())
   await page.getByLabel('直角').check()
   for (const card of [inline, external]) {
     await expect(card).toHaveCSS('border-radius', '0px')
-    await expect(card).toHaveCSS('background-color', 'rgb(43, 54, 71)')
     await expect(card).toHaveCSS('color', 'rgb(243, 241, 234)')
   }
   for (const [size, font] of [['extra-small', '11px'], ['small', '12px'], ['medium', '14px'], ['large', '16px']]) {

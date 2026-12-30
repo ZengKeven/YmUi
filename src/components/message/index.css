@@ -8,24 +8,26 @@
   min-width: 0;
   min-height: var(--ym-control-height);
   padding: calc(var(--ym-control-padding) * .55) var(--ym-control-padding);
-  border: 1px solid color-mix(in srgb, var(--ym-color-border) 65%, transparent);
   border-radius: var(--ym-radius);
   box-shadow: 0 3px 12px color-mix(in srgb, var(--ym-color-text) 12%, transparent);
-  background-color: var(--ym-color-surface);
-  color: var(--ym-color-text);
   font-size: var(--ym-control-font-size);
   line-height: 1.5;
 }
 .ym-message[data-message-theme='success'] { --ym-message-accent: var(--ym-color-success); }
 .ym-message[data-message-theme='warning'] { --ym-message-accent: var(--ym-color-warning); }
 .ym-message[data-message-theme='error'] { --ym-message-accent: var(--ym-color-danger); }
+.ym-message[data-message-theme='question'] {
+  --ym-message-accent: color-mix(in srgb, var(--ym-color-primary), var(--ym-color-danger));
+}
+.ym-message[data-message-theme='loading'] {
+  --ym-message-accent: color-mix(in srgb, var(--ym-color-primary), var(--ym-color-success));
+}
 .ym-message__icon {
   --ym-icon-size: 1.25em;
   display: inline-flex;
   flex: none;
   align-items: center;
   min-height: 1.5em;
-  color: var(--ym-message-accent);
 }
 .ym-message__content { min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .ym-message .ym-message__close {

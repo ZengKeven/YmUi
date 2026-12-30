@@ -92,6 +92,13 @@ onScopeDispose(() => { for (const handle of messages) handle.close() })
       <YmButton size="small" variant="text" @click="Message.closeAll()">关闭全部全局提示</YmButton>
     </template>
     <section class="example-section">
+      <h3>提示类型对比</h3>
+      <div class="demo-row">
+        <YmMessage v-for="[value, label] in themes" :key="value" :theme="value" :content="label"
+          :icon="icon" :size="size" :duration="0" />
+      </div>
+    </section>
+    <section class="example-section">
       <h3>采购单提交</h3>
       <div class="demo-row">
         <strong>{{ order }}</strong>

@@ -323,6 +323,25 @@ test('the form preview validates a submission, resets it and copies the configur
   await expect(form).toHaveCSS('grid-template-columns', /^\S+px$/)
 })
 
+test('message backgrounds distinguish all six types even without icons in both modes', async ({ page }) => {
+  await page.goto('/message/')
+  const samples = page.locator('.example-section .ym-message')
+  await expect(samples).toHaveCount(6)
+  await page.getByRole('switch', { name: '状态图标' }).uncheck()
+  await expect(samples.locator('.ym-message__icon')).toHaveCount(0)
+  await page.getByLabel('提示类型').selectOption('success')
+  await page.getByRole('button', { name: '弹出全局提示' }).click()
+  await page.locator('.demo-global summary').click()
+  for (const mode of ['light', 'dark']) {
+    await page.getByRole('combobox', { name: '显示模式' }).selectOption(mode)
+    const colors = await samples.evaluateAll(items => Object.fromEntries(
+      items.map(el => [el.getAttribute('data-message-theme'), getComputedStyle(el).backgroundColor]),
+    ))
+    expect(new Set(Object.values(colors)).size).toBe(6)
+    await expect(page.locator('.ym-message__stack .ym-message')).toHaveCSS('background-color', colors.success)
+  }
+})
+
 test('the message preview opens global messages, closes them and copies the inline configuration', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/button/')

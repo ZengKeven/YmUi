@@ -17,7 +17,7 @@ category: 反馈组件
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | content | `string` | — | 提示正文，默认插槽优先。 |
-| theme | `info / success / warning / error / question / loading` | `info` | 设置消息类型和对应的状态图标。 |
+| theme | `info / success / warning / error / question / loading` | `info` | 决定提示的背景色、边框和状态图标。隐藏图标时仍保留类型配色。 |
 | duration | `number` | `3000` | 自动关闭前等待的毫秒数。设置为 `0` 时持续显示。 |
 | closeBtn | `boolean \| string` | `false` | 传入 `true` 显示关闭图标，传入字符串可指定按钮文字。 |
 | icon | `boolean` | `true` | 显示类型图标，可通过 `#icon` 自定义。 |
