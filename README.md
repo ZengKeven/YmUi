@@ -1,13 +1,13 @@
 # ym-ui-vapor
 
-基于 Vue `3.6.0-rc.21` 的 Vapor 组件库，使用 Node.js `>=26.0.0` 和 npm。包入口导出 `YmButton`、`YmIcon`、`YmLoading`、`ConfigProvider` 等组件，以及 `version` 和公开类型。
+基于 Vue `3.6.0-rc.21` 的 Vapor 组件库，使用 Node.js `>=26.0.0` 和 npm。包入口导出 `YmButton`、`YmIcon`、`YmLoading`、`YmDrawer`、`ConfigProvider` 等组件，以及 `version` 和公开类型。
 
 ## 安装
 
-`ym-ui-vapor@0.2.1` 使用 Vue `3.6.0-rc.21` 编译。在业务项目中一起安装这两个版本。
+`ym-ui-vapor@0.3.0` 使用 Vue `3.6.0-rc.21` 编译。在业务项目中一起安装这两个版本。
 
 ```sh
-npm install --save-exact ym-ui-vapor@0.2.1 vue@3.6.0-rc.21
+npm install --save-exact ym-ui-vapor@0.3.0 vue@3.6.0-rc.21
 ```
 
 在应用入口引入 `import 'ym-ui-vapor/style.css'`。如果项目直接依赖 `@vue/compiler-sfc` 或 `@vue/compiler-core`，请同样固定为 `3.6.0-rc.21`。仍使用 Vue `3.6.0-rc.20` 的项目请固定使用 `ym-ui-vapor@0.2.0`。
@@ -169,7 +169,7 @@ category: 基础组件
 本地试装时，先在组件库根目录运行 `npm ci` 和 `npm pack`，再在业务项目中安装生成的压缩包。以下示例假设两个项目在同一目录下。
 
 ```sh
-npm install --save-exact ../YmUi/ym-ui-vapor-0.2.1.tgz vue@3.6.0-rc.21
+npm install --save-exact ../YmUi/ym-ui-vapor-0.3.0.tgz vue@3.6.0-rc.21
 ```
 
 在应用入口检查组件库版本并引入样式。
