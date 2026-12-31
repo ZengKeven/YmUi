@@ -13,15 +13,18 @@ const lines = computed(() => {
 
 const patternId = `ym-layout-watermark-${useId()}`
 const lettering = useTemplateRef<SVGTextElement>('lettering')
-const tileWidth = ref(160)
+const minTileWidth = 224
+const gapX = 112
+const gapY = 96
+const tileWidth = ref(minTileWidth)
 const lineHeight = 22
-const tileHeight = computed(() => 48 + lines.value.length * lineHeight)
+const tileHeight = computed(() => gapY + lines.value.length * lineHeight)
 
 // 根据实际字体和最长一行调整平铺间距，避免文字在图案边界被截断。
 watch(lettering, (text, _, onCleanup) => {
   if (!text) return
   const observer = new ResizeObserver(([entry]) => {
-    tileWidth.value = Math.max(160, Math.ceil(entry.contentRect.width) + 64)
+    tileWidth.value = Math.max(minTileWidth, Math.ceil(entry.contentRect.width) + gapX)
   })
   observer.observe(text)
   onCleanup(() => observer.disconnect())
@@ -33,9 +36,10 @@ watch(lettering, (text, _, onCleanup) => {
     <main class="ym-layout__content"><slot /></main>
     <svg v-if="lines.length" class="ym-layout__watermark" aria-hidden="true" focusable="false">
       <defs>
-        <pattern :id="patternId" patternUnits="userSpaceOnUse" :width="tileWidth" :height="tileHeight" patternTransform="rotate(-22)">
+        <pattern :id="patternId" patternUnits="userSpaceOnUse" :width="tileWidth" :height="tileHeight"
+          :patternTransform="`rotate(-22 ${tileWidth / 2} ${tileHeight / 2})`">
           <text ref="lettering" fill="currentColor" text-anchor="middle">
-            <tspan v-for="(line, index) in lines" :key="index" :x="tileWidth / 2" :y="40 + index * lineHeight">{{ line }}</tspan>
+            <tspan v-for="(line, index) in lines" :key="index" :x="tileWidth / 2" :y="gapY / 2 + 16 + index * lineHeight">{{ line }}</tspan>
           </text>
         </pattern>
       </defs>

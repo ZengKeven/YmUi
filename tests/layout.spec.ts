@@ -104,12 +104,15 @@ test('a controlled sidebar requests each change once and follows its parent and 
 test('watermarks support live multiline text, literal special characters and a system-name fallback', async ({ page }) => {
   await page.goto('/tests/fixture/')
   const watermark = page.locator('#controlled-layout .ym-layout__watermark')
-  const lines = watermark.locator('pattern tspan')
+  const pattern = watermark.locator('pattern')
+  const lines = pattern.locator('tspan')
   const toggle = page.getByLabel('内容区水印')
   await expect(page.locator('#layout .ym-layout__watermark')).toHaveCount(0)
   await expect(watermark).toHaveCount(0)
   await toggle.check()
   await expect(lines).toHaveText(['采购管理'])
+  await expect(pattern).toHaveAttribute('width', '224')
+  await expect(pattern).toHaveAttribute('height', '118')
   await expect(watermark).toHaveAttribute('aria-hidden', 'true')
   await page.getByLabel('水印系统名称').fill('')
   await expect(lines).toHaveText(['内部使用'])
@@ -117,6 +120,12 @@ test('watermarks support live multiline text, literal special characters and a s
   const field = page.getByLabel('自定义水印')
   await field.fill('验收记录\n经手人 王一')
   await expect(lines).toHaveText(['验收记录', '经手人 王一'])
+  await expect(pattern).toHaveAttribute('height', '140')
+  await field.fill('华东供应链管理中心 · 杭州仓\n内部资料')
+  await expect.poll(() => pattern.evaluate(node => {
+    const textWidth = node.querySelector('text')!.getBBox().width
+    return Number(node.getAttribute('width')) - textWidth
+  })).toBeGreaterThanOrEqual(112)
   await page.getByRole('button', { name: '使用数组水印' }).click()
   await expect(lines).toHaveText(['内部资料', '仓库 <A> & B'])
   const baselines = await lines.evaluateAll(nodes =>
