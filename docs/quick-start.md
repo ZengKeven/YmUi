@@ -1,4 +1,4 @@
-# ym-ui-vapor 0.3.0 快速上手
+# ym-ui-vapor 0.3.1 快速上手
 
 项目中多数页面都用到组件库时，选**全局注册**。只用到少数组件时，选**按需导入**。两种方式都可以在一处设置全局主题、控件大小和圆角。
 
@@ -7,7 +7,7 @@
 请使用 Node.js 26 或更高版本。在业务项目根目录安装组件库及配套的 Vue 版本。
 
 ```sh
-npm install --save-exact ym-ui-vapor@0.3.0 vue@3.6.0-rc.21
+npm install --save-exact ym-ui-vapor@0.3.1 vue@3.6.0-rc.21
 ```
 
 如果项目直接依赖 `@vue/compiler-sfc` 或 `@vue/compiler-core`，请固定到与 `vue` 完全相同的版本。仍使用 Vue `3.6.0-rc.20` 的项目请固定使用 `ym-ui-vapor@0.2.0`。以下示例使用普通 Vue 项目，样式在 `main.ts` 中引入一次即可。
