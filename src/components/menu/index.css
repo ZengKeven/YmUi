@@ -38,12 +38,10 @@
   border-radius: 2px;
   background: currentColor;
 }
-.ym-menu__title small { display: block; margin-block-start: .25em; font-weight: 400; }
 .ym-menu__item:focus-visible { outline-offset: -2px; }
-.ym-menu__inline { padding-inline-start: var(--ym-control-padding); margin-block-start: 2px; }
+.ym-menu__inline { margin-block-start: 2px; }
+.ym-menu__inline .ym-menu__item { padding-inline-start: calc(2 * var(--ym-control-padding)); }
 .ym-menu .ym-menu__popup {
   max-width: min(20rem, 100vw);
   padding: .25rem;
 }
-.ym-menu__title { padding: .25em var(--ym-control-padding); overflow-wrap: anywhere; }
-.ym-menu__title:has(+ ul) { font-weight: 600; margin-block-end: .25rem; }

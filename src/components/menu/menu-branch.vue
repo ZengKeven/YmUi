@@ -23,17 +23,15 @@ const selectedChild = computed(() => props.item.children?.find(child => child.va
 const current = computed(() => !group.value && props.selected === props.item.value)
 
 function activate() {
-  if (!group.value) {
-    if (props.popupOpen) emit('close')
-    emit('select', props.item.value)
-  } else if (props.collapsed) emit('open')
+  if (!group.value) emit('select', props.item.value)
+  else if (props.collapsed) emit('open')
   else emit('toggle')
 }
 </script>
 
 <template>
   <li class="ym-menu__branch">
-    <YmPopup :visible="props.popupOpen" :disabled="!props.collapsed" trigger="hover" placement="right"
+    <YmPopup :visible="props.popupOpen" :disabled="!props.collapsed || !group" trigger="hover" placement="right"
       overlay-class-name="ym-menu__popup" @update:visible="$event ? emit('open') : emit('close')">
       <template #default="{ panelId }">
         <YmButton class="ym-menu__item" :class="{ 'ym-menu__item--compact': props.collapsed,
@@ -48,10 +46,6 @@ function activate() {
         </YmButton>
       </template>
       <template #content="{ close }">
-        <div class="ym-menu__title">
-          <span>{{ props.item.label }}</span>
-          <small v-if="selectedChild">当前 · {{ selectedChild.label }}</small>
-        </div>
         <MenuChildren v-if="props.item.children?.length" :items="props.item.children" :selected="props.selected"
           @select="close(); emit('select', $event)" />
       </template>
